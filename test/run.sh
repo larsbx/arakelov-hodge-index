@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Positive: library builds, axioms are standard, no sorry. Negative: every mutant must fail.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+lake build >/dev/null || { echo "FAIL build"; exit 1; }
+out=$(lake env lean test/Axioms.lean 2>&1)
+if echo "$out" | grep -q "sorryAx\|error"; then echo "FAIL axioms"; echo "$out"; exit 1; fi
+if echo "$out" | grep "depends on axioms" | grep -vq "\[propext, Classical.choice, Quot.sound\]"; then
+  echo "FAIL non-standard axioms"; echo "$out"; exit 1; fi
+echo "ok   axioms: only propext/choice/Quot.sound"
+if grep -rn "sorry\|native_decide\|^axiom" ArakelovHodge ArakelovHodge.lean; then echo "FAIL sorry/axiom"; exit 1; fi
+echo "ok   no sorry"
+for f in test/mutants/*.lean; do
+  if lake env lean "$f" >/dev/null 2>&1; then echo "FAIL mutant accepted: $f"; exit 1; else echo "ok   mutant rejected: $(basename "$f")"; fi
+done
