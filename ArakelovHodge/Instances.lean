@@ -1,4 +1,4 @@
-import ArakelovHodge.Arakelov
+import ArakelovHodge.Core
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
@@ -14,8 +14,8 @@ section's self-intersection `O²`, which depends on the chosen metric at infinit
 * `blowup p c`: `ℙ¹_ℤ` blown up at a point of the fibre over `p` that is not on `O`.
   The fibre over `p` becomes `C₀ + C₁`, with `O` meeting `C₀` only. The exceptional
   curve has Arakelov self-intersection `C₁² = −log p`, which is a **real** number and
-  irrational for prime `p`. So the instance is genuinely real-valued and could not be
-  expressed in the `Rat`-valued `F1Square`. Zariski's lemma is used here, as
+  irrational for prime `p`. So the instance is genuinely real-valued: it is an
+  `F1Square ℝ` and not an `F1Square ℚ`. Zariski's lemma is used here, as
   `−log p < 0`.
 
 The genus `≥ 1` case keeps Faltings–Hriljac and `ĥ ≥ 0` as hypotheses of `ArakelovData`.
@@ -80,17 +80,17 @@ noncomputable def blowup (p : ℕ) (hp : 1 < p) (c : ℝ) : ArakelovData (Fin 3 
     have h0 : D 0 = 0 := by rw [hF] at hO; linarith
     simp [hF, h0, h2']
 
-/-- `ℙ¹_ℤ` is an `F₁`-square over `ℝ`. -/
-noncomputable def projLine_F1SquareR (c : ℝ) : F1SquareR (Fin 2 → ℝ) := (projLine c).toF1SquareR
+/-- `ℙ¹_ℤ` is an instance of the core `F1Square ℝ`. -/
+noncomputable def projLine_F1Square (c : ℝ) : SpecZNeg2.F1Square ℝ := (projLine c).toF1Square
 
-/-- The blow-up is an `F₁`-square over `ℝ`. -/
-noncomputable def blowup_F1SquareR (p : ℕ) (hp : 1 < p) (c : ℝ) : F1SquareR (Fin 3 → ℝ) :=
-  (blowup p hp c).toF1SquareR
+/-- The blow-up is an instance of the core `F1Square ℝ`. -/
+noncomputable def blowup_F1Square (p : ℕ) (hp : 1 < p) (c : ℝ) : SpecZNeg2.F1Square ℝ :=
+  (blowup p hp c).toF1Square
 
-/-- The Frobenius-kernel theorem holds on the blow-up, unconditionally. -/
-theorem blowup_kernel_nonpos (p : ℕ) (hp : 1 < p) (c : ℝ) {k : ℕ} (C : Fin k → Fin 3 → ℝ)
-    (w : Fin k → ℝ) :
-    ∑ i, ∑ j, w i * w j * (blowup_F1SquareR p hp c).kernel (C i) (C j) ≤ 0 :=
-  (blowup_F1SquareR p hp c).kernel_nonpos C w
+/-- The core Frobenius-kernel theorem holds on the blow-up, unconditionally. -/
+theorem blowup_kernel_negSemiDef (p : ℕ) (hp : 1 < p) (c : ℝ) {k : ℕ} (C : Fin k → Fin 3 → ℝ) :
+    SpecZNeg2.NegSemiDef (SpecZNeg2.proj (SpecZNeg2.gram (blowup_F1Square p hp c).pair
+      (SpecZNeg2.F1Square.Linear.fam (S := (blowup p hp c).toF1Square) C))) :=
+  (blowup p hp c).kernel_negSemiDef C
 
 end ArakelovData

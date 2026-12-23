@@ -2,31 +2,34 @@
 
 A Mathlib side repository to
 [arithmetic-neg2-lattices](https://github.com/larsbx/arithmetic-neg2-lattices). It
-contains an Arakelov test instance of that repository's `F1Square` interface, item 3 of
+contains an Arakelov test instance of that repository's `F1Square ℝ` interface, item 3 of
 its open list. Lean 4.36.0, Mathlib `v4.36.0`, with no `sorry` and only the standard
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-## Why ℝ
+## Why ℝ, and how it uses the core interface
 
-`F1Square.pair` takes values in `Rat`. Arakelov intersection numbers are real numbers:
-a finite place `p` contributes `log p`, and the archimedean place contributes
-Green's-function values. So an Arakelov surface can't be an instance of the core
-interface as it stands. This repository restates the interface over `ℝ`, as a
-symmetric bilinear form on a real vector space.
+Arakelov intersection numbers are real numbers: a finite place `p` contributes
+`log p`, and the archimedean place contributes Green's-function values.
+arithmetic-neg2-lattices defines `F1Square K` over any ordered field `K`, using core
+Lean's `grind` classes, which Mathlib provides for `ℝ`. This repository depends on it
+and builds `SpecZNeg2.F1Square ℝ` directly, so there is no separate copy of the
+interface.
 
 ## Contents
 
 | File | Result | Status |
 |---|---|---|
-| `F1SquareR` | `F1SquareR`: rulings `F₁, F₂` (`F₁² = F₂² = 0`, `F₁·F₂ = 1`) and the Hodge index on their complement | interface |
-| | `F1SquareR.kernel_nonpos`: for any classes, the projected kernel `Cᵢ·Cⱼ − (Cᵢ·F₁)(Cⱼ·F₂) − (Cᵢ·F₂)(Cⱼ·F₁)` is negative semidefinite | proved |
 | `Arakelov` | `ArakelovData`: fibre `F`, section `O`, vertical components off `O` with a negative definite Gram matrix (**Zariski**), and the Néron–Tate height with **Faltings–Hriljac** `D² = −2ĥ(D)` and **`ĥ ≥ 0`** | Zariski proved per prime in the core repository; Faltings–Hriljac and `ĥ ≥ 0` are **hypotheses** |
 | | `gram_surjective`, `exists_correction`: Zariski ⇒ the vertical correction `Φ(D)` exists | proved |
 | | `ArakelovData.hodge`: `D ⊥ F, O ⇒ D² ≤ 0`, the arithmetic Hodge index | proved from the three inputs |
-| | `toF1SquareR`: rulings `F` and `O − (O²/2)F` | proved |
+| `Core` | `sum_eq_finsetSum`: core's `sum` is Mathlib's `∑` | proved |
+| | `radical`: if `D ⊥ F₁, F₂` and `D² = 0`, then `D` pairs to zero with every class | proved |
+| | `toF1Square : SpecZNeg2.F1Square ℝ`: rulings `F` and `O − (O²/2)F`. `Indep` means numerically independent, and the **strict** Hodge index follows from `radical` | proved |
+| | `toLinear`: the core `F1Square.Linear` structure | proved |
+| | `kernel_negSemiDef`, `weil_bound`: the core Frobenius-kernel theorem and Weil bound on any Arakelov surface | proved from the core theorems |
 | `Instances` | `projLine c`: `ℙ¹_ℤ`, for every value `c` of `O²` | **unconditional** |
 | | `blowup p hp c`: `ℙ¹_ℤ` blown up at a point of the fibre over `p` that is not on `O`, so the exceptional curve has `C₁² = −log p` | **unconditional** |
-| | `blowup_kernel_nonpos`: the Frobenius-kernel theorem on the blow-up | **unconditional** |
+| | `projLine_F1Square`, `blowup_F1Square`, `blowup_kernel_negSemiDef` | **unconditional** |
 
 ## Scope
 
