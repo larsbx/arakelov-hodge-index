@@ -8,3 +8,8 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "ArakelovHodge"
+
+[[require]]
+name = "SpecZNeg2"
+git = "https://github.com/larsbx/arithmetic-neg2-lattices"
+rev = "9e38cfe8d3962b32510734b23774eaddbf8390de"

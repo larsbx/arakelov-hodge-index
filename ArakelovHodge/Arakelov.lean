@@ -1,4 +1,6 @@
-import ArakelovHodge.F1SquareR
+import Mathlib.LinearAlgebra.BilinearForm.Basic
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
@@ -25,8 +27,8 @@ Mathlib has neither Arakelov theory nor Néron–Tate heights.
 The proof solves for the vertical correction `Φ(D) = ∑ aᵢ eᵢ` that makes `D − Φ(D)`
 orthogonal to every `eᵢ`. That linear system is solvable because the Zariski matrix is
 definite, hence invertible. Then `D² = (D − Φ)² + Φ² ≤ 0`.
-`ArakelovData.toF1SquareR` turns this into an `F₁`-square over `ℝ` with rulings `F`
-and `O − (O²/2)F`.
+`Core.lean` turns this into the core repository's `F1Square ℝ`, with rulings `F` and
+`O − (O²/2)F`.
 -/
 
 open BigOperators
@@ -118,17 +120,5 @@ theorem hodge (D : V) (hF : A.B D A.F = 0) (hO : A.B D A.O = 0) : A.B D D ≤ 0 
 
 /-- The isotropic second ruling `O − (O²/2)F`. -/
 noncomputable def F₂ : V := A.O - (A.B A.O A.O / 2) • A.F
-
-/-- **An Arakelov surface is an `F₁`-square over `ℝ`.** -/
-noncomputable def toF1SquareR : F1SquareR V where
-  B := A.B
-  symm := A.symm
-  F₁ := A.F
-  F₂ := A.F₂
-  F11 := A.FF
-  F22 := by simp [F₂, A.FF, A.symm A.O A.F, A.FO]; ring
-  F12 := by simp [F₂, A.FF, A.FO]
-  hodge D h1 h2 := A.hodge D h1 (by
-    simpa [F₂, h1] using h2)
 
 end ArakelovData
