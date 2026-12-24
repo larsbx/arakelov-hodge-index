@@ -41,6 +41,21 @@ interface.
   "ruling" is built from the section `O`. This makes the instance a test of the
   interface's *axioms*, not a model of `Spec ℤ ×_{𝔽₁} Spec ℤ`.
 
+## Obligations here
+
+This repository carries the Mathlib obligations on the
+[proof ladder](https://github.com/larsbx/arithmetic-neg2-lattices/blob/main/docs/proof-ladder.md):
+
+- **N1** Re-pin `SpecZNeg2` from `9e38cfe` to current core `main`.
+- **N2** Once the core has `F1Square.ofWeakHodge`, make `toF1Square` an instance of it
+  and delete the local `radical`.
+- **N5** Faltings–Hriljac and `ĥ ≥ 0` stay hypotheses until Mathlib has Néron–Tate
+  heights (tracking only).
+
+N3, Weil's criterion as a named hypothesis together with the conditional RH
+implication, needs analytic number theory rather than Arakelov theory. It belongs in
+a new side repository unless you decide otherwise.
+
 ## Build / test
 
 ```
