@@ -46,7 +46,7 @@ interface.
 This repository carries the Mathlib obligations on the
 [proof ladder](https://github.com/larsbx/arithmetic-neg2-lattices/blob/main/docs/proof-ladder.md):
 
-- **N1** Re-pin `SpecZNeg2` from `9e38cfe` to current core `main`.
+- ~~**N1** Re-pin `SpecZNeg2` to current core `main`~~ done: pinned at `1024a0e`, which includes `Realize`, `Countermodel` and `kernel_realizable`.
 - **N2** Once the core has `F1Square.ofWeakHodge`, make `toF1Square` an instance of it
   and delete the local `radical`.
 - **N5** Faltings–Hriljac and `ĥ ≥ 0` stay hypotheses until Mathlib has Néron–Tate
