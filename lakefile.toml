@@ -12,4 +12,4 @@ name = "ArakelovHodge"
 [[require]]
 name = "SpecZNeg2"
 git = "https://github.com/larsbx/arithmetic-neg2-lattices"
-rev = "1024a0ec33e555af243f038bfdfc2c33dc635dd7"
+rev = "705d563981f3fb377ee2ef88f791f8af55724233"

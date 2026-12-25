@@ -23,8 +23,8 @@ interface.
 | | `gram_surjective`, `exists_correction`: Zariski ⇒ the vertical correction `Φ(D)` exists | proved |
 | | `ArakelovData.hodge`: `D ⊥ F, O ⇒ D² ≤ 0`, the arithmetic Hodge index | proved from the three inputs |
 | `Core` | `sum_eq_finsetSum`: core's `sum` is Mathlib's `∑` | proved |
-| | `radical`: if `D ⊥ F₁, F₂` and `D² = 0`, then `D` pairs to zero with every class | proved |
-| | `toF1Square : SpecZNeg2.F1Square ℝ`: rulings `F` and `O − (O²/2)F`. `Indep` means numerically independent, and the **strict** Hodge index follows from `radical` | proved |
+| | `toWeak : SpecZNeg2.WeakF1 ℝ`: the data as a core bilinear intersection space with rulings and the weak Hodge index | proved |
+| | `toF1Square : SpecZNeg2.F1Square ℝ`: rulings `F` and `O − (O²/2)F`; it is `toWeak.toF1Square`, so numerical independence and the strict Hodge index come from the core's `WeakF1.radical` | proved |
 | | `toLinear`: the core `F1Square.Linear` structure | proved |
 | | `kernel_negSemiDef`, `weil_bound`: the core Frobenius-kernel theorem and Weil bound on any Arakelov surface | proved from the core theorems |
 | `Instances` | `projLine c`: `ℙ¹_ℤ`, for every value `c` of `O²` | **unconditional** |
@@ -47,8 +47,8 @@ This repository carries the Mathlib obligations on the
 [proof ladder](https://github.com/larsbx/arithmetic-neg2-lattices/blob/main/docs/proof-ladder.md):
 
 - ~~**N1** Re-pin `SpecZNeg2` to current core `main`~~ done: pinned at `1024a0e`, which includes `Realize`, `Countermodel` and `kernel_realizable`.
-- **N2** Once the core has `F1Square.ofWeakHodge`, make `toF1Square` an instance of it
-  and delete the local `radical`.
+- ~~**N2** Make `toF1Square` an instance of the core weak-Hodge constructor~~ done: pinned
+  at core `705d563`, `toF1Square = toWeak.toF1Square` and the local `radical` is deleted.
 - **N5** Faltings–Hriljac and `ĥ ≥ 0` stay hypotheses until Mathlib has Néron–Tate
   heights (tracking only).
 
