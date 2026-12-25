@@ -3,7 +3,7 @@ import ArakelovHodge
 #print axioms ArakelovData.gram_surjective
 #print axioms ArakelovData.exists_correction
 #print axioms ArakelovData.hodge
-#print axioms ArakelovData.radical
+#print axioms ArakelovData.toWeak
 #print axioms ArakelovData.toF1Square
 #print axioms ArakelovData.toLinear
 #print axioms ArakelovData.kernel_negSemiDef
