@@ -15,7 +15,15 @@ import ArakelovHodge
 #print axioms SpecZNeg2.kernel_realizable
 #print axioms SpecZNeg2.weil_realizable
 #print axioms SpecZNeg2.hodge_not_imp_weilHodge
--- Weil's criterion as a hypothesis (proof ladder N3)
+#print axioms ArakelovHodge.Weil.WeilTest
+#print axioms ArakelovHodge.Weil.W
+#print axioms ArakelovHodge.Weil.ProjectedRealization
+#print axioms ArakelovHodge.Weil.WeilCriterion
+#print axioms ArakelovHodge.Weil.finite_positivity
+#print axioms ArakelovHodge.Weil.functional_positivity
+#print axioms ArakelovHodge.Weil.riemannHypothesis_of_realization
+#print axioms ArakelovHodge.Weil.riemannHypothesis_of_weak_realization
+-- WeilEquivalence: the verbatim formal-conjectures criterion, Realization ↔ RH
 #print axioms WeilF1.archTerm_integrableOn
 #print axioms WeilF1.primes_summable
 #print axioms WeilF1.K_add

@@ -2,8 +2,9 @@
 
 A Mathlib side repository to
 [arithmetic-neg2-lattices](https://github.com/larsbx/arithmetic-neg2-lattices). It
-contains an Arakelov test instance of that repository's `F1Square ℝ` interface, and
-Weil's criterion as a named hypothesis (proof ladder N3). Lean 4.36.0, Mathlib `v4.36.0`,
+contains an Arakelov test instance of that repository's `F1Square ℝ` interface and two
+formalisations of proof ladder N3: the conditional Weil-positivity bridge and the
+equivalence with the verbatim formal-conjectures criterion. Lean 4.36.0, Mathlib `v4.36.0`,
 with no `sorry` and only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Why ℝ, and how it uses the core interface
@@ -30,7 +31,9 @@ interface.
 | `Instances` | `projLine c`: `ℙ¹_ℤ`, for every value `c` of `O²` | **unconditional** |
 | | `blowup p hp c`: `ℙ¹_ℤ` blown up at a point of the fibre over `p` that is not on `O`, so the exceptional curve has `C₁² = −log p` | **unconditional** |
 | | `projLine_F1Square`, `blowup_F1Square`, `blowup_kernel_negSemiDef` | **unconditional** |
-| `WeilCriterion` | `weilArchimedean`, `weilNonArchimedean`, `IsTestFunction`, `WeilCriterion`: copied verbatim from formal-conjectures (`RiemannHypothesisEquivalents`); `WeilCriterion` is a `Prop` | definitions; the criterion is **only a hypothesis** |
+| `WeilCriterion` | `WeilTest`, `W`, `WeilCriterion` | test domain, explicit-formula functional and classical input |
+| `Weil` | `ProjectedRealization`, `finite_positivity`, `functional_positivity`, `riemannHypothesis_of_weak_realization` | kernel and functional positivity from realization, with the classical criterion required for the RH implication |
+| `WeilEquivalence` | `weilArchimedean`, `weilNonArchimedean`, `IsTestFunction`, `WeilCriterion`: copied verbatim from formal-conjectures (`RiemannHypothesisEquivalents`); `WeilCriterion` is a `Prop` | definitions; the criterion is **only a hypothesis** |
 | | `testSpace` (`T`), `K`, `B f g = K(f ⋆ ǧ)`; `B_add`, `B_smul`, `B_symm`: `B` is bilinear and symmetric on `T` | proved (Archimedean integrability, finite prime sums) |
 | | `Realization`: a linear `F1Square ℝ` with `Γ_g ⊥ F₁, F₂` and `Γ_f · Γ_g = K(f ⋆ ǧ)` | definition |
 | | **(a)** `Realization.le_zero`: `Realization → ∀ g ∈ T, K(g ⋆ ǧ) ≤ 0`, from one class | proved |
@@ -52,17 +55,20 @@ interface.
 This repository carries the Mathlib obligations on the
 [proof ladder](https://github.com/larsbx/arithmetic-neg2-lattices/blob/main/docs/proof-ladder.md):
 
-- ~~**N1** Re-pin `SpecZNeg2` to current core `main`~~ done: pinned at `1024a0e`, which includes `Realize`, `Countermodel` and `kernel_realizable`.
-- ~~**N2** Make `toF1Square` an instance of the core weak-Hodge constructor~~ done: pinned
-  at core `705d563`, `toF1Square = toWeak.toF1Square` and the local `radical` is deleted.
-- ~~**N3** Weil's criterion as a named hypothesis~~ done (`WeilCriterion`): under it, the
-  realization is equivalent to RH. Direction (a) needs only one class at a time; the
-  analytic work is in (b), the bilinearity and symmetry of `K(f ⋆ ǧ)`.
+- ~~**N1** Re-pin `SpecZNeg2` to core `main`~~ done at `9384ec0`, which includes
+  `Realize`, `Countermodel` and `kernel_realizable`.
+- ~~**N2** Make `toF1Square` an instance of the core weak-Hodge constructor~~ done in core `705d563`.
+  Here `toF1Square = toWeak.toF1Square`.
+- **N3** The conditional bridge uses Mathlib’s `RiemannHypothesis`. See the
+  [Weil criterion and its hypotheses](docs/weil-criterion.md).
+  `WeilEquivalence` gives the equivalence form: with formal-conjectures'
+  `weil_positivity_criterion` statement, word for word, as the hypothesis,
+  `realization_iff_RH : WeilCriterion → (Realization ↔ RiemannHypothesis)`. Direction (a)
+  needs only one class; the analytic work is in (b), the bilinearity and symmetry of
+  `K(f ⋆ ǧ)`. Neither file constructs the classes geometrically (N6) or proves the
+  criterion (N4) or RH.
 - **N5** Faltings–Hriljac and `ĥ ≥ 0` stay hypotheses until Mathlib has Néron–Tate
   heights (tracking only).
-
-`realization_iff_RH` does not construct the classes `Γ_g` geometrically (N6), and does not
-prove Weil's criterion (N4) or RH.
 
 ## Build / test
 

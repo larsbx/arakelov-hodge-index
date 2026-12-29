@@ -1,4 +1,5 @@
 import ArakelovHodge.Arakelov
 import ArakelovHodge.Core
 import ArakelovHodge.Instances
-import ArakelovHodge.WeilCriterion
+import ArakelovHodge.Weil
+import ArakelovHodge.WeilEquivalence
