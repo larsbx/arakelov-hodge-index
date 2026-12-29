@@ -15,3 +15,11 @@ import ArakelovHodge
 #print axioms SpecZNeg2.kernel_realizable
 #print axioms SpecZNeg2.weil_realizable
 #print axioms SpecZNeg2.hodge_not_imp_weilHodge
+#print axioms ArakelovHodge.Weil.WeilTest
+#print axioms ArakelovHodge.Weil.W
+#print axioms ArakelovHodge.Weil.ProjectedRealization
+#print axioms ArakelovHodge.Weil.WeilCriterion
+#print axioms ArakelovHodge.Weil.finite_positivity
+#print axioms ArakelovHodge.Weil.functional_positivity
+#print axioms ArakelovHodge.Weil.riemannHypothesis_of_realization
+#print axioms ArakelovHodge.Weil.riemannHypothesis_of_weak_realization
