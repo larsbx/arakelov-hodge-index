@@ -2,8 +2,9 @@
 
 A Mathlib side repository to
 [arithmetic-neg2-lattices](https://github.com/larsbx/arithmetic-neg2-lattices). It
-contains an Arakelov test instance of that repository's `F1Square ℝ` interface, item 3 of
-its open list. Lean 4.36.0, Mathlib `v4.36.0`, with no `sorry` and only the standard
+contains an Arakelov test instance of that repository's `F1Square ℝ` interface and
+the conditional Weil-positivity bridge. Lean 4.36.0, Mathlib `v4.36.0`, with no `sorry`
+and only the standard
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Why ℝ, and how it uses the core interface
@@ -30,6 +31,8 @@ interface.
 | `Instances` | `projLine c`: `ℙ¹_ℤ`, for every value `c` of `O²` | **unconditional** |
 | | `blowup p hp c`: `ℙ¹_ℤ` blown up at a point of the fibre over `p` that is not on `O`, so the exceptional curve has `C₁² = −log p` | **unconditional** |
 | | `projLine_F1Square`, `blowup_F1Square`, `blowup_kernel_negSemiDef` | **unconditional** |
+| `WeilCriterion` | `WeilTest`, `W`, `WeilCriterion` | test domain, explicit-formula functional and classical input |
+| `Weil` | `ProjectedRealization`, `finite_positivity`, `functional_positivity`, `riemannHypothesis_of_weak_realization` | kernel and functional positivity from realization, with the classical criterion required for the RH implication |
 
 ## Scope
 
@@ -46,15 +49,14 @@ interface.
 This repository carries the Mathlib obligations on the
 [proof ladder](https://github.com/larsbx/arithmetic-neg2-lattices/blob/main/docs/proof-ladder.md):
 
-- ~~**N1** Re-pin `SpecZNeg2` to current core `main`~~ done: pinned at `1024a0e`, which includes `Realize`, `Countermodel` and `kernel_realizable`.
-- ~~**N2** Make `toF1Square` an instance of the core weak-Hodge constructor~~ done: pinned
-  at core `705d563`, `toF1Square = toWeak.toF1Square` and the local `radical` is deleted.
+- ~~**N1** Re-pin `SpecZNeg2` to core `main`~~ done at `9384ec0`, which includes
+  `Realize`, `Countermodel` and `kernel_realizable`.
+- ~~**N2** Make `toF1Square` an instance of the core weak-Hodge constructor~~ done in core `705d563`.
+  Here `toF1Square = toWeak.toF1Square`.
+- **N3** The conditional bridge uses Mathlib’s `RiemannHypothesis`. See the
+  [Weil criterion and its hypotheses](docs/weil-criterion.md).
 - **N5** Faltings–Hriljac and `ĥ ≥ 0` stay hypotheses until Mathlib has Néron–Tate
   heights (tracking only).
-
-N3, Weil's criterion as a named hypothesis together with the conditional RH
-implication, needs analytic number theory rather than Arakelov theory. It belongs in
-a new side repository unless you decide otherwise.
 
 ## Build / test
 
