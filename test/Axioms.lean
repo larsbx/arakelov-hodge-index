@@ -15,3 +15,13 @@ import ArakelovHodge
 #print axioms SpecZNeg2.kernel_realizable
 #print axioms SpecZNeg2.weil_realizable
 #print axioms SpecZNeg2.hodge_not_imp_weilHodge
+-- Weil's criterion as a hypothesis (proof ladder N3)
+#print axioms WeilF1.archTerm_integrableOn
+#print axioms WeilF1.primes_summable
+#print axioms WeilF1.K_add
+#print axioms WeilF1.B_symm
+#print axioms WeilF1.weilSpace
+#print axioms WeilF1.Realization.le_zero
+#print axioms WeilF1.realization_of
+#print axioms WeilF1.realization_iff
+#print axioms WeilF1.realization_iff_RH
