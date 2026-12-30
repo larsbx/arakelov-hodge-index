@@ -23,3 +23,13 @@ import ArakelovHodge
 #print axioms ArakelovHodge.Weil.functional_positivity
 #print axioms ArakelovHodge.Weil.riemannHypothesis_of_realization
 #print axioms ArakelovHodge.Weil.riemannHypothesis_of_weak_realization
+-- WeilEquivalence: the verbatim formal-conjectures criterion, Realization ↔ RH
+#print axioms WeilF1.archTerm_integrableOn
+#print axioms WeilF1.primes_summable
+#print axioms WeilF1.K_add
+#print axioms WeilF1.B_symm
+#print axioms WeilF1.weilSpace
+#print axioms WeilF1.Realization.le_zero
+#print axioms WeilF1.realization_of
+#print axioms WeilF1.realization_iff
+#print axioms WeilF1.realization_iff_RH

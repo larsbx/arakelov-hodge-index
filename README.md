@@ -2,10 +2,10 @@
 
 A Mathlib side repository to
 [arithmetic-neg2-lattices](https://github.com/larsbx/arithmetic-neg2-lattices). It
-contains an Arakelov test instance of that repository's `F1Square ℝ` interface and
-the conditional Weil-positivity bridge. Lean 4.36.0, Mathlib `v4.36.0`, with no `sorry`
-and only the standard
-axioms (`propext`, `Classical.choice`, `Quot.sound`).
+contains an Arakelov test instance of that repository's `F1Square ℝ` interface and two
+formalisations of proof ladder N3: the conditional Weil-positivity bridge and the
+equivalence with the verbatim formal-conjectures criterion. Lean 4.36.0, Mathlib `v4.36.0`,
+with no `sorry` and only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Why ℝ, and how it uses the core interface
 
@@ -33,6 +33,12 @@ interface.
 | | `projLine_F1Square`, `blowup_F1Square`, `blowup_kernel_negSemiDef` | **unconditional** |
 | `WeilCriterion` | `WeilTest`, `W`, `WeilCriterion` | test domain, explicit-formula functional and classical input |
 | `Weil` | `ProjectedRealization`, `finite_positivity`, `functional_positivity`, `riemannHypothesis_of_weak_realization` | kernel and functional positivity from realization, with the classical criterion required for the RH implication |
+| `WeilEquivalence` | `weilArchimedean`, `weilNonArchimedean`, `IsTestFunction`, `WeilCriterion`: copied verbatim from formal-conjectures (`RiemannHypothesisEquivalents`); `WeilCriterion` is a `Prop` | definitions; the criterion is **only a hypothesis** |
+| | `testSpace` (`T`), `K`, `B f g = K(f ⋆ ǧ)`; `B_add`, `B_smul`, `B_symm`: `B` is bilinear and symmetric on `T` | proved (Archimedean integrability, finite prime sums) |
+| | `Realization`: a linear `F1Square ℝ` with `Γ_g ⊥ F₁, F₂` and `Γ_f · Γ_g = K(f ⋆ ǧ)` | definition |
+| | **(a)** `Realization.le_zero`: `Realization → ∀ g ∈ T, K(g ⋆ ǧ) ≤ 0`, from one class | proved |
+| | **(b)** `realization_of`: the converse, through `weilSpace : WeakF1 ℝ` on `T × ℝ²` | proved |
+| | **(c)** `realization_iff_RH`: `WeilCriterion → (Realization ↔ RiemannHypothesis)` | proved; criterion a hypothesis |
 
 ## Scope
 
@@ -55,6 +61,12 @@ This repository carries the Mathlib obligations on the
   Here `toF1Square = toWeak.toF1Square`.
 - **N3** The conditional bridge uses Mathlib’s `RiemannHypothesis`. See the
   [Weil criterion and its hypotheses](docs/weil-criterion.md).
+  `WeilEquivalence` gives the equivalence form: with formal-conjectures'
+  `weil_positivity_criterion` statement, word for word, as the hypothesis,
+  `realization_iff_RH : WeilCriterion → (Realization ↔ RiemannHypothesis)`. Direction (a)
+  needs only one class; the analytic work is in (b), the bilinearity and symmetry of
+  `K(f ⋆ ǧ)`. Neither file constructs the classes geometrically (N6) or proves the
+  criterion (N4) or RH.
 - **N5** Faltings–Hriljac and `ĥ ≥ 0` stay hypotheses until Mathlib has Néron–Tate
   heights (tracking only).
 
