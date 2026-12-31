@@ -14,3 +14,4 @@ import ArakelovHodge.Tangential
 import ArakelovHodge.Diagonal
 import ArakelovHodge.ReturnTests
 import ArakelovHodge.TropicalGerm
+import ArakelovHodge.GermDescent
