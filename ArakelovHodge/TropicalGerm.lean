@@ -54,7 +54,7 @@ theorem ModAffine.bend_eq {F G : ℝ → ℝ} (h : ModAffine F G) :
     bend F =ᶠ[𝓝[>] 0] bend G := by
   obtain ⟨a, b, h⟩ := h
   have hn : Tendsto (fun t : ℝ => -t) (𝓝[>] 0) (𝓝 0) := by
-    simpa using (tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioi (0 : ℝ))
+    simpa using! (tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioi (0 : ℝ))
       (continuousAt_id (x := (0 : ℝ))).neg)
   filter_upwards [h.filter_mono nhdsWithin_le_nhds, hn.eventually h] with t ht hnt
   unfold bend
@@ -81,8 +81,8 @@ theorem corner_miss {a b : ℝ} (hne : a ≠ b) : HasOrder (corner a b) 0 := by
       filter_upwards [ht] with t ht
       simp [corner, min_eq_right ht.le]
   apply hm.symm.transport
-  simpa [HasOrder, bend] using
-    (tendsto_const_nhds (x := (0 : ℝ)) (f := 𝓝[>] (0 : ℝ)))
+  unfold HasOrder bend
+  simp
 
 theorem bend_hit {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
     bend (corner a a) t = a := by
