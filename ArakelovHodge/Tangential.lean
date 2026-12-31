@@ -19,7 +19,7 @@ def rationalLog : Set ℝ := {x | ∃ q : ℚ, exp x = (q : ℝ)}
 theorem rationalLog_countable : rationalLog.Countable := by
   apply (countable_range (fun q : ℚ => log (q : ℝ))).mono
   rintro x ⟨q, hq⟩
-  exact ⟨q, by rw [← hq, log_exp]⟩
+  exact ⟨q, by simp only [← hq, log_exp]⟩
 
 theorem rationalLog_zero : (0 : ℝ) ∈ rationalLog := ⟨1, by simp⟩
 
@@ -43,7 +43,7 @@ theorem exceptional_ae {x : ℝ} (hx : x ∈ rationalLog) :
   have hc : {t | x - t ∈ rationalLog}.Countable := by
     apply (countable_range (fun q : ℚ => x - log (q : ℝ))).mono
     rintro t ⟨q, hq⟩
-    exact ⟨q, by rw [← hq, log_exp, sub_sub_cancel]⟩
+    exact ⟨q, by simp only [← hq, log_exp, sub_sub_cancel]⟩
   filter_upwards [rationalLog_countable.ae_notMem volume, hc.ae_notMem volume] with t ht hu
   exact ⟨hx, ht, hu⟩
 
@@ -55,7 +55,7 @@ theorem tangent_eq (u v : ℝ → ℝ) {x : ℝ} (hx : x ∈ rationalLog) :
   simp only [tangent, convolution_def, ContinuousLinearMap.lsmul_apply, smul_eq_mul]
   apply integral_congr_ae
   filter_upwards [exceptional_ae hx] with t ht
-  exact if_pos ht
+  exact ite_eq_left ht
 
 theorem tangent_off (u v : ℝ → ℝ) {x : ℝ} (hx : x ∉ rationalLog) :
     tangent u v x = 0 := by simp [tangent, exceptional, hx]

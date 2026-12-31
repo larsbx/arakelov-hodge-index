@@ -12,3 +12,4 @@ import ArakelovHodge.Concentration
 import ArakelovHodge.Regularized
 import ArakelovHodge.Tangential
 import ArakelovHodge.Diagonal
+import ArakelovHodge.ReturnTests
