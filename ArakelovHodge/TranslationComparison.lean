@@ -179,16 +179,17 @@ def smearContinuous (E : Extension) : C_c(ℝ, ℝ) →ₗ[ℝ] Classes where
       funext x
       simp [weight, mul_add]
     simp only [assign, center_weight, Prod.mk_add_mk]
-    rw [hw, integral_add (hb f) (hb g), CompactlySupportedContinuousMap.coe_add, map_add]
+    rw [hw, CompactlySupportedContinuousMap.coe_add, map_add]
     simp only [Pi.add_apply, add_mul]
-    rw [integral_add (hf f) (hf g)]
+    rw [integral_add (hf f) (hf g), integral_add (hb f) (hb g)]
   map_smul' r f := by
     have hw : weight (r • f : C_c(ℝ, ℝ)) = r • weight f := by
       funext x
       simp [weight, mul_left_comm]
     simp only [assign, center_weight]
     rw [hw, CompactlySupportedContinuousMap.coe_smul, map_smul]
-    simp only [Prod.smul_mk, Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul]
+    simp only [Prod.smul_mk, Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul,
+      RingHom.id_apply]
 
 theorem cutoff_comparison : CutoffComparison (graphs E p a) := by
   intro f g
