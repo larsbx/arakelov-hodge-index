@@ -86,7 +86,8 @@ theorem compare_auto {r : ℝ} (hr : 0 < r) (h1 : 4*r ≤ 1)
   have hD : ContDiff ℝ 1 (auto f) := hH.of_le (by exact_mod_cast le_top)
   have hE : ContDiff ℝ 1 (auto (auto f)) := hJ.of_le (by exact_mod_cast le_top)
   constructor
-  · have hx := ShortSupport.estimate (by positivity : 0 < 4*r) h1 h2 h3 hD (Energy.peak hf.continuous hc) hp.le
+  · have hx := ShortSupport.estimate (by positivity : 0 < 4*r) h1 h2 h3 hD
+      (Energy.peak hf.continuous hc) hp.le
       (fun x hx => hv x (by linarith))
     linarith
   · let L := 14*r * auto f 0

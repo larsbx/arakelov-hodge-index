@@ -32,7 +32,8 @@ theorem gap_integral (x : ℝ) :
     funext t; unfold gap; ring
   rw [eq]
   refine ⟨(hi.add hj).sub hk, ?_⟩
-  rw [integral_sub (hi.add hj) hk, integral_add hi hj, integral_const_mul,
+  have hij : Integrable (fun t => f t * f t + f (t - x) * f (t - x)) := hi.add hj
+  rw [integral_sub hij hk, integral_add hi hj, integral_const_mul,
     integral_sub_right_eq_self (fun t => f t * f t) x, auto_apply, auto_apply]
   simp only [sub_zero]
   ring
@@ -104,7 +105,7 @@ theorem drop_bound {r : ℝ} (hr : 0 < r) (hs : ∀ x, r < |x| → f x = 0)
       simp [gap, hv t (by linarith), hv _ hu]
     let c := auto f 0 * (2 * (auto f 0 - auto f y))
     have le : (∫ t in s, gap (auto f) y t) ≤ ∫ _ in s, c :=
-      setIntegral_mono_on he.1.integrableOn (integrableOn_const (by unfold s; finiteness))
+      setIntegral_mono_on he.1.integrableOn (integrableOn_const isCompact_Icc.measure_lt_top.ne)
         measurableSet_Icc (fun t _ => gap_pointwise hf hc hp y t)
     rw [eq, he.2, setIntegral_const, Real.volume_real_Icc_of_le (by linarith : -(7*r) ≤ 7*r),
       smul_eq_mul] at le
