@@ -9,9 +9,9 @@ regularized evaluation. Lean proves descent under two explicit relations.
 
 **Limit.** The tangential germ alone leaves a finite contact undetermined.
 Even after imposing both descent relations, different choices give
-different answers on actual mixed tests. The geometric square, its
-restriction maps and the intersection comparison are still open in
-[the N6 program](n6.md).
+different answers on actual mixed tests. The [log-plane model](n6-plane.md)
+supplies restriction maps and a comparison with a specified calibration.
+The [N6 program](n6.md) still needs an independent index argument.
 
 ## The binomial
 
@@ -141,8 +141,10 @@ For a proposed surface, `Orbit.surface_descent` needs geometric
 restriction to the labelled orbit classes compatible with class equality.
 `Germ.intersections` separately needs an independent calculation of the
 pairing against the calibrated trace. By `trace_mixed` that comparison
-is as strong as the required kernel identity. No positivity input is
-used to supply either obligation.
+is as strong as the required kernel identity. On the log plane,
+`Plane.restriction_map` identifies the pullback before passage to
+classes. `Plane.compare_graphs` computes the pairing on all pure bands
+by unfolding the target integral. Both proofs are independent of positivity.
 
 ## External RH proof
 

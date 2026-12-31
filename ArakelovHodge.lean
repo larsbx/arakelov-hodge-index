@@ -19,3 +19,8 @@ import ArakelovHodge.RealCalibration
 import ArakelovHodge.GermTrace
 import ArakelovHodge.GermObstructions
 import ArakelovHodge.OrbitDescent
+import ArakelovHodge.TranslationPlane
+import ArakelovHodge.OrbitRestriction
+import ArakelovHodge.Incidence
+import ArakelovHodge.TranslationSurface
+import ArakelovHodge.TranslationComparison
