@@ -9,3 +9,4 @@ import ArakelovHodge.WeilProved
 import ArakelovHodge.ShortSupport
 import ArakelovHodge.CorrelationEnergy
 import ArakelovHodge.Concentration
+import ArakelovHodge.Regularized
