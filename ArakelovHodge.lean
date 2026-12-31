@@ -28,3 +28,4 @@ import ArakelovHodge.RulingSections
 import ArakelovHodge.BandIndex
 import ArakelovHodge.StripSections
 import ArakelovHodge.BandGluing
+import ArakelovHodge.BandClusters

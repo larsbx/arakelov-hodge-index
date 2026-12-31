@@ -75,9 +75,9 @@ theorem overlap_support {a R : ℝ} {F : Band} (hf : F ∈ strip a R) (x : ℝ)
     rw [hf _ ht, zero_mul]
   rw [he, integral_zero]
 
-theorem moment_bound {R : ℝ} (hr : 0 < R) (hr1 : R ≤ 1) (F : Band)
+theorem moment_wide {R : ℝ} (hr : 0 < R) (F : Band)
     (hs : ∀ x, R < |x| → auto (row F) x = 0) :
-    -(6*R) * mass F ≤ forward F * backward F := by
+    -(2*R*exp (R/2)) * mass F ≤ forward F * backward F := by
   rw [moment_product]
   let u := fun x => auto (row F) x * exp (x/2)
   have hi : Integrable u :=
@@ -88,19 +88,27 @@ theorem moment_bound {R : ℝ} (hr : 0 < R) (hr1 : R ≤ 1) (F : Band)
     intro x hx
     have hx' := lt_of_not_ge (fun h => hx (abs_le.mp h) : ¬ |x| ≤ R)
     simp [u, hs x hx']
-  have hh : (∫ _ in Icc (-R) R, -(3 * mass F)) ≤ ∫ x in Icc (-R) R, u x := by
+  have hh : (∫ _ in Icc (-R) R, -(exp (R/2) * mass F)) ≤ ∫ x in Icc (-R) R, u x := by
     apply setIntegral_mono_on (integrableOn_const isCompact_Icc.measure_lt_top.ne)
       hi.integrableOn measurableSet_Icc
     intro x hx
     have h₁ := mul_le_mul_of_nonneg_right (auto_lower F x) (exp_pos (x/2)).le
     have h₂ := mul_le_mul_of_nonneg_left
-      ((exp_le_exp.mpr (show x/2 ≤ 1 by linarith [hx.2])).trans exp_one_lt_three.le)
+      (exp_le_exp.mpr (show x/2 ≤ R/2 by linarith [hx.2]))
       (mass_nonneg F)
     dsimp [u]
     linarith only [h₁, h₂]
   rw [he, setIntegral_const, volume_real_Icc_of_le (by linarith : -R ≤ R), smul_eq_mul] at hh
   unfold u at hh
   linarith only [hh]
+
+theorem moment_bound {R : ℝ} (hr : 0 < R) (hr1 : R ≤ 1) (F : Band)
+    (hs : ∀ x, R < |x| → auto (row F) x = 0) :
+    -(6*R) * mass F ≤ forward F * backward F := by
+  have h := (exp_le_exp.mpr (show R/2 ≤ 1 by linarith)).trans exp_one_lt_three.le
+  have he := mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left h (show 0 ≤ 2*R by positivity)) (mass_nonneg F)
+  linarith only [he, moment_wide hr F hs]
 
 structure Narrow (R : ℝ) : Prop where
   pos : 0 < R
