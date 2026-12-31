@@ -17,3 +17,4 @@ import ArakelovHodge.TropicalGerm
 import ArakelovHodge.GermDescent
 import ArakelovHodge.RealCalibration
 import ArakelovHodge.GermTrace
+import ArakelovHodge.GermObstructions
