@@ -23,3 +23,4 @@ import ArakelovHodge.TranslationPlane
 import ArakelovHodge.OrbitRestriction
 import ArakelovHodge.Incidence
 import ArakelovHodge.TranslationSurface
+import ArakelovHodge.TranslationComparison

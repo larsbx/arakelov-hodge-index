@@ -73,7 +73,7 @@ def shift (p : Nat.Primes) (j : ℕ) := ((j : ℝ) + 1) * log (p : ℕ)
 /-- Exactly the nontrivial positive deck shifts yield a fixed point. -/
 theorem return_iff (p : Nat.Primes) (a : ℝ) {x : ℝ} (hx : 0 < x) :
     ((a+x : ℝ) : Fibre p) = (a : Fibre p) ↔ ∃ j : ℕ, shift p j = x := by
-  rw [AddCircle.coe_add, add_eq_left, AddCircle.coe_eq_zero_of_pos_iff (period_pos p) hx]
+  rw [AddCircle.coe_add, add_eq_left, AddCircle.coe_eq_zero_of_pos_iff (log (p : ℕ)) (period_pos p) hx]
   constructor
   · rintro ⟨n, hn⟩
     cases n with
@@ -86,7 +86,7 @@ theorem restrict_return (p : Nat.Primes) (a : ℝ) (j : ℕ) (F : Band) :
     restrict p a (shift p j) F =
       Finsupp.single (a : Fibre p) (row F (shift p j) + row F (-shift p j)) := by
   have hs : (shift p j : Fibre p) = 0 := by
-    rw [AddCircle.coe_eq_zero_of_pos_iff (period_pos p)
+    rw [AddCircle.coe_eq_zero_of_pos_iff (log (p : ℕ)) (period_pos p)
       (show 0 < shift p j by have := period_pos p; unfold shift; positivity)]
     exact ⟨j+1, by simp [shift, nsmul_eq_mul]⟩
   simp only [restrict_eq, ends, AddCircle.coe_add, AddCircle.coe_sub, hs, add_zero,
