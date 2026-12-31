@@ -71,6 +71,7 @@ def loss (D : Classes) : ℝ := finrank ℝ (LinearMap.range (matching x D.1 D.2
 theorem loss_le (D : Classes) : loss x D ≤ m := by
   have hl := (LinearMap.range (matching x D.1 D.2.2)).finrank_le
   rw [finrank_pi, Fintype.card_fin] at hl
+  unfold loss
   exact_mod_cast hl
 
 theorem loss_nonneg (D : Classes) : 0 ≤ loss x D := by unfold loss; positivity
@@ -87,14 +88,17 @@ theorem dim (D : Classes) (hd : 0 ≤ D.2.1) :
   have hr := (matching x D.1 D.2.2).finrank_range_add_finrank_ker
   rw [finrank_pi, Fintype.card_fin] at hr
   unfold h loss
-  rw [split_dim, first, if_pos hd, one_mul, show width D.2.1 = ⌊D.2.1⌋₊ + 1 from
-    Nat.floor_add_one hd, add_mul, one_mul]
+  rw [split_dim, first, ite_eq_left hd, one_mul, show width D.2.1 = ⌊D.2.1⌋₊ + 1 from
+    Nat.floor_add_one hd]
   norm_cast
+  rw [add_mul, one_mul]
   unfold Slice
   omega
 
 theorem left_zero (D : Classes) (hd : D.2.1 < 0) : h x D = 0 := by
-  simp [h, split_dim, first, not_le.mpr hd, Nat.floor_eq_zero.mpr (show D.2.1 < 1 by linarith)]
+  unfold h
+  rw [split_dim, first, ite_eq_right (not_le.mpr hd)]
+  simp [Nat.floor_eq_zero.mpr (show D.2.1 < 1 by linarith)]
 
 theorem right_zero (D : Classes) (he : D.2.2 < 0) : h x D = 0 := by
   rcases lt_or_ge D.2.1 0 with hd | hd
@@ -105,7 +109,8 @@ theorem right_zero (D : Classes) (he : D.2.2 < 0) : h x D = 0 := by
   linarith [loss_nonneg x D, h_nonneg x D]
 
 theorem degree (D : Classes) : surface.degree D = D.2.1 + D.2.2 := by
-  rw [Surface.degree, ruling₁, ruling₂]
+  change surface.pair D surface.F₁ + surface.pair D surface.F₂ = _
+  rw [ruling₁, ruling₂]
 
 theorem vanish (D : Classes) (hd : surface.degree D < 0) : h x D = 0 := by
   rw [degree] at hd
