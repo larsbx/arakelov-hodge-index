@@ -10,6 +10,8 @@ if echo "$out" | grep "depends on axioms" | grep -vq "\[propext, Classical.choic
 echo "ok   axioms: only propext/choice/Quot.sound"
 if grep -rn "sorry\|native_decide\|^axiom" ArakelovHodge ArakelovHodge.lean; then echo "FAIL sorry/axiom"; exit 1; fi
 echo "ok   no sorry"
+lake env lean test/Geometry.lean
+echo "ok   N6 geometric controls"
 for f in test/mutants/*.lean; do
   if lake env lean "$f" >/dev/null 2>&1; then echo "FAIL mutant accepted: $f"; exit 1; else echo "ok   mutant rejected: $(basename "$f")"; fi
 done

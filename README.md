@@ -69,6 +69,9 @@ This repository carries the Mathlib obligations on the
   criterion (N4) or RH.
 - **N5** Faltings–Hriljac and `ĥ ≥ 0` stay hypotheses until Mathlib has Néron–Tate
   heights (tracking only).
+- **N6** [Geometric reduction and diagonal obstruction](docs/n6.md). The section
+  estimates, graph classes and local intersection laws remain open. See the separate
+  [N4 verification at the pinned revision](docs/n4-acceptance.md).
 
 ## Build / test
 
