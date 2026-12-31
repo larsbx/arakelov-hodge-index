@@ -160,6 +160,9 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.extension_iff
 #print axioms WeilF1.Geometry.Plane.sections_iff_extension
 #print axioms WeilF1.Geometry.Plane.prime_bound
+#print axioms WeilF1.Geometry.Plane.annular_bound
+#print axioms WeilF1.Geometry.Plane.width_bound
+#print axioms WeilF1.Geometry.Plane.rr_with_error
 #print axioms WeilF1.Geometry.Plane.cluster_gap
 #print axioms WeilF1.Geometry.Plane.separated_index
 #print axioms WeilF1.Geometry.Plane.separated_sections

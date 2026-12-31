@@ -41,25 +41,54 @@ theorem prime_bound {b : ℝ} (F : Band) (hv : ∀ t, b < |t| → auto (row F) t
 def charge (b : ℝ) := log (4 * π) + eulerMascheroniConstant +
     (∫ x in Ioi (0 : ℝ), ShortSupport.envelope x) + budget b + 4*b*exp (b/2) + 1
 
+/-- Keep the error explicit before imposing a sign condition. The empty
+annulus r = L gives a bound with no exclusion on the support. -/
+theorem annular_bound {b r L : ℝ} (hb : 0 < b) (hr : 0 < r) (hl : r ≤ L) (h1 : L ≤ 1)
+    (F : Band) (hv : ∀ t, b < |t| → auto (row F) t = 0)
+    (hg : ∀ t, |t| ∈ Ioc r L → auto (row F) t = 0) :
+    (1 - charge b) * mass F + mass F / exp 1 * (log L - log r) ≤ defect F := by
+  have ha := ShortSupport.annulus (u := auto (row F)) hr hl h1 (composed F F).property.1
+    (composed F F).property.2 (Energy.peak (smooth F).continuous (compact F)) (mass_nonneg F) hg
+  have hm := moment_wide hb F hv
+  have hp := prime_bound F hv
+  unfold defect
+  rw [intersection_eq]
+  change _ ≤ 2 * forward F * backward F -
+    (weilArchimedean (auto (row F)) + ∑' p : Nat.Primes, weilNonArchimedean p (auto (row F)))
+  unfold charge
+  unfold mass at *
+  linarith only [hm, ha, hp]
+
+/-- A lower spectral bound for arbitrary bands of bounded width.
+There is no hypothesis on the position, moments or gaps in the support. -/
+theorem width_bound {b : ℝ} (hb : 0 < b) (F : Band)
+    (hv : ∀ t, b < |t| → auto (row F) t = 0) :
+    (1 - charge b) * mass F ≤ defect F := by
+  simpa only [sub_self, mul_zero, add_zero] using
+    annular_bound hb zero_lt_one le_rfl le_rfl F hv
+      (fun t ht => ((not_lt.mpr ht.2) ht.1).elim)
+
+/-- All classes have a numerical lower estimate with a quadratic error.
+The error cannot be discarded in the scaling argument. -/
+theorem rr_with_error {m : ℕ} (x : Fin m → ℝ) (D : Classes) :
+    ∃ b > 0, pairing D D - 2 * m ≤
+      2 * (Ruling.h x D + Ruling.h x (-D)) + (charge b - 1) * mass D.1 := by
+  obtain ⟨a, ha⟩ := exists_bound (composed D.1 D.1).property.2
+  let b := |a| + 1
+  have hb : 0 < b := by unfold b; positivity
+  have h := width_bound hb D.1 (fun t ht => ha t
+    ((show a ≤ b by unfold b; linarith [le_abs_self a]).trans_lt ht))
+  exact ⟨b, hb, by linarith only [h, Ruling.balance x D, Ruling.count x D]⟩
+
 /-- The gap need only concern shifts up to L. All prime returns above
 L remain in the comparison, with no cancellation assumed. -/
 theorem cluster_gap {b r L : ℝ} (hb : 0 < b) (hr : 0 < r) (hl : r ≤ L) (h1 : L ≤ 1)
     (hc : exp 1 * charge b ≤ log L - log r) (F : Band)
     (hv : ∀ t, b < |t| → auto (row F) t = 0)
     (hg : ∀ t, |t| ∈ Ioc r L → auto (row F) t = 0) : mass F ≤ defect F := by
-  have ha := ShortSupport.annulus (u := auto (row F)) hr hl h1 (composed F F).property.1
-    (composed F F).property.2 (Energy.peak (smooth F).continuous (compact F)) (mass_nonneg F) hg
-  have hm := moment_wide hb F hv
-  have hp := prime_bound F hv
   have ht := mul_le_mul_of_nonneg_left hc (div_nonneg (mass_nonneg F) (exp_pos 1).le)
   rw [← mul_assoc, div_mul_cancel₀ _ (exp_pos 1).ne'] at ht
-  unfold charge at ht
-  unfold defect
-  rw [intersection_eq]
-  change mass F ≤ 2 * forward F * backward F -
-    (weilArchimedean (auto (row F)) + ∑' p : Nat.Primes, weilNonArchimedean p (auto (row F)))
-  unfold mass at *
-  linarith only [hm, ht, ha, hp]
+  linarith only [ht, annular_bound hb hr hl h1 F hv hg]
 
 theorem gap_exists (b L : ℝ) (hl : 0 < L) :
     ∃ r, 0 < r ∧ r ≤ L ∧ exp 1 * charge b ≤ log L - log r := by

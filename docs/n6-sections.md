@@ -110,8 +110,16 @@ $$
 \quad\Longrightarrow\quad Q(F)\ge M .
 $$
 
-[BandClusters.lean](../ArakelovHodge/BandClusters.lean) chooses such an
-$r$ for each $b,L$. For a finite set $T$, use the least positive distance
+**Arbitrary compact support.** Setting $r=L=1$ in the intermediate
+estimate makes the excluded annulus empty. For any width bound $b>0$
+we obtain $Q(F)\ge -(C+P_b+4be^{b/2})M$. The theorem `rr_with_error`
+therefore gives the numerical section inequality for every class with
+an additional $(C+P_b+4be^{b/2})M$ on the right. This term grows
+quadratically on multiples, exactly the order which prevents passing to
+weak Hodge by scaling.
+
+**Finite configurations.** [BandClusters.lean](../ArakelovHodge/BandClusters.lean) chooses a positive
+$r$ meeting the logarithmic threshold for each $b,L$. For a finite set $T$, use the least positive distance
 between centres, capped at one, divided by three for $L$. Use one plus
 the larger of one and the diameter for $b$. The singleton and empty
 cases use one as the default distance. The union of the closed intervals
