@@ -38,3 +38,10 @@ example {S : Surface} (G : Graphs S) (A : S.Sections) (hd : Descends G)
     (hc : CutoffComparison G) :
     ¬ ∃ Δ, ∀ f, evaluation G (G.cls f) = S.pair (G.cls f) Δ :=
   no_finite_diagonal (regularize G) A (regularized_intersections G hd hc)
+
+-- Even allowing arbitrary value weights, a nonzero derivative coefficient
+-- must be detected by some mixed pair.
+example (d e : samples → ℝ) (a : samples) (ha : e a ≠ 0) :
+    ∃ f g : T, (∑' x : samples, jet d e f g x) ≠ 0 := by
+  by_contra! h
+  exact ha (jet_rigidity d e h a).2

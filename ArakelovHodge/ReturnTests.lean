@@ -185,7 +185,7 @@ theorem jet_rigidity (d e : samples → ℝ)
   have hx := (mul_eq_zero.mp h0).resolve_right (mul_pos (exp_pos _) hp).ne'
   have h3 : 0 < 3*r := by positivity
   obtain ⟨z, hz, he⟩ := exists_deriv_eq_slope H h3 hdif.continuous.continuousOn
-    (hdif.differentiable (by exact_mod_cast le_top)).differentiableOn
+    (hdif.differentiable (by simp)).differentiableOn
   have h := htest z (Ioo_subset_Icc_self hz)
   rw [hx, zero_mul, zero_add, he, hv (3*r) (by rw [abs_of_pos h3]; linarith), zero_sub, sub_zero] at h
   exact ⟨hx, (mul_eq_zero.mp h).resolve_right (div_ne_zero (neg_ne_zero.mpr hp.ne') h3.ne')⟩
