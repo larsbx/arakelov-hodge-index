@@ -133,7 +133,7 @@ theorem local_gap {R : ℝ} (hr : Narrow R) (F : Band)
 
 theorem strip_index {a R : ℝ} (hr : Narrow R) (F : Band) (hf : F ∈ strip a R) :
     intersection F F ≤ 2 * forward F * backward F := by
-  exact sub_nonneg.mp ((half_nonneg (mass_nonneg F)).trans (local_gap hr F (overlap_support hf)))
+  exact sub_nonneg.mp ((div_nonneg (mass_nonneg F) (by norm_num : (0 : ℝ) ≤ 2)).trans (local_gap hr F (overlap_support hf)))
 
 end
 end WeilF1.Geometry.Plane

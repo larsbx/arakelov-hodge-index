@@ -27,3 +27,4 @@ import ArakelovHodge.TranslationComparison
 import ArakelovHodge.RulingSections
 import ArakelovHodge.BandIndex
 import ArakelovHodge.StripSections
+import ArakelovHodge.BandGluing
