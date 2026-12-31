@@ -85,9 +85,11 @@ This repository carries the Mathlib obligations on the
   extra value or first derivative weight at the identity and oriented prime powers.
   [The tangential germ calculation](docs/n6-germ.md) proves descent on local
   equations and on labelled orbit divisors modulo principal changes. The
-  finite normalization requires additional data. The section
-  estimates, graph classes and local intersection laws remain open. See the separate
-  [N4 verification at the pinned revision](docs/n4-acceptance.md).
+  finite normalization requires additional data. For the [log plane](docs/n6-plane.md),
+  `Plane.surface_witness` constructs the surface, graph classes, descent and
+  mixed intersections. `Plane.index_iff` isolates the remaining weak Hodge
+  inequality. Section bounds and identification with arithmetic-site cycles
+  remain open. See the separate [N4 verification](docs/n4-acceptance.md).
 
 ## Build / test
 
