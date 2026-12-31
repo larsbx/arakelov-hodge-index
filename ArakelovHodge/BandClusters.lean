@@ -35,7 +35,7 @@ theorem prime_bound {b : ℝ} (F : Band) (hv : ∀ t, b < |t| → auto (row F) t
   apply (naTerm_summable p.prop.one_lt hv).tsum_le_tsum _
     ((naTerm_summable p.prop.one_lt hw).mul_right _)
   intro j
-  rw [naTerm, naTerm, mul_assoc, add_mul]
+  rw [naTerm, naTerm, mul_assoc, add_mul _ _ (mass F)]
   exact mul_le_mul_of_nonneg_left (add_le_add (peak _) (peak _)) (exp_pos _).le
 
 def charge (b : ℝ) := log (4 * π) + eulerMascheroniConstant +
@@ -47,7 +47,7 @@ theorem cluster_gap {b r L : ℝ} (hb : 0 < b) (hr : 0 < r) (hl : r ≤ L) (h1 :
     (hc : exp 1 * charge b ≤ log L - log r) (F : Band)
     (hv : ∀ t, b < |t| → auto (row F) t = 0)
     (hg : ∀ t, |t| ∈ Ioc r L → auto (row F) t = 0) : mass F ≤ defect F := by
-  have ha := ShortSupport.annulus hr hl h1 (composed F F).property.1
+  have ha := ShortSupport.annulus (u := auto (row F)) hr hl h1 (composed F F).property.1
     (composed F F).property.2 (Energy.peak (smooth F).continuous (compact F)) (mass_nonneg F) hg
   have hm := moment_wide hb F hv
   have hp := prime_bound F hv

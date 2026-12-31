@@ -76,9 +76,13 @@ example (p : Nat.Primes) (j : ℕ) :
       (fun _ => hn _) x hx (by simpa using h₀)
   · change 0 < ∫ t, row F t * (exp (-t/2) * exp t)
     rw [he]
-    exact pos _ (by fun_prop) (by intro t; positivity) 0 h₀ (by positivity)
+    refine pos _ (by fun_prop) ?_ 0 h₀ ?_
+    · intro t; positivity
+    · positivity
   · change 0 < ∫ t, row F t * exp (-t/2)
     rw [he]
-    exact pos _ (by fun_prop) (by intro t; positivity) 0 h₀ (by positivity)
+    refine pos _ (by fun_prop) ?_ 0 h₀ ?_
+    · intro t; positivity
+    · positivity
   · simp only [mass, he, auto_apply, sub_zero]
     exact pos f hf.continuous hn 0 h₀ h₀
