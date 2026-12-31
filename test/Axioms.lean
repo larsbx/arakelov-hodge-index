@@ -23,16 +23,6 @@ import ArakelovHodge
 #print axioms ArakelovHodge.Weil.functional_positivity
 #print axioms ArakelovHodge.Weil.riemannHypothesis_of_realization
 #print axioms ArakelovHodge.Weil.riemannHypothesis_of_weak_realization
--- WeilEquivalence: the verbatim formal-conjectures criterion, Realization ↔ RH
-#print axioms WeilF1.archTerm_integrableOn
-#print axioms WeilF1.primes_summable
-#print axioms WeilF1.K_add
-#print axioms WeilF1.B_symm
-#print axioms WeilF1.weilSpace
-#print axioms WeilF1.Realization.le_zero
-#print axioms WeilF1.realization_of
-#print axioms WeilF1.realization_iff
-#print axioms WeilF1.realization_iff_RH
 -- N6. Surface estimates and the local intersection calculation are separate.
 #print axioms WeilF1.Surface.Sections.bounded
 #print axioms WeilF1.Surface.Sections.index
@@ -46,3 +36,16 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.kernel
 #print axioms WeilF1.Geometry.radical_iff
 #print axioms WeilF1.Geometry.realization
+#print axioms WeilF1.Geometry.projected
+#print axioms WeilF1.Geometry.finite_kernel
+#print axioms WeilF1.Geometry.independent_iff
+-- WeilEquivalence: the verbatim formal-conjectures criterion, Realization ↔ RH
+#print axioms WeilF1.archTerm_integrableOn
+#print axioms WeilF1.primes_summable
+#print axioms WeilF1.K_add
+#print axioms WeilF1.B_symm
+#print axioms WeilF1.weilSpace
+#print axioms WeilF1.Realization.le_zero
+#print axioms WeilF1.realization_of
+#print axioms WeilF1.realization_iff
+#print axioms WeilF1.realization_iff_RH

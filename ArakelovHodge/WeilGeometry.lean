@@ -70,6 +70,11 @@ theorem orbit_weight (p : ℕ) (h : ℝ → ℝ) :
   intro m
   simp only [weight, naTerm, neg_mul, mul_add]
 
+private theorem density (a b c r s t u : ℝ) (e : r * t = s)
+    (e' : u * t = 1) (e'' : r * s = 1) :
+    (r * a + r * b - 2 * u * c) * t = (a + b - 2 * r * c) * s := by
+  linear_combination (a + b) * e - 2 * c * e' + 2 * c * e''
+
 theorem infinity_weight (h : ℝ → ℝ) : infinityTerm (weight h) = weilArchimedean h := by
   rw [infinityTerm, adj_weight, weilArchimedean]
   simp only [weight, neg_zero, zero_div, exp_zero, one_mul]
@@ -80,8 +85,8 @@ theorem infinity_weight (h : ℝ → ℝ) : infinityTerm (weight h) = weilArchim
   have e' : exp (-x) * exp x = 1 := by rw [← exp_add, neg_add_cancel, exp_zero]
   have e'' : exp (-x / 2) * exp (x / 2) = 1 := by
     rw [← exp_add, show -x / 2 + x / 2 = 0 by ring, exp_zero]
-  congr 1
-  linear_combination (h x + h (-x)) * e - 2 * h 0 * e' + 2 * h 0 * e''
+  exact congrArg (fun z : ℝ => z / (exp x - exp (-x)))
+    (density (h x) (h (-x)) (h 0) _ _ _ _ e e' e'')
 
 /-- Separate the class construction and its ruling degrees from the intersection
 calculation. Only the indicated tests and their products constrain the total map Z. -/
@@ -122,6 +127,40 @@ theorem radical_iff (A : S.Sections) (I : Intersections G) (f : T) :
   rw [← kernel G I]
   exact ⟨fun h => h _, fun h =>
     A.weak.radical (D := G.cls f) (G.orthogonal f).1 (G.orthogonal f).2 h⟩
+
+/-- The core projection removes no further terms on these normalized graphs. -/
+theorem projected (A : S.Sections) (I : Intersections G) {n : ℕ} (t : Fin n → T) :
+    proj (gram A.weak.toF1Square.pair
+      (F1Square.Linear.fam (S := A.weak.toF1Square) (G.cls ∘ t))) =
+      fun i j => B (t i) (t j) := by
+  funext i j
+  simp only [proj, gram, F1Square.Linear.fam_ix, F1Square.Linear.fam_r1,
+    F1Square.Linear.fam_r2, Function.comp_apply]
+  change S.pair (G.cls (t i)) (G.cls (t j)) -
+    S.pair (G.cls (t i)) S.F₁ * S.pair (G.cls (t j)) S.F₂ -
+    S.pair (G.cls (t i)) S.F₂ * S.pair (G.cls (t j)) S.F₁ = _
+  rw [(G.orthogonal (t i)).1, (G.orthogonal (t i)).2, zero_mul, zero_mul,
+    sub_zero, sub_zero, kernel G I]
+
+theorem finite_kernel (A : S.Sections) (I : Intersections G) {n : ℕ} (t : Fin n → T) :
+    NegSemiDef (fun i j => B (t i) (t j)) := by
+  rw [← projected G A I t]
+  exact A.weak.toLinear.kernel_negSemiDef _
+
+/-- Independence concerns numerical classes. Repetitions and null directions
+must be allowed in the kernel theorem. -/
+theorem independent_iff (A : S.Sections) (I : Intersections G) {n : ℕ} (t : Fin n → T) :
+    A.weak.NumIndep (G.cls ∘ t) ↔ NegDef (fun i j => B (t i) (t j)) := by
+  have e : gram A.weak.pair (G.cls ∘ t) = fun i j => B (t i) (t j) :=
+    funext fun i => funext fun j => kernel G I _ _
+  rw [← e]
+  constructor
+  · exact fun h => A.weak.toF1Square.hodge (G.cls ∘ t) (fun i => G.orthogonal _) h
+  · intro h v hv
+    refine ⟨A.weak.comb n (G.cls ∘ t) v, ?_⟩
+    have hq := h v hv
+    rw [A.weak.Q_gram_comb] at hq
+    exact ne_of_lt hq
 
 /-- The *same* smeared classes work for every pair of tests. -/
 theorem realization (A : S.Sections) (I : Intersections G) : WeilF1.Realization :=

@@ -1,7 +1,7 @@
 import ArakelovHodge.Arakelov
 import ArakelovHodge.Core
 import ArakelovHodge.Instances
-import ArakelovHodge.Weil
-import ArakelovHodge.WeilEquivalence
 import ArakelovHodge.SectionBounds
 import ArakelovHodge.WeilGeometry
+import ArakelovHodge.Weil
+import ArakelovHodge.WeilEquivalence
