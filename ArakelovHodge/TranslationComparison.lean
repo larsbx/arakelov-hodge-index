@@ -164,5 +164,62 @@ theorem intersections : Intersections (graphs E p a) where
     simp only [orbit_weight]
     rfl
 
+/-- The extension is linear even on continuous compactly supported inputs,
+where the transverse part depends on E. -/
+def smearContinuous (E : Extension) : C_c(ℝ, ℝ) →ₗ[ℝ] Classes where
+  toFun f := assign E (weight f)
+  map_add' f g := by
+    have hb (h : C_c(ℝ, ℝ)) : Integrable (weight h) :=
+      ((show Continuous (fun x : ℝ => exp (-x/2)) by fun_prop).mul h.continuous)
+        |>.integrable_of_hasCompactSupport h.hasCompactSupport.mul_left
+    have hf (h : C_c(ℝ, ℝ)) : Integrable (fun x => weight h x * exp x) :=
+      ((show Continuous (weight h) by unfold weight; fun_prop).mul continuous_exp)
+        |>.integrable_of_hasCompactSupport (h.hasCompactSupport.mul_left.mul_right)
+    have hw : weight (f+g : C_c(ℝ, ℝ)) = weight f + weight g := by
+      funext x
+      simp [weight, mul_add]
+    simp only [assign, center_weight, Prod.mk_add_mk]
+    rw [hw, integral_add (hb f) (hb g), CompactlySupportedContinuousMap.coe_add, map_add]
+    simp only [Pi.add_apply, add_mul]
+    rw [integral_add (hf f) (hf g)]
+  map_smul' r f := by
+    have hw : weight (r • f : C_c(ℝ, ℝ)) = r • weight f := by
+      funext x
+      simp [weight, mul_left_comm]
+    simp only [assign, center_weight]
+    rw [hw, CompactlySupportedContinuousMap.coe_smul, map_smul]
+    simp only [Prod.smul_mk, Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul]
+
+theorem cutoff_comparison : CutoffComparison (graphs E p a) := by
+  intro f g
+  rw [comparison, trace_mixed]
+  exact diagonal_limit f g
+
+/-- A closed witness for the entire pre-index part of N6. -/
+theorem surface_witness :
+    ∃ S : Surface, ∃ G : Graphs S, Descends G ∧ CutoffComparison G ∧ Intersections G := by
+  let q : Nat.Primes := ⟨2, Nat.prime_two⟩
+  exact ⟨surface, graphs extension q 0, descent extension q 0,
+    cutoff_comparison extension q 0, intersections extension q 0⟩
+
+/-- Exact remaining index problem, including bands with nonzero moments. -/
+theorem index_iff :
+    (∀ X : surface.Cl, surface.pair X surface.F₁ = 0 → surface.pair X surface.F₂ = 0 →
+      surface.pair X X ≤ 0) ↔
+    ∀ F : Band, intersection F F ≤ 2 * forward F * backward F := by
+  constructor
+  · intro h F
+    have he := h (F, 0, 0) (ruling₁ _) (ruling₂ _)
+    change pairing (F, 0, 0) (F, 0, 0) ≤ 0 at he
+    simp only [pairing] at he
+    linarith
+  · intro h X h₁ h₂
+    change Classes at X
+    rw [ruling₁] at h₁
+    rw [ruling₂] at h₂
+    change pairing X X ≤ 0
+    rw [pairing, h₁, h₂]
+    linarith [h X.1]
+
 end
 end WeilF1.Geometry.Plane

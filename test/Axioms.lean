@@ -125,3 +125,6 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.compare_graphs
 #print axioms WeilF1.Geometry.Plane.comparison
 #print axioms WeilF1.Geometry.Plane.intersections
+#print axioms WeilF1.Geometry.Plane.smearContinuous
+#print axioms WeilF1.Geometry.Plane.surface_witness
+#print axioms WeilF1.Geometry.Plane.index_iff
