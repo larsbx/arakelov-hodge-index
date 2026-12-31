@@ -24,8 +24,7 @@ theorem prime_bound {b : ℝ} (F : Band) (hv : ∀ t, b < |t| → auto (row F) t
   have peak (t : ℝ) : auto (row F) t ≤ window b t * mass F := by
     rcases le_or_gt |t| b with ht | ht
     · rw [window, ite_eq_left ht, one_mul]
-      exact
-        (show auto (row F) t ≤ mass F from Energy.peak (smooth F).continuous (compact F) t)
+      exact Energy.peak (smooth F).continuous (compact F) t
     rw [hw _ ht, hv _ ht, zero_mul]
   unfold budget
   rw [← tsum_mul_right]

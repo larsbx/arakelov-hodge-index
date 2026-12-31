@@ -56,7 +56,7 @@ def sections (hr : RR x) : surface.Sections where
     change Classes at D
     change pairing D D - pairing D 0 + -2 * m ≤
       2 * (h x D + h x (0 + (-1 : ℝ) • D))
-    rw [pairing_symm D 0, neg_one_smul, zero_add]
+    rw [pairing_symm D 0, neg_one_smul ℝ D, zero_add]
     have hz : pairing 0 D = 0 := surface.pair_zero _
     rw [hz]
     linarith only [hr D]
@@ -100,7 +100,7 @@ def subSections (V : Submodule ℝ Band) (hv : ∀ F ∈ V, 0 ≤ defect F) :
     change Subclasses V at D
     change pairing (embed D) (embed D) - pairing (embed D) 0 + -2 * m ≤
       2 * (h x (embed D) + h x (embed (0 + (-1 : ℝ) • D)))
-    rw [neg_one_smul, zero_add, pairing_symm (embed D) 0]
+    rw [neg_one_smul ℝ D, zero_add, pairing_symm (embed D) 0]
     have hz : pairing 0 (embed D) = 0 := surface.pair_zero _
     rw [hz]
     have hi := rr_of_gap x (embed D) (hv _ D.1.property)

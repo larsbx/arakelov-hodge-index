@@ -137,10 +137,12 @@ I(F,F)\le 2d_Fe_F.
 $$
 
 This follows as an equivalence by setting both total degrees to zero.
-It is an open obligation in this development. No section estimate,
-surface Riemann–Roch theorem or geometric realization on the arithmetic
-site is supplied. The external RH proof and the positivity-to-realization
-constructor are absent from the argument.
+The [ruling section calculation](n6-sections.md) gives the restriction
+estimate on the full plane and proves the inequality on subspaces with
+a gap in their pairwise displacements. It reduces the general case to a
+mixed bound across a smooth cut. That bound and the geometric realization
+on the arithmetic site remain open. The external RH proof and the
+positivity-to-realization constructor are absent from the argument.
 
 ## Sources and checks
 
