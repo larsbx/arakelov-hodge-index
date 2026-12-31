@@ -22,3 +22,4 @@ import ArakelovHodge.OrbitDescent
 import ArakelovHodge.TranslationPlane
 import ArakelovHodge.OrbitRestriction
 import ArakelovHodge.Incidence
+import ArakelovHodge.TranslationSurface
