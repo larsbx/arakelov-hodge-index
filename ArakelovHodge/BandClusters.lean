@@ -70,7 +70,7 @@ theorem width_bound {b : ℝ} (hb : 0 < b) (F : Band)
 
 /-- All classes have a numerical lower estimate with a quadratic error.
 The error cannot be discarded in the scaling argument. -/
-theorem rr_with_error {m : ℕ} (x : Fin m → ℝ) (D : Classes) :
+theorem rr_with_remainder {m : ℕ} (x : Fin m → ℝ) (D : Classes) :
     ∃ b > 0, pairing D D - 2 * m ≤
       2 * (Ruling.h x D + Ruling.h x (-D)) + (charge b - 1) * mass D.1 := by
   obtain ⟨a, ha⟩ := exists_bound (composed D.1 D.1).property.2

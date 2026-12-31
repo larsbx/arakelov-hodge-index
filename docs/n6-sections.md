@@ -112,7 +112,7 @@ $$
 
 **Arbitrary compact support.** Setting $r=L=1$ in the intermediate
 estimate makes the excluded annulus empty. For any width bound $b>0$
-we obtain $Q(F)\ge -(C+P_b+4be^{b/2})M$. The theorem `rr_with_error`
+we obtain $Q(F)\ge -(C+P_b+4be^{b/2})M$. The theorem `rr_with_remainder`
 therefore gives the numerical section inequality for every class with
 an additional $(C+P_b+4be^{b/2})M$ on the right. This term grows
 quadratically on multiples, exactly the order which prevents passing to
