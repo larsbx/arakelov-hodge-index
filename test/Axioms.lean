@@ -102,3 +102,26 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Germ.Orbit.diagonal_eq
 #print axioms WeilF1.Geometry.Germ.Orbit.surface_descent
 #print axioms WeilF1.Geometry.Germ.Orbit.Slices.move_classes
+-- N6. Translation surface and orbit restrictions.
+#print axioms WeilF1.Geometry.Plane.surface
+#print axioms WeilF1.Geometry.Plane.extension
+#print axioms WeilF1.Geometry.Plane.assign_eq
+#print axioms WeilF1.Geometry.Plane.restrict_lift
+#print axioms WeilF1.Geometry.Plane.return_iff
+#print axioms WeilF1.Geometry.Plane.restrict_return
+#print axioms WeilF1.Geometry.Plane.compose_entry
+#print axioms WeilF1.Geometry.Plane.restrict_compose
+#print axioms WeilF1.Geometry.Plane.sheets_summable
+#print axioms WeilF1.Geometry.Plane.sheets_unfold
+#print axioms WeilF1.Geometry.Plane.sheetMass_restriction
+#print axioms WeilF1.Geometry.Plane.returns_summable
+#print axioms WeilF1.Geometry.Plane.periodic_summable
+#print axioms WeilF1.Geometry.Plane.density_eq
+#print axioms WeilF1.Geometry.Plane.truncate_eq
+#print axioms WeilF1.Geometry.Plane.intersection_limit
+#print axioms WeilF1.Geometry.Plane.restriction_map
+#print axioms WeilF1.Geometry.Plane.descent
+#print axioms WeilF1.Geometry.Plane.evaluate_independent
+#print axioms WeilF1.Geometry.Plane.compare_graphs
+#print axioms WeilF1.Geometry.Plane.comparison
+#print axioms WeilF1.Geometry.Plane.intersections

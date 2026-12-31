@@ -32,6 +32,8 @@ theorem sheets_summable (p : Nat.Primes) (b s x : ℝ) (F G : Band) :
   let L := log (p : ℕ)
   have hc : IsClosed (AddSubgroup.zmultiples L : Set ℝ) :=
     AddSubgroup.isClosed_of_discreteTopology
+  letI : DiscreteTopology ↥(AddSubgroup.zmultiples L : Set ℝ) :=
+    NormedSpace.discreteTopology_zmultiples L
   have hf := (hc.isClosedEmbedding_subtypeVal.isCompact_preimage
     (isCompact_Icc (a := -R-b-L) (b := R-b))).finite_of_discrete
   refine summable_of_ne_finset_zero (s := hf.toFinset) ?_

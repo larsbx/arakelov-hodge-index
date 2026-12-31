@@ -83,8 +83,8 @@ def evaluate (p : Nat.Primes) (a : ℝ) (X : Classes) :=
 def graphs (E : Extension) (p : Nat.Primes) (a : ℝ) : Graphs surface where
   Z := assign E
   diagonal := evaluate p a
-  degree f := ruling₁ _
-  codegree f := ruling₂ _
+  degree _ := ruling₁ _
+  codegree _ := ruling₂ _
 
 variable (E : Extension) (p : Nat.Primes) (a : ℝ)
 
