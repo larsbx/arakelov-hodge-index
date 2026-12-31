@@ -20,6 +20,8 @@ lake env lean test/Germ.lean
 echo "ok   N6 tangential germ, contact calibration and quotient descent"
 lake env lean test/Plane.lean
 echo "ok   N6 translation surface, orbit restrictions and mixed intersections"
+lake env lean test/Sections.lean
+echo "ok   N6 ruling sections, support gaps and positive returns"
 for f in test/mutants/*.lean; do
   if lake env lean "$f" >/dev/null 2>&1; then echo "FAIL mutant accepted: $f"; exit 1; else echo "ok   mutant rejected: $(basename "$f")"; fi
 done
