@@ -16,3 +16,4 @@ import ArakelovHodge.ReturnTests
 import ArakelovHodge.TropicalGerm
 import ArakelovHodge.GermDescent
 import ArakelovHodge.RealCalibration
+import ArakelovHodge.GermTrace

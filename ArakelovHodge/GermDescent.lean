@@ -78,26 +78,9 @@ theorem equivalent_iff (h k : Coeff) : Equivalent h k ↔ folded h = folded k :=
     rw [he]
     exact ModAffine.refl _
 
-theorem eval_eq {h k : Coeff} (he : Equivalent h k) : evalCoeff h = evalCoeff k := by
-  have aux (f : Coeff) : K (folded f) = evalCoeff f + evalCoeff f := by
-    have hd : ContDiff ℝ 1 (fun x => f.val (-x)) := f.property.1.comp contDiff_neg
-    have hc : HasCompactSupport (fun x => f.val (-x)) :=
-      f.property.2.comp_homeomorph (Homeomorph.neg ℝ)
-    change K (f.val + fun x => f.val (-x)) = _
-    rw [K_add f.property.1 f.property.2 hd hc, K_neg]
-    rfl
-  have eh := aux h
-  rw [(equivalent_iff h k).mp he, aux k] at eh
-  linarith
-
 abbrev LocalDivisors := Quotient localSetoid
 
 def classOf (h : Coeff) : LocalDivisors := Quotient.mk localSetoid h
-
-def onDivisors : LocalDivisors → ℝ :=
-  Quotient.lift evalCoeff (fun _ _ he => eval_eq he)
-
-theorem onDivisors_class (h : Coeff) : onDivisors (classOf h) = K h.val := rfl
 
 /-- Invariance under reversing the two rulings, without requiring even inputs. -/
 def reverse (h : Coeff) : Coeff :=
@@ -115,9 +98,9 @@ variable {S : Surface} (G : Graphs S)
 /-- A surface equivalence must respect these restrictions to use this route. -/
 def RespectsLocal : Prop := ∀ h k, coeffClass G h = coeffClass G k → Equivalent h k
 
-theorem descends (hr : RespectsLocal G) : Descends G := by
-  intro h k he
-  exact eval_eq (hr h k he)
+theorem class_eq (hr : RespectsLocal G) {h k : Coeff}
+    (he : coeffClass G h = coeffClass G k) : classOf h = classOf k :=
+  Quotient.sound (hr h k he)
 
 end
 end WeilF1.Geometry.Germ
