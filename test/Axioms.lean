@@ -97,3 +97,7 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Germ.detects_calibration
 #print axioms WeilF1.Geometry.Germ.calibration_iff
 #print axioms WeilF1.Geometry.Germ.returns_insufficient
+#print axioms WeilF1.Geometry.Germ.Orbit.degree_divisor
+#print axioms WeilF1.Geometry.Germ.Orbit.principal_le_ker
+#print axioms WeilF1.Geometry.Germ.Orbit.diagonal_eq
+#print axioms WeilF1.Geometry.Germ.Orbit.surface_descent
