@@ -57,3 +57,13 @@ import ArakelovHodge
 #print axioms FleetWeilCriterion.weil_positivity_criterion
 #print axioms WeilF1.weilCriterion
 #print axioms WeilF1.realization_iff_riemannHypothesis
+-- N6. The short-support comparison and unconditional concentration statement.
+#print axioms WeilF1.ShortSupport.estimate
+#print axioms WeilF1.Energy.gap_integral
+#print axioms WeilF1.Energy.gap_pointwise
+#print axioms WeilF1.Energy.drop_bound
+#print axioms WeilF1.Geometry.auto_moments
+#print axioms WeilF1.Geometry.probe_mass
+#print axioms WeilF1.Geometry.compare_auto
+#print axioms WeilF1.Geometry.concentration
+#print axioms WeilF1.Geometry.no_finite_diagonal

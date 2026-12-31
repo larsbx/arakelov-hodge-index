@@ -26,10 +26,14 @@ remaining parameter. Neither side of that equivalence is supplied.
   This checks port provenance. It is not a hand review of the analytic proof.
 * [WeilEquivalence.lean](https://github.com/larsbx/arakelov-hodge-index/blob/2ab8a3352813d33be2ff5879787d21b564833e9b/ArakelovHodge/WeilEquivalence.lean)
   has Git blob `2d96e3b16f132b75cc685977383924b89a7838b3` on both the base
-  and pinned head. N6 imports that exact interface without importing the proof
-  of the criterion. The complex-test criterion of #7 stays separate.
+  and pinned head. The geometric reduction uses that exact
+  interface. The later concentration proof imports `FleetWeilRH` for the
+  shrinking probes and their transform identities. The complex-test criterion of #7 stays separate.
 
 To replay N4, use a clean checkout of the full head above and run
 `lake exe cache get`, `lake build`, `lake env lean test/Axioms.lean` and
-`./test/run.sh`. This record concerns the pinned revision. It makes no
-assumption about its integration into a branch.
+`./test/run.sh`. [#8](https://github.com/larsbx/arakelov-hodge-index/pull/8)
+merged at [a58252a](https://github.com/larsbx/arakelov-hodge-index/commit/a58252ae2a308ba1d0e5115dd1349642bd05f129).
+The [post-merge job](https://github.com/larsbx/arakelov-hodge-index/actions/runs/52979168519/job/164033802544)
+passed 18,457 build jobs, the standard-axiom check, the N6 geometric controls
+and all six negative tests.

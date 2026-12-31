@@ -76,7 +76,10 @@ This repository carries the Mathlib obligations on the
   functions, and is **not** discharged here.
 - **N5** Faltings–Hriljac and `ĥ ≥ 0` stay hypotheses until Mathlib has Néron–Tate
   heights (tracking only).
-- **N6** [Geometric reduction and diagonal obstruction](docs/n6.md). The section
+- **N6** [Geometric reduction and diagonal obstruction](docs/n6.md).
+  `Geometry.concentration` is proved unconditionally. Under the stated surface and
+  intersection assumptions, `Geometry.no_finite_diagonal` excludes a single class
+  representing regularized diagonal evaluation on all tests. The section
   estimates, graph classes and local intersection laws remain open. See the separate
   [N4 verification at the pinned revision](docs/n4-acceptance.md).
 

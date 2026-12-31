@@ -152,8 +152,8 @@ theorem diagonal_bound (A : S.Sections) (I : Intersections G) (Δ : S.Cl)
   apply le_of_mul_le_mul_left _ (neg_pos.mpr hn)
   linarith only [hu]
 
-/-- Purely analytic obstruction. The shrinking tests in docs/n6.md give a
-paper argument for this predicate. Its analytic proof remains to be formalized. -/
+/-- Purely analytic obstruction. Proved by shrinking tests in
+`ArakelovHodge.Concentration`. -/
 def Concentration : Prop :=
   ∀ C : ℝ, 0 ≤ C → ∃ f h : T,
     ⇑(h : C_c(ℝ, ℝ)) =
@@ -186,7 +186,7 @@ theorem projected (A : S.Sections) (I : Intersections G) {n : ℕ} (t : Fin n �
       fun i j => B (t i) (t j) := by
   funext i j
   simp only [proj, gram, F1Square.Linear.fam_ix, F1Square.Linear.fam_r1,
-    F1Square.Linear.fam_r2, Function.comp_apply]
+    F1Square.Linear.fam_r2]
   change S.pair (G.cls (t i)) (G.cls (t j)) -
     S.pair (G.cls (t i)) S.F₁ * S.pair (G.cls (t j)) S.F₂ -
     S.pair (G.cls (t i)) S.F₂ * S.pair (G.cls (t j)) S.F₁ = _

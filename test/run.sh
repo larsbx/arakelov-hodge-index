@@ -12,6 +12,8 @@ if grep -rn "sorry\|native_decide\|^axiom" ArakelovHodge ArakelovHodge.lean; the
 echo "ok   no sorry"
 lake env lean test/Geometry.lean
 echo "ok   N6 geometric controls"
+lake env lean test/Concentration.lean
+echo "ok   N6 concentration and finite diagonal"
 for f in test/mutants/*.lean; do
   if lake env lean "$f" >/dev/null 2>&1; then echo "FAIL mutant accepted: $f"; exit 1; else echo "ok   mutant rejected: $(basename "$f")"; fi
 done
