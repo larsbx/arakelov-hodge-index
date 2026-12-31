@@ -92,7 +92,9 @@ theorem infinity_weight (h : ℝ → ℝ) : infinityTerm (weight h) = weilArchim
 calculation. Only the indicated tests and their products constrain the total map Z. -/
 structure Graphs (S : Surface) where
   Z : (ℝ → ℝ) → S.Cl
-  diagonal : S.Cl
+  /-- Regularized intersection with the diagonal. It need not be represented
+  by any class of finite self-intersection. -/
+  diagonal : S.Cl → ℝ
   degree : ∀ f : C_c(ℝ, ℝ), S.pair (Z (weight f)) S.F₁ = ∫ x, weight f x * exp x
   codegree : ∀ f : C_c(ℝ, ℝ), S.pair (Z (weight f)) S.F₂ = ∫ x, weight f x
 
@@ -111,14 +113,44 @@ theorem Graphs.orthogonal (f : T) :
 /-- Both identities concern the same geometric diagonal. Any correction from
 composition must be accounted for before using the first one. -/
 structure Intersections : Prop where
-  compose : ∀ f g, S.pair (G.cls f) (G.cls g) = S.pair (G.Z (product f g)) G.diagonal
-  localTerms : ∀ f g, S.pair (G.Z (product f g)) G.diagonal =
+  compose : ∀ f g, S.pair (G.cls f) (G.cls g) = G.diagonal (G.Z (product f g))
+  localTerms : ∀ f g, G.diagonal (G.Z (product f g)) =
     infinityTerm (product f g) + ∑' p : Nat.Primes, orbit p (product f g)
 
 theorem kernel (I : Intersections G) (f g : T) :
     S.pair (G.cls f) (G.cls g) = B f g := by
   rw [I.compose, I.localTerms, product, weight_conv, infinity_weight]
   simp only [orbit_weight, B, K]
+
+/-- A stronger proposal represents diagonal evaluation by an ordinary class.
+It would force a uniform bound over *all* tests. The main reduction does not
+require this. Projection removes the two degrees of the proposed representative. -/
+theorem diagonal_bound (A : S.Sections) (I : Intersections G) (Δ : S.Cl)
+    (rep : ∀ f, G.diagonal (G.cls f) = S.pair (G.cls f) Δ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ f, G.diagonal (G.cls f) ^ 2 ≤ C * (-B f f) := by
+  let E := S.add Δ (S.add (S.smul (-S.pair Δ S.F₂) S.F₁) (S.smul (-S.pair Δ S.F₁) S.F₂))
+  have h21 : S.pair S.F₂ S.F₁ = 1 := (S.pair_symm _ _).trans S.F12
+  have e1 : S.pair E S.F₁ = 0 := by simp [E, S.pair_add, S.pair_smul, S.F11, h21]
+  have e2 : S.pair E S.F₂ = 0 := by simp [E, S.pair_add, S.pair_smul, S.F22, S.F12]
+  have he : S.pair E E ≤ 0 := A.weak.hodge E e1 e2
+  refine ⟨-S.pair E E, neg_nonneg.mpr he, ?_⟩
+  intro f
+  obtain ⟨d1, d2⟩ := G.orthogonal f
+  have hd : S.pair (G.cls f) E = S.pair (G.cls f) Δ := by
+    simp [E, S.pair_add_right, S.pair_smul_right, d1, d2]
+  rw [rep, ← hd, ← kernel G I]
+  rcases eq_or_lt_of_le he with hz | hn
+  · have hr : S.pair E (G.cls f) = 0 := A.weak.radical (D := E) e1 e2 hz (G.cls f)
+    rw [S.pair_symm (G.cls f) E, hr, hz]
+    simp
+  let U := S.add (S.smul (S.pair E E) (G.cls f)) (S.smul (-S.pair (G.cls f) E) E)
+  have hu : S.pair U U ≤ 0 := A.weak.hodge U
+    (by change S.pair U S.F₁ = 0; simp [U, S.pair_add, S.pair_smul, d1, e1])
+    (by change S.pair U S.F₂ = 0; simp [U, S.pair_add, S.pair_smul, d2, e2])
+  simp only [U, S.pair_add, S.pair_smul, S.pair_add_right, S.pair_smul_right,
+    S.pair_symm E (G.cls f)] at hu
+  apply le_of_mul_le_mul_left _ (neg_pos.mpr hn)
+  linarith only [hu]
 
 /-- A numerical test for independence. A null test class pairs to zero with
 every ambient class, including classes outside the image of the tests. -/

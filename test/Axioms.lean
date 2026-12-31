@@ -24,6 +24,8 @@ import ArakelovHodge
 #print axioms ArakelovHodge.Weil.riemannHypothesis_of_realization
 #print axioms ArakelovHodge.Weil.riemannHypothesis_of_weak_realization
 -- N6. Surface estimates and the local intersection calculation are separate.
+#print axioms WeilF1.Surface.ruling_not_idempotent
+#print axioms WeilF1.Surface.torsion_pair_zero
 #print axioms WeilF1.Surface.Sections.bounded
 #print axioms WeilF1.Surface.Sections.index
 #print axioms WeilF1.Surface.Sections.weak
@@ -34,6 +36,7 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.infinity_weight
 #print axioms WeilF1.Geometry.Graphs.orthogonal
 #print axioms WeilF1.Geometry.kernel
+#print axioms WeilF1.Geometry.diagonal_bound
 #print axioms WeilF1.Geometry.radical_iff
 #print axioms WeilF1.Geometry.realization
 #print axioms WeilF1.Geometry.projected

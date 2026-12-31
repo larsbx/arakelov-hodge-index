@@ -26,6 +26,25 @@ noncomputable section
 
 variable (S : Surface)
 
+/-- Taking the tropical join as class addition would annihilate the pairing. -/
+theorem idempotent_radical (D : S.Cl) (h : S.add D D = D) (C : S.Cl) :
+    S.pair D C = 0 := by
+  have he := S.pair_add D D C
+  rw [h] at he
+  linarith
+
+theorem ruling_not_idempotent : S.add S.F₁ S.F₁ ≠ S.F₁ := by
+  intro h
+  exact one_ne_zero (S.F12.symm.trans (S.idempotent_radical _ h S.F₂))
+
+/-- An additive real intersection with any fixed class kills a torsion input.
+Apply with n = p - 1 on the degree-zero part of a periodic orbit. -/
+theorem torsion_pair_zero {M : Type} [AddCommGroup M] (L : M →+ ℝ)
+    (D : M) {n : ℕ} (hn : 0 < n) (hd : n • D = 0) : L D = 0 := by
+  have h := congrArg L hd
+  rw [map_nsmul, map_zero, nsmul_eq_mul] at h
+  exact (mul_eq_zero.mp h).resolve_left (by positivity)
+
 /-- Degree against the sum of the rulings. -/
 def degree (D : S.Cl) : ℝ := S.pair D S.F₁ + S.pair D S.F₂
 
