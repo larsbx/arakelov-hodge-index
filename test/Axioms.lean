@@ -37,6 +37,7 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Graphs.orthogonal
 #print axioms WeilF1.Geometry.kernel
 #print axioms WeilF1.Geometry.diagonal_bound
+#print axioms WeilF1.Geometry.no_diagonal
 #print axioms WeilF1.Geometry.radical_iff
 #print axioms WeilF1.Geometry.realization
 #print axioms WeilF1.Geometry.projected

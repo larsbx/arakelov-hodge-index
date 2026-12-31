@@ -152,6 +152,25 @@ theorem diagonal_bound (A : S.Sections) (I : Intersections G) (Δ : S.Cl)
   apply le_of_mul_le_mul_left _ (neg_pos.mpr hn)
   linarith only [hu]
 
+/-- Purely analytic obstruction. The shrinking tests in docs/n6.md give a
+paper argument for this predicate. Its analytic proof remains to be formalized. -/
+def Concentration : Prop :=
+  ∀ C : ℝ, 0 ≤ C → ∃ f h : T,
+    ⇑(h : C_c(ℝ, ℝ)) =
+      (⇑(f : C_c(ℝ, ℝ)) ⋆ fun x => (f : C_c(ℝ, ℝ)) (-x)) ∧
+    C * (-B h h) < B f f ^ 2
+
+theorem no_diagonal (A : S.Sections) (I : Intersections G) (hc : Concentration) :
+    ¬ ∃ Δ, ∀ f, G.diagonal (G.cls f) = S.pair (G.cls f) Δ := by
+  rintro ⟨Δ, rep⟩
+  obtain ⟨C, hC, bound⟩ := diagonal_bound G A I Δ rep
+  obtain ⟨f, h, eq, bad⟩ := hc C hC
+  have ident : G.diagonal (G.cls h) = B f f := by
+    rw [← kernel G I f f, I.compose, product, weight_conv, Graphs.cls, eq]
+  have good := bound h
+  rw [ident] at good
+  exact (not_lt_of_ge good) bad
+
 /-- A numerical test for independence. A null test class pairs to zero with
 every ambient class, including classes outside the image of the tests. -/
 theorem radical_iff (A : S.Sections) (I : Intersections G) (f : T) :
