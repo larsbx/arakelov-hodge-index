@@ -38,7 +38,6 @@ def identityMass (D : LocalDivisors) := mark D 1 1 / 2
 
 theorem identity_class (h : Coeff) : identityMass (classOf h) = h.val 0 := by
   simp [identityMass, mark, profile_class, ratio, folded]
-  <;> ring
 
 /-- Period length times the half-density weighted contact at each iterate. -/
 def returns (D : LocalDivisors) (p : Nat.Primes) :=
@@ -48,7 +47,7 @@ def returns (D : LocalDivisors) (p : Nat.Primes) :=
 theorem returns_class (h : Coeff) (p : Nat.Primes) :
     returns (classOf h) p = weilNonArchimedean p h.val := by
   rw [returns, weilNonArchimedean_eq]
-  congr 1
+  refine congrArg (fun z : ℝ => log (p : ℕ) * z) ?_
   apply tsum_congr
   intro j
   have e : ratio 1 ((p : ℕ) ^ (j+1)) = ((j : ℝ)+1) * log (p : ℕ) := by
@@ -71,6 +70,7 @@ theorem traceAt_eq (κ : ℝ) (h : Coeff) {t : ℝ} (ht : 0 < t) :
     apply setIntegral_congr_fun measurableSet_Ioi
     intro x hx
     have hp : 0 < displacement t := log_pos (lt_add_of_pos_right _ ht)
+    change profile (classOf h) x * jacobian x = raw h.val x
     rw [profile_class, jacobian_eq (hp.trans hx), folded, raw, mul_div_assoc]
   rw [traceAt, hi, identity_class, displacement_counter ht, cutoff, calibration_eq]
   simp only [returns_class, orbit_weight]
