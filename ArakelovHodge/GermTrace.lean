@@ -96,6 +96,16 @@ def mixed (f g : T) : Coeff := ⟨corr f g, conv_contDiff f g, conv_hasCompactSu
 theorem trace_mixed (f g : T) : trace calibration (classOf (mixed f g)) = B f g :=
   trace_class _
 
+theorem identity_tagged (f g : T) :
+    identityMass (classOf (mixed f g)) = tagged f g 0 := by
+  rw [identity_class, tagged_zero]
+  rfl
+
+theorem returns_tagged (f g : T) (p : Nat.Primes) :
+    returns (classOf (mixed f g)) p = orbit p (tagged f g) := by
+  rw [returns_class, tagged_orbit, product, weight_conv, orbit_weight]
+  rfl
+
 variable {S : Surface} (G : Graphs S)
 
 theorem descends (hr : RespectsLocal G) : Descends G := by

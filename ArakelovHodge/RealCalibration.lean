@@ -31,7 +31,6 @@ theorem calibration_eq : calibration = log (4 * π) + eulerMascheroniConstant :=
     rw [logDeriv_apply, hasDerivAt_Gamma_one_half.deriv, Gamma_one_half_eq]
     have hπ : 0 < √π := by positivity
     field_simp
-    <;> ring
   change -2 * logDeriv (f * (Gamma ∘ g)) 1 = _
   rw [logDeriv_mul _ hp.ne' hq hf.differentiableAt (hG.comp 1 hg.differentiableAt),
     h₁, logDeriv_comp hG hg.differentiableAt, h₂, hg.deriv,
@@ -57,7 +56,7 @@ theorem jacobian_eq {x : ℝ} (hx : 0 < x) :
     linarith
   rw [hden]
   field_simp
-  <;> ring
+  ring
 
 /-- The left action on the unit exponent has dilation 1+t. -/
 def displacement (t : ℝ) := log (1 + t)
@@ -66,7 +65,7 @@ theorem displacement_limit : Tendsto displacement (𝓝[>] 0) (𝓝[>] 0) := by
   refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
   · have h : Tendsto (fun t : ℝ => 1 + t) (𝓝[>] 0) (𝓝 1) := by
       simpa using! (tendsto_nhdsWithin_of_tendsto_nhds (s := Ioi (0 : ℝ))
-        (continuousAt_id (x := (0 : ℝ))).const_add 1)
+        ((continuousAt_id (x := (0 : ℝ))).const_add 1))
     simpa using! h.log one_ne_zero
   · filter_upwards [self_mem_nhdsWithin] with t ht
     exact log_pos (lt_add_of_pos_right _ ht)
@@ -77,7 +76,7 @@ theorem displacement_counter {t : ℝ} (ht : 0 < t) :
   congr 1
   have hp : 0 < 1 + (1 + t)⁻¹ := by positivity
   field_simp
-  <;> ring
+  ring
 
 end
 end WeilF1.Geometry.Germ
