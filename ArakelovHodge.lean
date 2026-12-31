@@ -7,3 +7,4 @@ import ArakelovHodge.Weil
 import ArakelovHodge.WeilEquivalence
 import ArakelovHodge.WeilProved
 import ArakelovHodge.ShortSupport
+import ArakelovHodge.CorrelationEnergy
