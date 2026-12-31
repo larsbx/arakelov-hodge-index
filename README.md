@@ -79,7 +79,10 @@ This repository carries the Mathlib obligations on the
 - **N6** [Geometric reduction and diagonal obstruction](docs/n6.md).
   `Geometry.concentration` is proved unconditionally. Under the stated surface and
   intersection assumptions, `Geometry.no_finite_diagonal` excludes a single class
-  representing regularized diagonal evaluation on all tests. The section
+  representing regularized diagonal evaluation on all tests.
+  [The cutoff limit](ArakelovHodge/Diagonal.lean) recovers the mixed kernel on
+  coefficients. [Translated probes](ArakelovHodge/ReturnTests.lean) detect each
+  extra scalar weight at the identity and oriented prime powers. The section
   estimates, graph classes and local intersection laws remain open. See the separate
   [N4 verification at the pinned revision](docs/n4-acceptance.md).
 

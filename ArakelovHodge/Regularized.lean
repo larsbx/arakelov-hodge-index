@@ -35,7 +35,7 @@ theorem counter_deriv {x : ℝ} (hx : 0 < x) : HasDerivAt counter (pole x) x := 
   convert hd using 1
   simp only [Pi.neg_apply, Pi.div_apply]
   field_simp
-  <;> ring
+  ring
 
 theorem counter_top : Tendsto counter atTop (𝓝 0) := by
   have h : Tendsto (fun x : ℝ => exp (-x)) atTop (𝓝 0) :=

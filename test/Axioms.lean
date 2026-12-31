@@ -67,3 +67,16 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.compare_auto
 #print axioms WeilF1.Geometry.concentration
 #print axioms WeilF1.Geometry.no_finite_diagonal
+-- N6. Finite part, exceptional branch, descent and mixed sample tests.
+#print axioms WeilF1.Geometry.cutoff_limit_iff
+#print axioms WeilF1.Geometry.tangent_ae_zero
+#print axioms WeilF1.Geometry.tagged_orbit
+#print axioms WeilF1.Geometry.diagonal_limit
+#print axioms WeilF1.Geometry.evalCoeff_limit
+#print axioms WeilF1.Geometry.descends_iff
+#print axioms WeilF1.Geometry.regularized_intersections
+#print axioms WeilF1.Geometry.missing_contact
+#print axioms WeilF1.Geometry.samples_return
+#print axioms WeilF1.Geometry.scalar_summable
+#print axioms WeilF1.Geometry.scalar_rigidity
+#print axioms WeilF1.Geometry.corrected_limit_iff

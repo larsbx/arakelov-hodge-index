@@ -138,5 +138,21 @@ theorem scalar_rigidity (d : samples → ℝ)
       exact hy (Subtype.ext hmem)
     rw [he, hv _ (by linarith), mul_zero, mul_zero]
 
+/-- Once the divergent subtraction and bulk are fixed, adding finite scalar
+corrections preserves the target on all mixed pairs exactly when each vanishes. -/
+theorem corrected_limit_iff (d : samples → ℝ) :
+    (∀ f g : T, Tendsto
+      (fun ε => diagonalCut f g ε + ∑' x : samples, d x * tagged f g x)
+      (𝓝[>] 0) (𝓝 (B f g))) ↔ ∀ x, d x = 0 := by
+  constructor
+  · intro h
+    apply scalar_rigidity d
+    intro f g
+    have he := tendsto_nhds_unique
+      ((diagonal_limit f g).add_const (∑' x : samples, d x * tagged f g x)) (h f g)
+    exact add_left_cancel (he.trans (add_zero _).symm)
+  · intro h f g
+    simpa only [h, zero_mul, tsum_zero, add_zero] using! diagonal_limit f g
+
 end
 end WeilF1.Geometry

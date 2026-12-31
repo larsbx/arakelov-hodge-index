@@ -33,9 +33,10 @@ theorem diagonal_limit (f g : T) :
   have ht : Tendsto (cutoff (corr f g) (corr f g 0)) (𝓝[>] 0)
       (𝓝 (weilArchimedean (corr f g))) :=
     cutoff_limit (conv_contDiff f g) (conv_hasCompactSupport f g)
-  simp only [diagonalCut, cutoff_bulk, tagged_zero, tagged_orbit, product, weight_conv,
+  unfold diagonalCut
+  simp only [cutoff_bulk, tagged_zero, tagged_orbit, product, weight_conv,
     orbit_weight, B, K]
-  exact ht.add_const _
+  exact ht.add_const (∑' p : Nat.Primes, weilNonArchimedean p (corr f g))
 
 /-- The evaluation is defined on a larger domain than the mixed products. -/
 abbrev Coeff := {h : ℝ → ℝ // ContDiff ℝ 1 h ∧ HasCompactSupport h}
