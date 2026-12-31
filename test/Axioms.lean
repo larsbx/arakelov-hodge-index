@@ -81,3 +81,24 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.jet_rigidity
 #print axioms WeilF1.Geometry.scalar_rigidity
 #print axioms WeilF1.Geometry.corrected_limit_iff
+-- N6. Tangential germ and the local divisor quotient.
+#print axioms WeilF1.Geometry.Germ.ModAffine.transport
+#print axioms WeilF1.Geometry.Germ.contact_eq
+#print axioms WeilF1.Geometry.Germ.equivalent_iff
+#print axioms WeilF1.Geometry.Germ.class_reverse
+#print axioms WeilF1.Geometry.Germ.profile_unique
+#print axioms WeilF1.Geometry.Germ.calibration_eq
+#print axioms WeilF1.Geometry.Germ.trace_limit
+#print axioms WeilF1.Geometry.Germ.trace_mixed
+#print axioms WeilF1.Geometry.Germ.identity_tagged
+#print axioms WeilF1.Geometry.Germ.returns_tagged
+#print axioms WeilF1.Geometry.Germ.descends
+#print axioms WeilF1.Geometry.Germ.intersections
+#print axioms WeilF1.Geometry.Germ.detects_calibration
+#print axioms WeilF1.Geometry.Germ.calibration_iff
+#print axioms WeilF1.Geometry.Germ.returns_insufficient
+#print axioms WeilF1.Geometry.Germ.Orbit.degree_divisor
+#print axioms WeilF1.Geometry.Germ.Orbit.principal_le_ker
+#print axioms WeilF1.Geometry.Germ.Orbit.diagonal_eq
+#print axioms WeilF1.Geometry.Germ.Orbit.surface_descent
+#print axioms WeilF1.Geometry.Germ.Orbit.Slices.move_classes
