@@ -58,6 +58,43 @@ private theorem tail {u : ℝ → ℝ} (h0 : 0 ≤ u 0) {x : ℝ} (hx : 0 < x) (
 def threshold := (log (4 * π) + eulerMascheroniConstant +
   (∫ x in Ioi (0 : ℝ), envelope x) + 1) * exp 1
 
+/-- A gap in the support gives a logarithmic gain even when the
+function is nonzero beyond the gap. -/
+theorem annulus {u : ℝ → ℝ} {R L : ℝ} (hr : 0 < R) (hr1 : R ≤ L) (hl : L ≤ 1)
+    (hd : ContDiff ℝ 1 u) (hc : HasCompactSupport u)
+    (hu : ∀ x, u x ≤ u 0) (h0 : 0 ≤ u 0)
+    (hs : ∀ x, |x| ∈ Ioc R L → u x = 0) :
+    weilArchimedean u ≤
+      (log (4 * π) + eulerMascheroniConstant + (∫ x in Ioi (0 : ℝ), envelope x)) * u 0 -
+      u 0 / exp 1 * (log L - log R) := by
+  let d := fun x => u 0 * envelope x - archTerm u x
+  have hi := archTerm_integrableOn hd hc
+  have he := envelope_int.const_mul (u 0)
+  have di : IntegrableOn d (Ioi 0) := he.sub hi
+  have ds : Ioc R L ⊆ Ioi (0 : ℝ) := fun _ h => hr.trans h.1
+  have dn : 0 ≤ᵐ[volume.restrict (Ioi 0)] d :=
+    ae_restrict_of_forall_mem measurableSet_Ioi (fun _ hx => sub_nonneg.mpr (upper hu h0 hx))
+  have hb : u 0 / exp 1 * (log L - log R) ≤ ∫ x in Ioi (0 : ℝ), d x := by
+    have ii : IntegrableOn (fun x : ℝ => x⁻¹) (Ioc R L) := by
+      have cont : ContinuousOn (fun x : ℝ => x⁻¹) (Icc R L) :=
+        continuousOn_id.inv₀ (fun x hx => ne_of_gt (lt_of_lt_of_le hr hx.1))
+      exact (cont.integrableOn_Icc).mono_set Ioc_subset_Icc_self
+    calc
+      _ = ∫ x in Ioc R L, u 0 / exp 1 * x⁻¹ := by
+        rw [integral_const_mul, ← intervalIntegral.integral_of_le hr1,
+          integral_inv_of_pos hr (hr.trans_le hr1), log_div (hr.trans_le hr1).ne' hr.ne']
+      _ ≤ ∫ x in Ioc R L, d x := by
+        apply setIntegral_mono_on (ii.const_mul _) (di.mono_set ds) measurableSet_Ioc
+        intro x hx
+        have hx0 : 0 < x := hr.trans hx.1
+        exact tail h0 hx0 (hx.2.trans hl) (hs _ (by rw [abs_of_pos hx0]; exact hx))
+          (hs _ (by rw [abs_neg, abs_of_pos hx0]; exact hx))
+      _ ≤ _ := setIntegral_mono_set di dn (Filter.Eventually.of_forall ds)
+  unfold d at hb
+  rw [integral_sub he hi, integral_const_mul] at hb
+  rw [weilArchimedean_eq]
+  linarith only [hb]
+
 theorem estimate {u : ℝ → ℝ} {R : ℝ} (hr : 0 < R) (hr1 : R ≤ 1)
     (hp : R < log 2) (ht : threshold ≤ -log R)
     (hd : ContDiff ℝ 1 u) (hu : ∀ x, u x ≤ u 0) (h0 : 0 ≤ u 0)
@@ -69,32 +106,9 @@ theorem estimate {u : ℝ → ℝ} {R : ℝ} (hr : 0 < R) (hr1 : R ≤ 1)
     intro p
     apply weilNonArchimedean_eq_zero p.2.one_lt hs
     exact hp.trans_le (log_le_log (by norm_num) (by exact_mod_cast p.2.two_le))
-  let d := fun x => u 0 * envelope x - archTerm u x
-  have hi := archTerm_integrableOn hd hc
-  have he := envelope_int.const_mul (u 0)
-  have di : IntegrableOn d (Ioi 0) := he.sub hi
-  have ds : Ioc R 1 ⊆ Ioi (0 : ℝ) := fun _ h => hr.trans h.1
-  have dn : 0 ≤ᵐ[volume.restrict (Ioi 0)] d :=
-    ae_restrict_of_forall_mem measurableSet_Ioi (fun _ hx => sub_nonneg.mpr (upper hu h0 hx))
-  have hb : u 0 / exp 1 * (-log R) ≤ ∫ x in Ioi (0 : ℝ), d x := by
-    have ii : IntegrableOn (fun x : ℝ => x⁻¹) (Ioc R 1) := by
-      have cont : ContinuousOn (fun x : ℝ => x⁻¹) (Icc R 1) :=
-        continuousOn_id.inv₀ (fun x hx => ne_of_gt (lt_of_lt_of_le hr hx.1))
-      exact (cont.integrableOn_Icc).mono_set Ioc_subset_Icc_self
-    calc
-      _ = ∫ x in Ioc R 1, u 0 / exp 1 * x⁻¹ := by
-        rw [integral_const_mul, ← intervalIntegral.integral_of_le hr1,
-          integral_inv_of_pos hr zero_lt_one, one_div, log_inv]
-      _ ≤ ∫ x in Ioc R 1, d x := by
-        apply setIntegral_mono_on (ii.const_mul _) (di.mono_set ds) measurableSet_Ioc
-        intro x hx
-        have hx0 : 0 < x := hr.trans hx.1
-        exact tail h0 hx0 hx.2 (hs _ (by rw [abs_of_pos hx0]; exact hx.1))
-          (hs _ (by rw [abs_neg, abs_of_pos hx0]; exact hx.1))
-      _ ≤ _ := setIntegral_mono_set di dn (Filter.Eventually.of_forall ds)
-  unfold d at hb
-  rw [integral_sub he hi, integral_const_mul] at hb
-  simp only [K, hz, tsum_zero, add_zero, weilArchimedean_eq]
+  have hb := annulus hr hr1 le_rfl hd hc hu h0 (fun x hx => hs x hx.1)
+  rw [log_one, zero_sub] at hb
+  simp only [K, hz, tsum_zero, add_zero]
   have hcst := mul_le_mul_of_nonneg_left ht (show 0 ≤ u 0 / exp 1 by positivity)
   unfold threshold at hcst
   rw [mul_comm (_ + 1) (exp 1), ← mul_assoc, div_mul_cancel₀ _ (exp_pos _).ne'] at hcst

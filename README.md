@@ -88,8 +88,10 @@ This repository carries the Mathlib obligations on the
   finite normalization requires additional data. For the [log plane](docs/n6-plane.md),
   `Plane.surface_witness` constructs the surface, graph classes, descent and
   mixed intersections. `Plane.index_iff` isolates the remaining weak Hodge
-  inequality. Section bounds and identification with arithmetic-site cycles
-  remain open. See the separate [N4 verification](docs/n4-acceptance.md).
+  inequality. [Ruling sections](docs/n6-sections.md) have a global restriction
+  bound and satisfy the full numerical estimates on short strips and suitable
+  neighbourhoods of arbitrary finite sets. The global mixed bound and identification
+  with arithmetic-site cycles remain open. See the [N4 verification](docs/n4-acceptance.md).
 
 ## Build / test
 

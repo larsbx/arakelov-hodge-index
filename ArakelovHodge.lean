@@ -24,3 +24,8 @@ import ArakelovHodge.OrbitRestriction
 import ArakelovHodge.Incidence
 import ArakelovHodge.TranslationSurface
 import ArakelovHodge.TranslationComparison
+import ArakelovHodge.RulingSections
+import ArakelovHodge.BandIndex
+import ArakelovHodge.StripSections
+import ArakelovHodge.BandGluing
+import ArakelovHodge.BandClusters
