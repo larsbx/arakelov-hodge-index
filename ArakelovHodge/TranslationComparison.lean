@@ -110,7 +110,7 @@ theorem evaluate_independent (q : Nat.Primes) (b : ℝ) : evaluate p a = evaluat
 the limit. No positivity, index theorem or target pairing is a premise. -/
 theorem compare_graphs (F G : Band) :
     surface.pair (graph F) (graph G) = evaluate p a (graph (compose F G)) := by
-  change pairing _ _ = _
+  change pairing (graph F) (graph G) = _
   rw [pairing_graph]
   change intersection F G =
     Germ.trace calibration (classOf (coefficient (graph (compose F G))))
@@ -127,27 +127,28 @@ def tested (f : T) : Coeff :=
 theorem cls_eq (f : T) : (graphs E p a).cls f = graph (smear (tested f)) :=
   assign_eq E (tested f)
 
+theorem composed_tested (f g : T) :
+    composed (smear (tested f)) (smear (tested g)) = mixed f g := by
+  apply Subtype.ext
+  change convolution (smear (tested f)) (smear (tested g)) = corr f g
+  rw [convolution, row_smear, row_smear]
+  rfl
+
 theorem product_eq (f g : T) :
     (graphs E p a).Z (product f g) =
       graph (compose (smear (tested f)) (smear (tested g))) := by
   change assign E (product f g) = _
-  have he : composed (smear (tested f)) (smear (tested g)) = mixed f g := by
-    apply Subtype.ext
-    change convolution _ _ = corr f g
-    rw [convolution, row_smear, row_smear]
-    rfl
-  rw [compose, he, product, weight_conv]
+  rw [compose, composed_tested, product, weight_conv]
   exact assign_eq E (mixed f g)
 
 theorem comparison (f g : T) :
     surface.pair ((graphs E p a).cls f) ((graphs E p a).cls g) =
       Germ.trace calibration (classOf (mixed f g)) := by
-  rw [cls_eq, cls_eq, compare_graphs p a, ← product_eq E p a f g]
-  change evaluate p a (assign E (product f g)) = _
-  rw [product, weight_conv]
-  change evaluate p a (assign E (weight (mixed f g).val)) = _
-  rw [assign_eq, evaluate_eq, trace_class]
-  exact congrArg K (row_smear _)
+  rw [cls_eq, cls_eq, compare_graphs p a, compose, composed_tested]
+  change Germ.trace calibration (classOf (coefficient (graph (smear (mixed f g))))) = _
+  have he : coefficient (graph (smear (mixed f g))) = mixed f g :=
+    Subtype.ext (row_smear _)
+  rw [he]
 
 theorem intersections : Intersections (graphs E p a) where
   compose f g := by

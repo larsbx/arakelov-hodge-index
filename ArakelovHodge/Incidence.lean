@@ -21,6 +21,35 @@ def sheets (p : Nat.Primes) (b s x : ℝ) (F G : Band) : ℝ :=
     ∫ z in Ioc b (b + log (p : ℕ)),
       F.val s (s + (k.val + z)) * G.val (s+x) (s + (k.val + z))
 
+/-- A compact transverse support meets only finitely many target sheets.
+This also rules out the default value of a nonsummable total sum. -/
+theorem sheets_summable (p : Nat.Primes) (b s x : ℝ) (F G : Band) :
+    Summable (fun k : AddSubgroup.zmultiples (log (p : ℕ)) =>
+      ∫ z in Ioc b (b + log (p : ℕ)),
+        F.val s (s + (k.val + z)) * G.val (s+x) (s + (k.val + z))) := by
+  classical
+  obtain ⟨R, hR⟩ := exists_bound (compact F)
+  let L := log (p : ℕ)
+  have hc : IsClosed (AddSubgroup.zmultiples L : Set ℝ) :=
+    AddSubgroup.isClosed_of_discreteTopology
+  have hf := (hc.isClosedEmbedding_subtypeVal.isCompact_preimage
+    (isCompact_Icc (a := -R-b-L) (b := R-b))).finite_of_discrete
+  refine summable_of_ne_finset_zero (s := hf.toFinset) ?_
+  intro k hk
+  apply setIntegral_eq_zero_of_forall_eq_zero
+  intro z hz
+  change F.val s (s + (k.val + z)) * G.val (s+x) (s + (k.val + z)) = 0
+  rw [entry, add_sub_cancel_left]
+  apply mul_eq_zero_of_left
+  apply hR
+  by_contra! hn
+  obtain ⟨hl, hu⟩ := abs_le.mp hn
+  have hz' : z ≤ b + L := hz.2
+  apply hk
+  apply hf.mem_toFinset.mpr
+  change -R-b-L ≤ k.val ∧ k.val ≤ R-b
+  constructor <;> linarith [hz.1]
+
 theorem sheets_unfold (p : Nat.Primes) (b s x : ℝ) (F G : Band) :
     sheets p b s x F G = convolution F G x := by
   rw [← overlap_eq F G 0 x, overlap, zero_add]
@@ -49,20 +78,36 @@ theorem sheetMass_restriction (p : Nat.Primes) (a b x : ℝ) (F G : Band) :
   rw [sheetMass_eq, sheetMass_eq, degree_restrict, compose, row_smear, mul_add]
   rfl
 
+def returnTerm (p : Nat.Primes) (a b : ℝ) (F G : Band) (j : ℕ) :=
+  exp (-shift p j / 2) *
+    (sheetMass p a b (shift p j) F G + sheetMass p a b (-shift p j) F G)
+
 /-- Sum over all nonidentity deck transformations, paired with their inverses. -/
 def periodic (p : Nat.Primes) (a b : ℝ) (F G : Band) :=
-  ∑' j : ℕ, exp (-shift p j / 2) *
-    (sheetMass p a b (shift p j) F G + sheetMass p a b (-shift p j) F G)
+  ∑' j : ℕ, returnTerm p a b F G j
+
+theorem returnTerm_eq (p : Nat.Primes) (a b : ℝ) (F G : Band) (j : ℕ) :
+    returnTerm p a b F G j = log (p : ℕ) * naTerm p (composed F G).val j := by
+  rw [returnTerm, sheetMass_restriction, degree_restrict, compose, row_smear]
+  simp only [shift, naTerm, neg_mul]
+  ring
+
+theorem returns_summable (p : Nat.Primes) (a b : ℝ) (F G : Band) :
+    Summable (returnTerm p a b F G) := by
+  obtain ⟨R, hR⟩ := exists_bound (composed F G).property.2
+  exact ((naTerm_summable p.prop.one_lt hR).mul_left (log (p : ℕ))).congr
+    (fun j => (returnTerm_eq p a b F G j).symm)
 
 theorem periodic_eq (p : Nat.Primes) (a b : ℝ) (F G : Band) :
     periodic p a b F G = returns (classOf (composed F G)) p := by
   rw [returns_class, weilNonArchimedean_eq, ← tsum_mul_left]
-  unfold periodic
-  apply tsum_congr
-  intro j
-  rw [sheetMass_restriction, degree_restrict, compose, row_smear]
-  simp only [shift, naTerm, neg_mul]
-  ring
+  exact tsum_congr (returnTerm_eq p a b F G)
+
+theorem periodic_summable (a b : ℝ) (F G : Band) :
+    Summable (fun p : Nat.Primes => periodic p a b F G) := by
+  obtain ⟨R, hR⟩ := exists_bound (composed F G).property.2
+  simp only [periodic_eq, returns_class]
+  exact primes_summable hR
 
 /-- Normal displacement between the diagonal and the graph of dilation c. -/
 def normal (c y : ℝ) := y - c*y
