@@ -2,11 +2,10 @@ import ArakelovHodge.Concentration
 import ArakelovHodge.Diagonal
 
 /-!
-# Testing scalar corrections at the identity and return times
+# Testing scalar and first derivative corrections at the identity and return times
 
 A translated mixed test isolates any one sample from the entire discrete set
-of integral scales and their reciprocals. This only treats scalar point
-masses. A geometric intersection could depend on more data.
+of integral scales and their reciprocals. We test values and first derivatives in log coordinates. A geometric intersection could depend on more data.
 -/
 
 open Real Set Filter Topology MeasureTheory
@@ -28,8 +27,8 @@ private theorem shift_moments {f : ℝ → ℝ} (hm : IsTestFunction f) (a : ℝ
     rw [ft_translate, ft_half_I, hm.2, Complex.ofReal_zero, mul_zero] at h
     exact_mod_cast h.symm
 
-theorem localized (a r : ℝ) (hr : 0 < r) :
-    ∃ f g : T, 0 < corr f g a ∧ ∀ x, 2*r < |x - a| → corr f g x = 0 := by
+theorem translated (a r : ℝ) (hr : 0 < r) :
+    ∃ f g : T, corr f g = fun x => auto (probe r hr) (x - a) := by
   let u := probe r hr
   have hd : ContDiff ℝ ∞ u := probe_smooth hr
   have hv := probe_vanish hr
@@ -51,9 +50,16 @@ theorem localized (a r : ℝ) (hr : 0 < r) :
     have h := integral_sub_right_eq_self (fun t : ℝ => u t * u (t - (x - a))) (μ := volume) a
     simp only [sub_sub_sub_cancel_right] at h
     exact h
-  refine ⟨f, g, ?_, fun x hx => (e x).trans (auto_vanish hv _ hx)⟩
-  rw [e, sub_self]
-  exact probe_mass hr
+  exact ⟨f, g, funext e⟩
+
+theorem localized (a r : ℝ) (hr : 0 < r) :
+    ∃ f g : T, 0 < corr f g a ∧ ∀ x, 2*r < |x - a| → corr f g x = 0 := by
+  obtain ⟨f, g, hfg⟩ := translated a r hr
+  refine ⟨f, g, ?_, ?_⟩
+  · simp only [hfg, sub_self]
+    exact probe_mass hr
+  · rw [hfg]
+    exact fun x hx => auto_vanish (probe_vanish hr) _ hx
 
 /-- Omitting the tangential contact makes even the real-place cutoff fail. -/
 theorem missing_contact :
@@ -96,9 +102,14 @@ theorem samples_return (p : Nat.Primes) (m : ℕ) :
     rw [← Nat.cast_add_one, exp_nat_mul, exp_log hp, Nat.cast_pow]
   exact ⟨Or.inl h, Or.inr (show exp (- -x) ∈ range (Nat.cast : ℕ → ℝ) by simpa using h)⟩
 
+/-- A possible first-order correction in centred log coordinates. Differentiate
+the smooth correlation, never the discontinuous branch indicator. -/
+def jet (d e : samples → ℝ) (f g : T) (x : samples) :=
+  d x * tagged f g x + e x * deriv (corr f g) x
+
 /-- The defect sum has finite support on each test even for unbounded weights. -/
-theorem scalar_summable (d : samples → ℝ) (f g : T) :
-    Summable (fun x : samples => d x * tagged f g x) := by
+theorem jet_summable (d e : samples → ℝ) (f g : T) :
+    Summable (jet d e f g) := by
   classical
   have hc := Nat.isClosedEmbedding_coe_real.isClosed_range.preimage continuous_exp
   have hs : IsClosed samples := hc.union (hc.preimage continuous_neg)
@@ -107,36 +118,85 @@ theorem scalar_summable (d : samples → ℝ) (f g : T) :
   have hfin : ((↑) ⁻¹' (tsupport (corr f g) ∩ samples) : Set samples).Finite :=
     hf.preimage Subtype.val_injective.injOn
   refine summable_of_ne_finset_zero (s := hfin.toFinset) fun x hx => ?_
+  have hn : (x : ℝ) ∉ tsupport (corr f g) :=
+    fun h => hx (hfin.mem_toFinset.mpr ⟨h, x.property⟩)
   have hz : corr f g x = 0 := by
     by_contra h
-    exact hx (hfin.mem_toFinset.mpr ⟨subset_tsupport _ h, x.property⟩)
-  rw [tagged_eq f g (samples_rational x.property), product, weight_conv, weight]
+    exact hn (subset_tsupport _ h)
+  rw [jet, deriv_of_notMem_tsupport hn, tagged_eq f g (samples_rational x.property),
+    product, weight_conv, weight]
   unfold corr at hz
-  rw [hz, mul_zero, mul_zero]
+  rw [hz, mul_zero, mul_zero, mul_zero, zero_add]
 
-/-- No cancellation between different oriented samples can conceal a
-scalar defect on every mixed test. Take zero weights at unused scales. -/
-theorem scalar_rigidity (d : samples → ℝ)
-    (hd : ∀ f g : T, (∑' x : samples, d x * tagged f g x) = 0) :
-    ∀ x, d x = 0 := by
+/-- First center the peak at a sample. Next slide the profile slightly so
+that its slope there is nonzero. All other sampled germs stay zero. -/
+theorem jet_rigidity (d e : samples → ℝ)
+    (hd : ∀ f g : T, (∑' x : samples, jet d e f g x) = 0) :
+    ∀ x, d x = 0 ∧ e x = 0 := by
   intro x
   obtain ⟨ε, hε, hs⟩ :=
     Metric.exists_ball_inter_eq_singleton_of_mem_discrete samples_discrete x.property
-  obtain ⟨f, g, hp, hv⟩ := localized x (ε / 4) (by positivity)
-  have he (y : samples) : tagged f g y = exp (-(y : ℝ) / 2) * corr f g y := by
-    rw [tagged_eq f g (samples_rational y.property), product, weight_conv]
-    rfl
-  have h := hd f g
-  rw [tsum_eq_single x, he] at h
-  · exact (mul_eq_zero.mp h).resolve_right (mul_pos (exp_pos _) hp).ne'
-  · intro y hy
-    have heps : ε ≤ |(y : ℝ) - x| := by
-      by_contra! hlt
-      have hmem : (y : ℝ) ∈ Metric.ball (x : ℝ) ε ∩ samples :=
-        ⟨by rwa [Metric.mem_ball, Real.dist_eq], y.property⟩
-      rw [hs] at hmem
-      exact hy (Subtype.ext hmem)
-    rw [he, hv _ (by linarith), mul_zero, mul_zero]
+  let r := ε / 8
+  have hr : 0 < r := by unfold r; positivity
+  let H := auto (probe r hr)
+  have hv : ∀ t, 2*r < |t| → H t = 0 := auto_vanish (probe_vanish hr)
+  have htest (z : ℝ) (hz : z ∈ Icc 0 (3*r)) :
+      d x * (exp (-(x : ℝ) / 2) * H z) + e x * deriv H z = 0 := by
+    let a := (x : ℝ) - z
+    obtain ⟨f, g, hfg⟩ := translated a r hr
+    have h := hd f g
+    rw [tsum_eq_single x] at h
+    · have ht : tagged f g x = exp (-(x : ℝ) / 2) * corr f g x := by
+        rw [tagged_eq f g (samples_rational x.property), product, weight_conv]
+        rfl
+      have ha : (x : ℝ) - a = z := sub_sub_cancel _ _
+      simp only [jet, ht, hfg, deriv_comp_sub_const, ha] at h
+      exact h
+    · intro y hy
+      have heps : ε ≤ |(y : ℝ) - x| := by
+        by_contra! hlt
+        have hmem : (y : ℝ) ∈ Metric.ball (x : ℝ) ε ∩ samples :=
+          ⟨by rwa [Metric.mem_ball, Real.dist_eq], y.property⟩
+        rw [hs] at hmem
+        exact hy (Subtype.ext hmem)
+      have hfar : 2*r < |(y : ℝ) - a| := by
+        have hh := abs_sub_le (y : ℝ) a (x : ℝ)
+        rw [show a - (x : ℝ) = -z by unfold a; ring, abs_neg, abs_of_nonneg hz.1] at hh
+        have hεr : ε = 8*r := by unfold r; ring
+        linarith [hz.2]
+      have heq : corr f g =ᶠ[𝓝 (y : ℝ)] 0 := by
+        rw [hfg]
+        have ho : IsOpen {t : ℝ | 2*r < |t - a|} :=
+          isOpen_lt continuous_const (continuous_id.sub continuous_const).abs
+        filter_upwards [ho.mem_nhds (x := (y : ℝ)) hfar] with t ht
+        exact hv _ ht
+      have hty : tagged f g y = exp (-(y : ℝ) / 2) * corr f g y := by
+        rw [tagged_eq f g (samples_rational y.property), product, weight_conv]
+        rfl
+      rw [jet, hty, heq.eq_of_nhds, heq.deriv_eq]
+      simp
+  have hc := hasCompactSupport_of_radius (probe_vanish hr)
+  have hdif := FleetWeilCriterion.auto_contDiff hc (probe_smooth hr)
+  have hm : IsLocalMax H 0 :=
+    Filter.Eventually.of_forall (Energy.peak (probe_smooth hr).continuous hc)
+  have hp : 0 < H 0 := probe_mass hr
+  have h0 := htest 0 ⟨le_rfl, by positivity⟩
+  rw [hm.deriv_eq_zero, mul_zero, add_zero] at h0
+  have hx := (mul_eq_zero.mp h0).resolve_right (mul_pos (exp_pos _) hp).ne'
+  have h3 : 0 < 3*r := by positivity
+  obtain ⟨z, hz, he⟩ := exists_deriv_eq_slope H h3 hdif.continuous.continuousOn
+    (hdif.differentiable (by exact_mod_cast le_top)).differentiableOn
+  have h := htest z (Ioo_subset_Icc_self hz)
+  rw [hx, zero_mul, zero_add, he, hv (3*r) (by rw [abs_of_pos h3]; linarith), zero_sub, sub_zero] at h
+  exact ⟨hx, (mul_eq_zero.mp h).resolve_right (div_ne_zero (neg_ne_zero.mpr hp.ne') h3.ne')⟩
+
+theorem scalar_rigidity (d : samples → ℝ)
+    (hd : ∀ f g : T, (∑' x : samples, d x * tagged f g x) = 0) :
+    ∀ x, d x = 0 := by
+  have h : ∀ f g : T, (∑' x : samples, jet d 0 f g x) = 0 := by
+    intro f g
+    simpa [jet] using hd f g
+  exact fun x => (jet_rigidity d 0 h x).1
 
 /-- Once the divergent subtraction and bulk are fixed, adding finite scalar
 corrections preserves the target on all mixed pairs exactly when each vanishes. -/

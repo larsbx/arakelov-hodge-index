@@ -82,7 +82,7 @@ This repository carries the Mathlib obligations on the
   representing regularized diagonal evaluation on all tests.
   [The cutoff limit](ArakelovHodge/Diagonal.lean) recovers the mixed kernel on
   coefficients. [Translated probes](ArakelovHodge/ReturnTests.lean) detect each
-  extra scalar weight at the identity and oriented prime powers. The section
+  extra value or first derivative weight at the identity and oriented prime powers. The section
   estimates, graph classes and local intersection laws remain open. See the separate
   [N4 verification at the pinned revision](docs/n4-acceptance.md).
 

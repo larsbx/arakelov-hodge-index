@@ -77,6 +77,7 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.regularized_intersections
 #print axioms WeilF1.Geometry.missing_contact
 #print axioms WeilF1.Geometry.samples_return
-#print axioms WeilF1.Geometry.scalar_summable
+#print axioms WeilF1.Geometry.jet_summable
+#print axioms WeilF1.Geometry.jet_rigidity
 #print axioms WeilF1.Geometry.scalar_rigidity
 #print axioms WeilF1.Geometry.corrected_limit_iff
