@@ -4,3 +4,4 @@ import ArakelovHodge.Instances
 import ArakelovHodge.Weil
 import ArakelovHodge.WeilEquivalence
 import ArakelovHodge.SectionBounds
+import ArakelovHodge.WeilGeometry

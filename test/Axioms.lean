@@ -33,3 +33,16 @@ import ArakelovHodge
 #print axioms WeilF1.realization_of
 #print axioms WeilF1.realization_iff
 #print axioms WeilF1.realization_iff_RH
+-- N6. Surface estimates and the local intersection calculation are separate.
+#print axioms WeilF1.Surface.Sections.bounded
+#print axioms WeilF1.Surface.Sections.index
+#print axioms WeilF1.Surface.Sections.weak
+#print axioms WeilF1.Geometry.adj_weight
+#print axioms WeilF1.Geometry.weight_conv
+#print axioms WeilF1.Geometry.moments
+#print axioms WeilF1.Geometry.orbit_weight
+#print axioms WeilF1.Geometry.infinity_weight
+#print axioms WeilF1.Geometry.Graphs.orthogonal
+#print axioms WeilF1.Geometry.kernel
+#print axioms WeilF1.Geometry.radical_iff
+#print axioms WeilF1.Geometry.realization
