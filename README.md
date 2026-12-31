@@ -39,6 +39,9 @@ interface.
 | | **(a)** `Realization.le_zero`: `Realization → ∀ g ∈ T, K(g ⋆ ǧ) ≤ 0`, from one class | proved |
 | | **(b)** `realization_of`: the converse, through `weilSpace : WeakF1 ℝ` on `T × ℝ²` | proved |
 | | **(c)** `realization_iff_RH`: `WeilCriterion → (Realization ↔ RiemannHypothesis)` | proved; criterion a hypothesis |
+| `WeilProved` | `weilCriterion : WeilCriterion`: Weil's criterion **proved**, by `FleetWeilCriterion.weil_positivity_criterion` from `WeilProof/` | proved (ported proof, standard axioms) |
+| | `realization_iff_riemannHypothesis : Realization ↔ RiemannHypothesis` | proved, **no hypothesis** |
+| `WeilProof/` | 67 modules: the proof of Weil's criterion from QuantQJ/palomar-weil-criterion (Apache-2.0), ported to Lean 4.36.0 with two Mathlib lemma renames (`WeilProof/PORTING.md`) | third-party proof, built and audited here |
 
 ## Scope
 
@@ -67,6 +70,10 @@ This repository carries the Mathlib obligations on the
   needs only one class; the analytic work is in (b), the bilinearity and symmetry of
   `K(f ⋆ ǧ)`. Neither file constructs the classes geometrically (N6) or proves the
   criterion (N4) or RH.
+- ~~**N4** Formalise Weil's criterion~~ done for `WeilEquivalence`: `WeilF1.weilCriterion` is proved
+  by the ported palomar proof, so `realization_iff_riemannHypothesis` holds with no hypothesis.
+  The criterion of `ArakelovHodge.Weil` (#7) is a different statement, over complex test
+  functions, and is **not** discharged here.
 - **N5** Faltings–Hriljac and `ĥ ≥ 0` stay hypotheses until Mathlib has Néron–Tate
   heights (tracking only).
 - **N6** [Geometric reduction and diagonal obstruction](docs/n6.md). The section

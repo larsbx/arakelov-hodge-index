@@ -53,3 +53,7 @@ import ArakelovHodge
 #print axioms WeilF1.realization_of
 #print axioms WeilF1.realization_iff
 #print axioms WeilF1.realization_iff_RH
+-- WeilProved: the criterion discharged by the ported proof (proof ladder N4)
+#print axioms FleetWeilCriterion.weil_positivity_criterion
+#print axioms WeilF1.weilCriterion
+#print axioms WeilF1.realization_iff_riemannHypothesis

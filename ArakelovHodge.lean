@@ -5,3 +5,4 @@ import ArakelovHodge.SectionBounds
 import ArakelovHodge.WeilGeometry
 import ArakelovHodge.Weil
 import ArakelovHodge.WeilEquivalence
+import ArakelovHodge.WeilProved
