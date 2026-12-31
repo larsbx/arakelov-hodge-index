@@ -112,5 +112,57 @@ theorem separated_sections (b L : ℝ) (hb : 0 < b) (hl : 0 < L) (h1 : L ≤ 1) 
   refine ⟨r, hr, hrl, fun S hs => ⟨Ruling.subSections (m := 0) Fin.elim0 _ ?_⟩⟩
   exact fun F hf => (mass_nonneg F).trans (separated_index hb hr hrl h1 hc hs F hf)
 
+def neighbourhood (T : Finset ℝ) (ε : ℝ) : Set ℝ :=
+  {u | ∃ t ∈ T, |u-t| ≤ ε}
+
+/-- Every finite arrangement, including exact return spacings, admits
+one common thickening. This does not give a mesh-independent radius. -/
+theorem finite_neighbourhood (T : Finset ℝ) :
+    ∃ ε > 0, ∀ F ∈ supported (neighbourhood T ε), mass F ≤ defect F := by
+  classical
+  let distances := (T ×ˢ T).image (fun p => |p.1-p.2|)
+  let s := insert (1 : ℝ) (distances.filter fun d => 0 < d)
+  have hs : s.Nonempty := ⟨1, Finset.mem_insert_self _ _⟩
+  have hmin : 0 < s.min' hs := by
+    rcases Finset.mem_insert.mp (s.min'_mem hs) with h | h
+    · rw [h]; norm_num
+    exact (Finset.mem_filter.mp h).2
+  have hu : s.min' hs ≤ 1 := Finset.min'_le s 1 (Finset.mem_insert_self _ _)
+  have hv : 1 ≤ s.max' hs := Finset.le_max' s 1 (Finset.mem_insert_self _ _)
+  let L := s.min' hs / 3
+  let b := s.max' hs + 1
+  have hl : 0 < L := by unfold L; positivity
+  have h₁ : L ≤ 1 := by unfold L; linarith
+  have hb : 0 < b := by unfold b; linarith
+  obtain ⟨r, hr, hrl, hc⟩ := gap_exists b L hl
+  refine ⟨r/2, half_pos hr, separated_index hb hr hrl h₁ hc ?_⟩
+  rintro u ⟨a, ha, hu'⟩ v ⟨c, hc', hv'⟩
+  rw [abs_le] at hu' hv'
+  by_cases he : a = c
+  · have h : |u-v| ≤ r := by rw [abs_le]; constructor <;> linarith
+    exact ⟨by unfold b; linarith, Or.inl h⟩
+  have hm : |a-c| ∈ s := by
+    apply Finset.mem_insert_of_mem
+    exact Finset.mem_filter.mpr ⟨Finset.mem_image.mpr
+      ⟨(a,c), Finset.mem_product.mpr ⟨ha,hc'⟩, rfl⟩, abs_pos.mpr (sub_ne_zero.mpr he)⟩
+  have hd : 3*L ≤ |a-c| := by unfold L; linarith [Finset.min'_le s _ hm]
+  have ht := abs_le.mp (Finset.le_max' s _ hm)
+  constructor
+  · unfold b
+    rw [abs_le]
+    constructor <;> linarith
+  · right
+    apply lt_of_not_ge
+    intro he'
+    have ht' := abs_le.mp he'
+    have hx : |a-c| ≤ 2*L := by rw [abs_le]; constructor <;> linarith
+    linarith
+
+theorem finite_sections {m : ℕ} (x : Fin m → ℝ) (T : Finset ℝ) :
+    ∃ ε > 0, ∃ A : (Ruling.subsurface (supported (neighbourhood T ε))).Sections,
+      ∀ D, A.h D = Ruling.h x (Ruling.embed D) := by
+  obtain ⟨ε, hε, h⟩ := finite_neighbourhood T
+  exact ⟨ε, hε, Ruling.subSections x _ (fun F hf => (mass_nonneg F).trans (h F hf)), fun _ => rfl⟩
+
 end
 end WeilF1.Geometry.Plane

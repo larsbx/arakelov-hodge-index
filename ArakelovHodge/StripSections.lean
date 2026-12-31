@@ -53,9 +53,10 @@ def sections (hr : RR x) : surface.Sections where
   vanish := vanish x
   restrict D hd := ⟨peel D, peel_degree D, restrict_bound x D hd⟩
   rr D := by
+    change Classes at D
     change pairing D D - pairing D 0 + -2 * m ≤
       2 * (h x D + h x (0 + (-1 : ℝ) • D))
-    rw [pairing_symm D, neg_one_smul, zero_add]
+    rw [pairing_symm D 0, neg_one_smul, zero_add]
     have hz : pairing 0 D = 0 := surface.pair_zero _
     rw [hz]
     linarith only [hr D]
@@ -76,7 +77,7 @@ def subsurface (V : Submodule ℝ Band) : Surface where
   add := (· + ·)
   smul c D := c • D
   pair D E := pairing (embed D) (embed E)
-  pair_symm D E := pairing_symm _ _
+  pair_symm D E := pairing_symm (embed D) (embed E)
   pair_add D E A := pairing_add (embed D) (embed E) (embed A)
   pair_smul c D E := pairing_smul c (embed D) (embed E)
   pair_zero E := surface.pair_zero (embed E)
@@ -86,6 +87,7 @@ def subsurface (V : Submodule ℝ Band) : Surface where
   F22 := surface.F22
   F12 := surface.F12
 
+set_option maxHeartbeats 800000 in
 def subSections (V : Submodule ℝ Band) (hv : ∀ F ∈ V, 0 ≤ defect F) :
     (subsurface V).Sections where
   h D := h x (embed D)
@@ -95,6 +97,7 @@ def subSections (V : Submodule ℝ Band) (hv : ∀ F ∈ V, 0 ≤ defect F) :
   vanish D hd := vanish x (embed D) hd
   restrict D hd := ⟨(D.1, D.2.1-1, D.2.2), peel_degree (embed D), restrict_bound x (embed D) hd⟩
   rr D := by
+    change Subclasses V at D
     change pairing (embed D) (embed D) - pairing (embed D) 0 + -2 * m ≤
       2 * (h x (embed D) + h x (embed (0 + (-1 : ℝ) • D)))
     rw [neg_one_smul, zero_add, pairing_symm (embed D) 0]
