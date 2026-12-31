@@ -89,11 +89,26 @@ def pointSlices (h : Coeff) (a : Circle p) : Slices p where
   restricts _ _ _ _ := degree_single _ _
 
 def Slices.classes (d : Slices p) (n m : ℕ) : Pic p :=
-  (principal p).mkQ (d.cycle n m)
+  if 0 < n ∧ 0 < m then (principal p).mkQ (d.cycle n m) else 0
+
+/-- Change local representatives independently at every crossing. -/
+def Slices.move (d : Slices p) (L : ℕ → ℕ → Loop p) : Slices p where
+  coeff := d.coeff
+  cycle n m := d.cycle n m + (L n m).divisor
+  restricts n m hn hm := by rw [map_add, degree_divisor, add_zero, d.restricts n m hn hm]
+
+theorem Slices.move_classes (d : Slices p) (L : ℕ → ℕ → Loop p) :
+    (d.move L).classes = d.classes := by
+  funext n m
+  have hz : (principal p).mkQ (L n m).divisor = 0 := by
+    rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
+    exact Submodule.subset_span ⟨L n m, rfl⟩
+  simp only [classes, move, map_add, hz, add_zero]
 
 theorem degree_classes (d : Slices p) {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
-    classDegree p (d.classes n m) = folded d.coeff (ratio n m) :=
-  (d.restricts n m hn hm).trans (chart_order _ hn hm).value
+    classDegree p (d.classes n m) = folded d.coeff (ratio n m) := by
+  rw [Slices.classes, ite_eq_left ⟨hn, hm⟩]
+  exact (d.restricts n m hn hm).trans (chart_order _ hn hm).value
 
 theorem equivalent {d e : Slices p} (he : d.classes = e.classes) :
     Equivalent d.coeff e.coeff := by

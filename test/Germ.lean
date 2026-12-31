@@ -1,4 +1,5 @@
 import ArakelovHodge.GermObstructions
+import ArakelovHodge.OrbitDescent
 
 open WeilF1 WeilF1.Geometry WeilF1.Geometry.Germ Real Filter Topology
 
@@ -35,3 +36,9 @@ example {S : Surface} (G : Graphs S) (hr : RespectsLocal G)
       WeilF1.Geometry.Germ.trace calibration (classOf (mixed f g))) :
     Intersections (regularize G) :=
   WeilF1.Geometry.Germ.intersections G hr hp
+
+-- Moving all representatives by periodic principal divisors is invisible.
+open WeilF1.Geometry.Germ.Orbit in
+example {p : Nat.Primes} (d : Slices p) (L : ℕ → ℕ → Loop p) :
+    Quotient.mk (orbitSetoid p) (d.move L) = Quotient.mk (orbitSetoid p) d :=
+  Quotient.sound (d.move_classes L)

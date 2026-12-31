@@ -101,3 +101,4 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Germ.Orbit.principal_le_ker
 #print axioms WeilF1.Geometry.Germ.Orbit.diagonal_eq
 #print axioms WeilF1.Geometry.Germ.Orbit.surface_descent
+#print axioms WeilF1.Geometry.Germ.Orbit.Slices.move_classes
