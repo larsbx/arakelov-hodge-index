@@ -37,5 +37,56 @@ theorem diagonal_limit (f g : T) :
     orbit_weight, B, K]
   exact ht.add_const _
 
+/-- The evaluation is defined on a larger domain than the mixed products. -/
+abbrev Coeff := {h : ℝ → ℝ // ContDiff ℝ 1 h ∧ HasCompactSupport h}
+
+def evalCoeff (h : Coeff) := K h.val
+
+theorem evalCoeff_limit (h : Coeff) :
+    Tendsto (fun ε => cutoff h.val (h.val 0) ε +
+      ∑' p : Nat.Primes, orbit p (weight h.val)) (𝓝[>] 0) (𝓝 (evalCoeff h)) := by
+  simp only [orbit_weight]
+  exact (cutoff_limit h.property.1 h.property.2).add_const _
+
+variable {S : Surface} (G : Graphs S)
+
+def coeffClass (h : Coeff) := G.Z (weight h.val)
+
+/-- This tests the proposed class equivalence independently of the pairing. -/
+def Descends : Prop := Function.FactorsThrough evalCoeff (coeffClass G)
+
+/-- Zero off the specified image is arbitrary. No linear extension is asserted. -/
+def evaluation : S.Cl → ℝ := Function.extend (coeffClass G) evalCoeff (fun _ => 0)
+
+theorem descends_iff : Descends G ↔
+    ∃ D : S.Cl → ℝ, ∀ h : Coeff, D (coeffClass G h) = evalCoeff h := by
+  constructor
+  · intro hd
+    exact ⟨evaluation G, Function.FactorsThrough.extend_apply hd _⟩
+  · rintro ⟨D, hD⟩ a b hab
+    rw [← hD a, ← hD b, hab]
+
+def regularize : Graphs S := { G with diagonal := evaluation G }
+
+theorem evaluation_product (hd : Descends G) (f g : T) :
+    evaluation G (G.Z (product f g)) = B f g := by
+  let h : Coeff := ⟨corr f g, conv_contDiff f g, conv_hasCompactSupport f g⟩
+  rw [product, weight_conv]
+  exact Function.FactorsThrough.extend_apply hd (fun _ => 0) h
+
+/-- Independent geometric obligation. Compare the actual intersection to the
+cutoff, including the exceptional channels, for all mixed pairs. -/
+def CutoffComparison : Prop :=
+  ∀ f g, Tendsto (diagonalCut f g) (𝓝[>] 0) (𝓝 (S.pair (G.cls f) (G.cls g)))
+
+theorem regularized_intersections (hd : Descends G) (hc : CutoffComparison G) :
+    Intersections (regularize G) where
+  compose f g := (tendsto_nhds_unique (hc f g) (diagonal_limit f g)).trans
+    (evaluation_product G hd f g).symm
+  localTerms f g := by
+    change evaluation G (G.Z (product f g)) = _
+    rw [evaluation_product G hd, product, weight_conv, infinity_weight]
+    simp only [orbit_weight, B, K]
+
 end
 end WeilF1.Geometry

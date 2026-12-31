@@ -33,6 +33,7 @@ theorem counter_deriv {x : ℝ} (hx : 0 < x) : HasDerivAt counter (pole x) x := 
   unfold counter pole
   rw [e]
   convert hd using 1
+  simp only [Pi.neg_apply, Pi.div_apply]
   field_simp
   <;> ring
 
@@ -40,7 +41,7 @@ theorem counter_top : Tendsto counter atTop (𝓝 0) := by
   have h : Tendsto (fun x : ℝ => exp (-x)) atTop (𝓝 0) :=
     tendsto_exp_atBot.comp tendsto_neg_atTop_atBot
   have r := (h.const_sub 1).div (h.const_add 1) (by norm_num)
-  simpa [counter] using r.log (by norm_num)
+  simpa using! r.log (by norm_num)
 
 theorem counter_bot : Tendsto counter (𝓝[>] 0) atBot := by
   apply tendsto_log_nhdsGT_zero.comp (f := fun x : ℝ => (1 - exp (-x)) / (1 + exp (-x)))
@@ -48,8 +49,9 @@ theorem counter_bot : Tendsto counter (𝓝[>] 0) atBot := by
   · have h : Tendsto (fun x : ℝ => exp (-x)) (𝓝[>] 0) (𝓝 1) := by
       simpa using (tendsto_nhdsWithin_of_tendsto_nhds (s := Ioi (0 : ℝ))
         (continuousAt_id (x := (0 : ℝ))).neg.rexp)
-    simpa using (h.const_sub 1).div (h.const_add 1) (by norm_num)
+    simpa using! (h.const_sub 1).div (h.const_add 1) (by norm_num)
   · filter_upwards [self_mem_nhdsWithin] with x hx
+    change 0 < (1 - exp (-x)) / (1 + exp (-x))
     exact div_pos (sub_pos.mpr (exp_lt_one_iff.mpr (neg_neg_of_pos hx))) (by positivity)
 
 theorem raw_split (h : ℝ → ℝ) :
@@ -107,7 +109,7 @@ theorem cutoff_limit_iff (hd : ContDiff ℝ 1 h) (hc : HasCompactSupport h) (c L
       filter_upwards with ε
       simp only [cutoff]
       field_simp
-      <;> ring
+      ring
     subst c
     exact ⟨rfl, tendsto_nhds_unique hl (cutoff_limit hd hc)⟩
   · rintro ⟨rfl, rfl⟩
