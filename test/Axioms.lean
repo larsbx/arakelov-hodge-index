@@ -224,3 +224,6 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.Cut.certify_box
 #print axioms WeilF1.Geometry.Plane.Cut.short_moment
 #print axioms WeilF1.Geometry.Plane.Cut.short_posDef
+#print axioms WeilF1.Geometry.Plane.budget_cap
+#print axioms WeilF1.Geometry.Plane.steps_le
+#print axioms WeilF1.Geometry.Plane.integer_size

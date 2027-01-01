@@ -1,3 +1,4 @@
+import ArakelovHodge.IntegerCut
 import ArakelovHodge.StrictStrip
 
 open WeilF1 WeilF1.Geometry.Plane Matrix
@@ -27,3 +28,6 @@ example (a : ℝ) : ((explicitCut (by norm_num : (0:ℝ) < 1/64)).matrix a).PosD
 
 -- The growth estimate includes the constant polynomial.
 example (b : ℝ) : (iterateCut b 0).natDegree = 0 := by simp [iterateCut]
+
+example : stepCap 1 = 696 := by decide
+example : stepCap 2 = 8712 := by decide
