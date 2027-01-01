@@ -94,6 +94,7 @@ theorem large_minorant {b : ℝ} (hb : 0 < b) (D : ℝ) :
     have h₁ := (hp t ht').1
     have h₂ := (hp (-t) (by rw [abs_neg]; exact ht')).1
     have hn : 0 ≤ w (-t) := div_nonneg hc.le (hr.le.trans (le_max_left _ _))
+    change w t - 4 ≤ _
     linarith only [h₁, h₂, hn]
   rw [integral_sub hi hil, setIntegral_const, volume_real_Ioc_of_le hb.le,
     sub_zero, smul_eq_mul] at he

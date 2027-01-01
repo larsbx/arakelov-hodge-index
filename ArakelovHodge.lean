@@ -32,3 +32,4 @@ import ArakelovHodge.BandClusters
 import ArakelovHodge.PolynomialMinorant
 import ArakelovHodge.BandMoments
 import ArakelovHodge.MomentIndex
+import ArakelovHodge.MomentReduction
