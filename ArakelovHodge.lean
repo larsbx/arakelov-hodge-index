@@ -47,3 +47,4 @@ import ArakelovHodge.ColumnCertificate
 import ArakelovHodge.InverseGram
 import ArakelovHodge.FirstPrimeReturn
 import ArakelovHodge.JointResidual
+import ArakelovHodge.FirstReturnCertificate

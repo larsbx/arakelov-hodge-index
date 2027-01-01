@@ -241,3 +241,10 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.responseGram_sq
 #print axioms WeilF1.Geometry.Plane.Cut.mixed_joint
 #print axioms WeilF1.Geometry.Plane.Cut.joint_lower
+-- N6. Complete full-response certificate interface below the second prime.
+#print axioms WeilF1.Geometry.Plane.archResponse_continuous
+#print axioms WeilF1.Geometry.Plane.archResponse_rep
+#print axioms WeilF1.Geometry.Plane.fullResponse_rep
+#print axioms WeilF1.Geometry.Plane.normalizedPackets_moments
+#print axioms WeilF1.Geometry.Plane.Cut.full_strip_of_joint
+#print axioms WeilF1.Geometry.Plane.Cut.full_strip_of_box

@@ -1,0 +1,118 @@
+import ArakelovHodge.FullStripResponse
+
+/-!
+# A joint certificate using a full moment basis
+
+The normalized packet lifts span every ordinary moment, including all
+coordinates of the cutoff. The full response supplies the analytic
+representation required by the joint residual inequality.
+-/
+
+open Matrix Polynomial MeasureTheory Set
+namespace WeilF1.Geometry.Plane
+noncomputable section
+
+private def stripBump (a : ℝ) {b : ℝ} (hb : 0 < b) : ContDiffBump (a+b/2) :=
+  ⟨b/4, b/2, by positivity, by linarith⟩
+
+private theorem packets_mem (a : ℝ) {b : ℝ} (hb : 0 < b) (n : ℕ) (x : Fin n → ℝ) :
+    packets (stripBump a hb) n x ∈ strip a b := by
+  let w := stripBump a hb
+  intro t ht
+  have hw : w t = 0 := w.zero_of_le_dist (by
+    rw [Real.dist_eq]
+    change b/2 ≤ |t - (a+b/2)|
+    apply le_of_not_gt
+    intro h
+    exact ht (by constructor <;> linarith [(abs_lt.mp h).1, (abs_lt.mp h).2]))
+  change row (packetMap w ((degreeLTEquiv ℝ n).symm x).val) t = 0
+  rw [row_packet, hw, zero_mul]
+
+/-- Invert the weighted moment map of the fixed strip bump. -/
+def normalizedPackets (a : ℝ) {b : ℝ} (hb : 0 < b) (n : ℕ) :
+    (Fin n → ℝ) →ₗ[ℝ] Band :=
+  let w := stripBump a hb
+  (packets w n).comp
+    (LinearEquiv.ofBijective ((momentsMap n).comp (packets w n)) (packet_bijective w n))
+      .symm.toLinearMap
+
+theorem normalizedPackets_mem (a : ℝ) {b : ℝ} (hb : 0 < b) (n : ℕ) (x : Fin n → ℝ) :
+    normalizedPackets a hb n x ∈ strip a b :=
+  packets_mem a hb n _
+
+theorem normalizedPackets_moments (a : ℝ) {b : ℝ} (hb : 0 < b) (n : ℕ)
+    (x : Fin n → ℝ) : momentsMap n (normalizedPackets a hb n x) = x := by
+  let w := stripBump a hb
+  let e := LinearEquiv.ofBijective ((momentsMap n).comp (packets w n)) (packet_bijective w n)
+  exact e.apply_symm_apply x
+
+def momentLifts (a : ℝ) {b : ℝ} (hb : 0 < b) (n : ℕ) (i : Fin n) : Band :=
+  normalizedPackets a hb n (Pi.single i 1)
+
+theorem combination_momentLifts (a : ℝ) {b : ℝ} (hb : 0 < b) (n : ℕ) (x : Fin n → ℝ) :
+    combination (momentLifts a hb n) x = normalizedPackets a hb n x := by
+  unfold combination momentLifts
+  simp_rw [← map_smul, ← map_sum]
+  congr 1
+  funext i
+  simp [Finset.sum_apply, Pi.smul_apply, Pi.single_apply, mul_ite, Finset.sum_ite_eq']
+
+namespace Cut
+
+/-- Gram of the full joint polynomial residual in moment coordinates. -/
+def fullResidual {b : ℝ} (c : Cut b) (a : ℝ) (p : Fin c.size → ℝ[X]) :
+    Matrix (Fin c.size) (Fin c.size) ℝ :=
+  responseGram a b fun i t => fullResponse (momentLifts a c.pos c.size i) t - (p i).eval t
+
+theorem momentLift_adjusted_symm {b : ℝ} (c : Cut b) (a : ℝ) (p : Fin c.size → ℝ[X]) :
+    (liftMatrix (momentLifts a c.pos c.size) - c.fullResidual a p).IsSymm := by
+  apply Matrix.IsSymm.ext
+  intro i j
+  simp only [sub_apply, liftMatrix, fullResidual, responseGram, of_apply]
+  rw [swap_J (momentLifts a c.pos c.size j) (momentLifts a c.pos c.size i)]
+  congr 1
+  simp_rw [mul_comm
+    (fullResponse (momentLifts a c.pos c.size j) _ - (p j).eval _)]
+
+set_option maxHeartbeats 2000000 in
+/-- A positive residual-adjusted matrix certifies the sign on the whole strip. -/
+theorem full_strip_of_joint {b : ℝ} (c : Cut b) (a : ℝ) (hb : b < Real.log 3)
+    (p : Fin c.size → ℝ[X]) (hp : ∀ i, (p i).natDegree < c.size)
+    (hm : (liftMatrix (momentLifts a c.pos c.size) - c.fullResidual a p).PosSemidef) :
+    (c.matrix a).PosSemidef := by
+  rw [matrix, matrix_iff]
+  intro y
+  let x : Fin c.size → ℝ := y.val
+  let L := momentLifts a c.pos c.size
+  let F : ↥(strip a b) := ⟨normalizedPackets a c.pos c.size x,
+    normalizedPackets_mem a c.pos c.size x⟩
+  have hF : F.val = combination L x := (combination_momentLifts a c.pos c.size x).symm
+  have hy : (c.read a).rangeRestrict F = y :=
+    Subtype.ext (normalizedPackets_moments a c.pos c.size x)
+  have hr (i : Fin c.size) : Continuous (fullResponse (L i)) := fullResponse_continuous _
+  have rep (i : Fin c.size) (K : Band) (hk : K ∈ high a b c.size) :
+      interaction K (L i) = ∫ t, row K t * fullResponse (L i) t :=
+    fullResponse_rep hk.1 (normalizedPackets_mem a c.pos c.size _) hb
+  have hlow : defect F.val - x ⬝ᵥ (c.fullResidual a p *ᵥ x) ≤ c.minimumValue a F :=
+    c.joint_lower a L (fun i => fullResponse (L i)) hr rep p hp x F hF
+  have hnonneg := hm.dotProduct_mulVec_nonneg x
+  rw [star_trivial, sub_mulVec, dotProduct_sub, lift_value, ← hF] at hnonneg
+  change 0 ≤ (c.reduction a).reduced y
+  rw [← hy]
+  exact hnonneg.trans hlow
+
+/-- The only supplied data here are a polynomial approximation and a box
+for the adjusted matrix. The support, spanning and full mixed response
+obligations are discharged independently of the box. -/
+theorem full_strip_of_box {b : ℝ} (c : Cut b) (a : ℝ) (hb : b < Real.log 3)
+    (p : Fin c.size → ℝ[X]) (hp : ∀ i, (p i).natDegree < c.size)
+    {m : ℕ} {A E : GramBox.Mat c.size} {B : Matrix (Fin m) (Fin c.size) ℚ}
+    {d : Fin c.size → ℚ} (hc : GramBox.check A E B d = true)
+    (box : GramBox.Encloses A E (liftMatrix (momentLifts a c.pos c.size) - c.fullResidual a p)) :
+    (c.matrix a).PosSemidef :=
+  c.full_strip_of_joint a hb p hp
+    (GramBox.sound hc (Matrix.isHermitian_iff_isSymm.mpr (c.momentLift_adjusted_symm a p)) box)
+
+end Cut
+end
+end WeilF1.Geometry.Plane
