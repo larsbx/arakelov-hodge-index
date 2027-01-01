@@ -283,8 +283,10 @@ private theorem exteriorDifference_tendsto :
     simpa [div_eq_mul_inv, mul_comm] using hs.tendsto_slope_zero_right
   have hv : Tendsto (fun x : ℝ => 1 + exp (-x)) (𝓝[>] 0) (𝓝 2) := by
     have hc : Continuous (fun x : ℝ => 1 + exp (-x)) := by fun_prop
-    norm_num using hc.continuousAt.tendsto.mono_left
+    have ht := hc.continuousAt (x := (0 : ℝ)) |>.tendsto.mono_left
       (show 𝓝[>] (0 : ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds)
+    norm_num at ht
+    exact ht
   have ht : Tendsto (fun x : ℝ => log (1 + exp (-x)) - log ((1 - exp (-x))/x))
       (𝓝[>] 0) (𝓝 (log 2)) := by
     simpa only [Function.comp_apply, log_one, sub_zero] using

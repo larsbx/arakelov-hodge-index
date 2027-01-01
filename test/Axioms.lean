@@ -269,3 +269,4 @@ import ArakelovHodge
 #print axioms WeilF1.FirstReturnConstants.log_potential_lower
 #print axioms WeilF1.LogarithmicMoments.polynomial_row_vanish
 #print axioms WeilF1.LogarithmicMoments.polynomial_energy_high
+#print axioms WeilF1.FirstReturnKernel.model_error
