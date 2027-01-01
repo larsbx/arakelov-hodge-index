@@ -29,3 +29,4 @@ import ArakelovHodge.BandIndex
 import ArakelovHodge.StripSections
 import ArakelovHodge.BandGluing
 import ArakelovHodge.BandClusters
+import ArakelovHodge.PolynomialMinorant
