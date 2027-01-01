@@ -1,3 +1,6 @@
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Algebra.Polynomial.Eval.Degree
@@ -243,6 +246,170 @@ set_option maxRecDepth 4096 in
 theorem high_mesh_q : ∀ j : Fin 100,
     (643/5000 : ℚ) ≤ highRowQ ((((j : ℕ) : ℚ)+1)/100) + potentialQ (((j : ℕ) : ℚ)/100) -
       edgeCostQ ((((j : ℕ) : ℚ)+1)/100) := by decide +kernel
+
+/-- Physical width and centred coordinate for the comparison at the origin. -/
+def width : ℝ := 7/10
+def coord (t : ℝ) : ℝ := 2*t/width-1
+def potential (z : ℝ) : ℝ :=
+  -13655/10000 + ∑ j ∈ Finset.range 12, z^(2*(j+1))/(2*(j+1))
+def edge (z : ℝ) : ℝ := if 49/50 < z then 491/1000 else 0
+def weight (t : ℝ) : ℝ := potential |coord t| - edge |coord t|
+
+theorem width_pos : 0 < width := by norm_num [width]
+
+theorem coord_mem {t : ℝ} (ht : t ∈ Icc 0 width) : |coord t| ∈ Icc 0 1 := by
+  refine ⟨abs_nonneg _, abs_le.mpr ?_⟩
+  unfold coord width
+  unfold width at ht
+  constructor <;> linarith [ht.1, ht.2]
+
+private def prim (x : ℝ) := polyEval rowAntiderivative x
+private def halfRow (z : ℝ) := (prim ((1+z)/2) + prim ((1-z)/2))/2
+
+set_option maxHeartbeats 6000000 in
+private theorem prim_deriv (x : ℝ) : HasDerivAt prim (inverseMinorant x) x := by
+  have h : HasDerivAt prim
+      (∑ j ∈ Finset.range rowAntiderivative.length,
+        (rowAntiderivative[j]! : ℝ) * (j * x ^ (j-1))) x := by
+    unfold prim polyEval
+    exact HasDerivAt.fun_sum fun j _ => (hasDerivAt_pow j x).const_mul _
+  have he : inverseMinorant x =
+      ∑ j ∈ Finset.range rowAntiderivative.length,
+        (rowAntiderivative[j]! : ℝ) * (j * x ^ (j-1)) := by
+    norm_num [inverseMinorant, binomialCoefficients, polyEval, rowAntiderivative,
+      Finset.sum_range_succ]
+    ring
+  rw [he]
+  exact h
+
+private theorem minor_anti : AntitoneOn inverseMinorant (Icc 0 1) := by
+  intro x hx y hy h
+  have hc : ∀ j : Fin binomialCoefficients.length, 0 ≤ binomialCoefficients[j.val]! := by
+    decide +kernel
+  apply Finset.sum_le_sum
+  intro j hj
+  apply mul_le_mul_of_nonneg_left _ (by exact_mod_cast hc ⟨j, Finset.mem_range.mp hj⟩)
+  exact pow_le_pow_left₀ (sub_nonneg.mpr (pow_le_one₀ hy.1 hy.2))
+    (sub_le_sub_left (pow_le_pow_left₀ hx.1 h 2) _) _
+
+private theorem halfRow_anti : AntitoneOn halfRow (Icc 0 1) := by
+  let d := fun z : ℝ => (inverseMinorant ((1+z)/2) / 2 - inverseMinorant ((1-z)/2) / 2)/2
+  have hd (z : ℝ) : HasDerivAt halfRow (d z) z := by
+    have hl := (prim_deriv ((1+z)/2)).comp z
+      (((hasDerivAt_const z (1:ℝ)).add (hasDerivAt_id z)).div_const 2)
+    have hr := (prim_deriv ((1-z)/2)).comp z
+      (((hasDerivAt_const z (1:ℝ)).sub (hasDerivAt_id z)).div_const 2)
+    convert (hl.add hr).div_const 2 using 1 <;> first | rfl | unfold d; ring
+  apply antitoneOn_of_deriv_nonpos (convex_Icc _ _)
+    (fun z _ => (hd z).continuousAt.continuousWithinAt)
+    (fun z _ => (hd z).differentiableAt.differentiableWithinAt)
+  intro z hz
+  obtain ⟨hl,hu⟩ := interior_subset hz
+  rw [(hd z).deriv]
+  unfold d
+  have h := minor_anti (show (1-z)/2 ∈ Icc 0 1 from ⟨by linarith, by linarith⟩)
+    (show (1+z)/2 ∈ Icc 0 1 from ⟨by linarith, by linarith⟩) (by linarith)
+  linarith
+
+private theorem halfRow_cast (z : ℚ) : (highRowQ z : ℝ) = halfRow z := by
+  simp [highRowQ, halfRow, prim, polyEvalQ, polyEval, Rat.cast_sum]
+
+private theorem potential_cast (z : ℚ) : (potentialQ z : ℝ) = potential z := by
+  simp [potentialQ, potential, Rat.cast_sum]
+
+private theorem edge_cast (z : ℚ) :
+    (edgeCostQ z : ℝ) = edge z + 3/10*width := by
+  have h : (49/50 : ℚ) < z ↔ (49/50 : ℝ) < (z : ℝ) := by norm_cast
+  by_cases ht : (49/50 : ℚ) < z
+  · simp [edgeCostQ, edge, width, ht, h.mp ht]
+  · simp [edgeCostQ, edge, width, ht, mt h.mpr ht]
+
+/-- Transfer the exact rational mesh to every real coordinate. -/
+private theorem real_mesh {z : ℝ} (hz : z ∈ Icc 0 1) :
+    (643/5000 : ℝ) ≤ halfRow z + potential z - (edge z + 3/10*width) := by
+  refine mesh_lower (N := 100) (by decide) halfRow_anti (v := potential)
+    (e := fun u => edge u + 3/10*width) ?_ ?_ ?_ hz
+  · intro x hx y _ h
+    unfold potential
+    refine add_le_add le_rfl (Finset.sum_le_sum fun j _ => ?_)
+    exact div_le_div_of_nonneg_right (pow_le_pow_left₀ hx.1 h _) (by positivity)
+  · intro x _ y _ h
+    refine add_le_add ?_ le_rfl
+    unfold edge
+    split_ifs <;> linarith
+  · intro j
+    have h := (Rat.cast_le (K := ℝ)).mpr (high_mesh_q j)
+    rw [Rat.cast_sub, Rat.cast_add, halfRow_cast, potential_cast, edge_cast] at h
+    push_cast at h ⊢
+    exact h
+
+private def minorPoly : ℝ[X] :=
+  C width⁻¹ * ∑ j ∈ Finset.range binomialCoefficients.length,
+    C (binomialCoefficients[j]! : ℝ) * (1 - (X * C width⁻¹)^2)^j
+
+private theorem minor_eval (x : ℝ) :
+    minorPoly.eval x = inverseMinorant (x/width) / width := by
+  simp [minorPoly, eval_finsetSum, inverseMinorant, polyEval, div_eq_mul_inv, mul_comm]
+
+private theorem minor_degree : minorPoly.natDegree < 33 := by
+  have hb : (1 - (X * C width⁻¹)^2 : ℝ[X]).natDegree ≤ 2 := by
+    refine (natDegree_sub_le _ _).trans (max_le (by simp) ?_)
+    rw [natDegree_pow]
+    have h := natDegree_mul_le (X : ℝ[X]) (C width⁻¹)
+    simp at h
+    omega
+  apply Nat.lt_succ_of_le
+  unfold minorPoly
+  apply (natDegree_mul_le ..).trans
+  rw [natDegree_C, zero_add]
+  apply natDegree_sum_le_of_forall_le
+  intro j hj
+  have hj' : j < 17 := Finset.mem_range.mp hj
+  apply (natDegree_mul_le ..).trans
+  rw [natDegree_C, zero_add, natDegree_pow]
+  exact Nat.mul_le_mul (show j ≤ 16 by omega) hb
+
+private theorem minor_even (x : ℝ) : minorPoly.eval (-x) = minorPoly.eval x := by
+  rw [minor_eval, minor_eval, neg_div, inverseMinorant, inverseMinorant, neg_sq]
+
+private theorem minor_lower (x : ℝ) (hx : 0 < |x|) (hb : |x| ≤ width-0) :
+    minorPoly.eval x ≤ 1/|x| := by
+  rw [sub_zero] at hb
+  have hw := width_pos
+  rw [minor_eval, show inverseMinorant (x/width) = inverseMinorant (|x|/width) by
+    simp only [inverseMinorant, div_pow, sq_abs]]
+  refine (div_le_div_of_nonneg_right (inverseMinorant_bound (div_pos hx hw)
+    ((div_le_one hw).mpr hb)) hw.le).trans_eq ?_
+  field_simp
+
+private theorem minor_row (t : ℝ) :
+    (∫ s in Icc 0 width, minorPoly.eval (t-s)) = 2 * halfRow |coord t| := by
+  have hd (s : ℝ) : HasDerivAt (fun u => prim ((u-t)/width))
+      (minorPoly.eval (t-s)) s := by
+    rw [show t-s = -(s-t) by ring, minor_even, minor_eval]
+    convert (prim_deriv ((s-t)/width)).comp s
+      (((hasDerivAt_id s).sub_const t).div_const width) using 1 <;> first | rfl | ring
+  rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le width_pos.le,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hd s)
+      ((minorPoly.continuous.comp (continuous_const.sub continuous_id)).intervalIntegrable _ _)]
+  have ho (x : ℝ) : prim (-x) = -prim x := by
+    norm_num [prim, rowAntiderivative, polyEval, Finset.sum_range_succ]
+    <;> ring
+  rw [show (0-t)/width = -(t/width) by ring, ho,
+    show t/width = (1+coord t)/2 by unfold coord; ring,
+    show (width-t)/width = (1-coord t)/2 by
+      unfold coord width
+      ring]
+  unfold halfRow
+  rcases le_total 0 (coord t) with h | h
+  · rw [abs_of_nonneg h]; ring
+  · rw [abs_of_nonpos h, add_neg_eq_sub, sub_neg_eq_add]; ring
+
+private theorem row_floor {t : ℝ} (ht : t ∈ Icc 0 width) :
+    (643/5000 : ℝ) + 3/10*width ≤
+      (∫ s in Icc 0 width, minorPoly.eval (t-s))/2 + weight t := by
+  rw [minor_row, weight]
+  linarith only [real_mesh (coord_mem ht)]
 
 end
 
