@@ -68,7 +68,8 @@ private theorem side_int (F : Band) (t : ℝ) {a b : ℝ} (hab : a ≤ b)
     fun_prop
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
   apply Integrable.mono' (integrableOn_const
-    (C := L/2 + M*(2*cosh (width/2)+3)) measure_Ioc_lt_top.ne)
+    (C := L/2 + M*(2*cosh (width/2)+3))
+    ((measure_mono Ioc_subset_Icc_self).trans_lt isCompact_Icc.measure_lt_top).ne)
     hm.aestronglyMeasurable
   filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioc] with s hs
   rw [Real.norm_eq_abs]

@@ -62,7 +62,7 @@ theorem kernel_lower {K J f : ℝ → ℝ} {ε : ℝ} (hf : Continuous f)
     hd.mono' (by
       have hm : Measurable (W K) :=
         ((hf.measurable.comp measurable_fst).mul (hf.measurable.comp measurable_snd)).mul
-          (hK.comp (measurable_fst.sub measurable_snd).abs)
+          (hK.comp (show Continuous (fun z : ℝ × ℝ => |z.1-z.2|) by fun_prop).measurable)
       exact hm.aestronglyMeasurable.sub hj.aestronglyMeasurable) hb
   have hk : Integrable (W K) (μ.prod μ) := by
     simpa only [Pi.add_def, sub_add_cancel] using hi.add hj
