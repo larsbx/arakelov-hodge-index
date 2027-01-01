@@ -34,3 +34,4 @@ import ArakelovHodge.BandMoments
 import ArakelovHodge.MomentIndex
 import ArakelovHodge.MomentReduction
 import ArakelovHodge.MomentMatrix
+import ArakelovHodge.MomentResidual
