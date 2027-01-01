@@ -37,7 +37,8 @@ def Minimizes (y : W) (u : ℕ → V) : Prop :=
 
 theorem minimizing (y : W) : ∃ u, D.Minimizes y u := by
   obtain ⟨v,hv⟩ := D.onto y
-  obtain ⟨f, _, ht, hf⟩ := exists_seq_tendsto_sInf ⟨D.q v, v, hv, rfl⟩ (D.bounded y)
+  obtain ⟨f, _, ht, hf⟩ := exists_seq_tendsto_sInf
+    (S := {r | ∃ u, D.proj u = y ∧ D.q u = r}) ⟨D.q v, v, hv, rfl⟩ (D.bounded y)
   change ∀ n, ∃ u, D.proj u = y ∧ D.q u = f n at hf
   choose u hu he using hf
   exact ⟨u, hu, by simp_rw [he]; exact ht⟩

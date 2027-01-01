@@ -31,10 +31,11 @@ private theorem fold {b : ℝ} (hb : 0 < b) {f : ℝ → ℝ}
   have he : (∫ x in Icc (-b) b, f x) = ∫ x, f x :=
     setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx =>
       hv x (lt_of_not_ge (fun h => hx (abs_le.mp h)))
+  have hn : Continuous (fun x : ℝ => f (-x)) := hc.comp continuous_neg
   rw [← he, integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hb.le,
     ← intervalIntegral.integral_of_le (by linarith : -b ≤ b),
     intervalIntegral.integral_add (hc.intervalIntegrable _ _)
-      ((hc.comp continuous_neg).intervalIntegrable _ _),
+      (hn.intervalIntegrable _ _),
     intervalIntegral.integral_comp_neg f, neg_zero, add_comm]
   exact intervalIntegral.integral_add_adjacent_intervals
     (hc.intervalIntegrable _ _) (hc.intervalIntegrable _ _)
