@@ -30,6 +30,7 @@ The product bound is integrated twice on the same physical interval. -/
 theorem kernel_lower {K J f : ℝ → ℝ} {ε : ℝ} (hf : Continuous f)
     (hε : 0 ≤ ε) (hK : Measurable K) (hJ : Continuous J)
     (h : ∀ x, 0 < x → x ≤ width → |K x - J x| ≤ ε) :
+    IntegrableOn (fun t => ∫ s in Icc 0 width, f t * f s * K |t-s|) (Icc 0 width) ∧
     kernelForm J f - ε * width * mass f ≤ kernelForm K f := by
   let I := Icc 0 width
   let μ := (volume : Measure ℝ).restrict I
@@ -79,7 +80,7 @@ theorem kernel_lower {K J f : ℝ → ℝ} {ε : ℝ} (hf : Continuous f)
     change ε / 2 * (width * mass f + width * mass f) = _
     ring
   rw [integral_sub hj hd, hmass, integral_prod _ hj, integral_prod _ hk] at hle
-  exact hle
+  exact ⟨hk.integral_prod_left, hle⟩
 
 theorem high_gap {f : ℝ → ℝ} {L : ℝ} (hf : Continuous f)
     (hL : ∀ t ∈ Icc 0 width, ∀ s ∈ Icc 0 width, |f t-f s| ≤ L*|t-s|)
@@ -93,7 +94,7 @@ theorem high_gap {f : ℝ → ℝ} {L : ℝ} (hf : Continuous f)
     continuous_const (fun _ hx hb => FirstReturnKernel.model_variation hx.le hb)
   rw [hc] at hk
   unfold comparison
-  linarith only [local_gap hf hL hm, hk, mass_nonneg f]
+  linarith only [local_gap hf hL hm, hk.2, mass_nonneg f]
 
 end
 end WeilF1.LogarithmicMoments

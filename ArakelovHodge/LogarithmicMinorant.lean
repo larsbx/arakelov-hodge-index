@@ -425,11 +425,11 @@ def weighted (f : ℝ → ℝ) := ∫ t in Icc 0 width, f t ^ 2 * weight t
 
 theorem weight_int : IntegrableOn weight (Icc 0 width) := by
   have hp : Continuous (fun t => potential |coord t|) := by
-    unfold potential coord
-    apply Continuous.add continuous_const
-    apply continuous_finsetSum
-    intro j _
-    fun_prop
+    have hz : Continuous (fun t => |coord t|) := by unfold coord; fun_prop
+    exact (continuous_const (y := (-13655/10000:ℝ))).add
+      (continuous_finsetSum (f := fun (j : ℕ) (t : ℝ) =>
+        |coord t|^(2*(j+1))/(2*((j:ℝ)+1))) (Finset.range 12)
+        (fun j _ => (hz.pow (2*(j+1))).div_const _))
   have he : IntegrableOn (fun t => edge |coord t|) (Icc 0 width) := by
     have hm : MeasurableSet {t : ℝ | 49/50 < |coord t|} :=
       measurableSet_lt measurable_const (by unfold coord; fun_prop)
@@ -455,8 +455,9 @@ theorem local_gap {f : ℝ → ℝ} {L : ℝ} (hf : Continuous f)
     have hc : Continuous prim := continuous_iff_continuousAt.mpr fun x =>
       (prim_deriv x).continuousAt
     have hz : Continuous (fun t => |coord t|) := by unfold coord; fun_prop
-    exact ((hc.comp ((continuous_const.add hz).div_const 2)).add
-      (hc.comp ((continuous_const.sub hz).div_const 2))).div_const 2
+    have one : Continuous (fun _ : ℝ => (1:ℝ)) := continuous_const
+    exact (((hc.comp ((one.add hz).div_const 2)).add
+      (hc.comp ((one.sub hz).div_const 2))).div_const 2).const_mul 2
   have h₁ : IntegrableOn (fun t => f t ^ 2 * r t) (Icc 0 width) :=
     ((hf.pow 2).mul hr).integrableOn_Icc
   have h₂ := weighted_int hf

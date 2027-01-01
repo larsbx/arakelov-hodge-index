@@ -1,6 +1,5 @@
 import ArakelovHodge.FirstReturnEdges
-import ArakelovHodge.LogarithmicMinorant
-import ArakelovHodge.FirstReturnKernel
+import ArakelovHodge.FirstReturnGap
 
 /-!
 # Lower comparison for the actual first-return defect
@@ -159,6 +158,202 @@ private theorem arch_strip {F : Band} (hf : F ∈ strip 0 width)
     show log (4 : ℝ) = 2 * log 2 by rw [show (4:ℝ) = 2^2 by norm_num, log_pow]; norm_num]
   push_cast
   linarith only [congrArg (fun u => u * row F t) he]
+
+private theorem ruling_row {F : Band} (hf : F ∈ strip 0 width) (t : ℝ) :
+    rulingResponse F t = ∫ s in Icc 0 width, row F s * (2 * cosh (|t-s|/2)) := by
+  have hw (s : ℝ) : 2 * cosh (|t-s|/2) =
+      exp (t/2) * exp (-s/2) + exp (-t/2) * (exp (-s/2)*exp s) := by
+    rw [show |t-s|/2 = |(t-s)/2| by rw [abs_div, abs_of_pos (by norm_num : (0:ℝ) < 2)],
+      cosh_abs, cosh_eq, ← exp_add (t/2), ← exp_add (-s/2), ← exp_add (-t/2),
+      show t/2 + -s/2 = (t-s)/2 by ring, show -t/2 + (-s/2+s) = -((t-s)/2) by ring]
+    ring
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero (f := fun s => row F s * (2 * cosh (|t-s|/2)))
+    (s := Icc 0 width) (fun s hs => by rw [hf s (by simpa using hs), zero_mul])]
+  have h₁ : Integrable (fun s => row F s * exp (-s/2)) :=
+    ((smooth F).continuous.mul (by fun_prop)).integrable_of_hasCompactSupport (compact F).mul_right
+  have h₂ : Integrable (fun s => row F s * (exp (-s/2)*exp s)) :=
+    ((smooth F).continuous.mul (by fun_prop)).integrable_of_hasCompactSupport (compact F).mul_right
+  simp_rw [hw, show ∀ a b c d e : ℝ, a * (b*c + d*e) = b*(a*c) + d*(a*e)
+    from fun _ _ _ _ _ => by ring]
+  rw [integral_add (h₁.const_mul _) (h₂.const_mul _), integral_const_mul, integral_const_mul,
+    rulingResponse, ← exp_add, show -t/2+t = t/2 by ring]
+  rfl
+
+private def diffRow (F : Band) (t s : ℝ) := (row F t - row F s) / (2*|t-s|)
+private def pairRow (F : Band) (t s : ℝ) := row F t * diffRow F t s
+private def regRow (F : Band) (t s : ℝ) := row F t * row F s * regular |t-s|
+
+private theorem diff_int (F : Band) (t : ℝ) :
+    IntegrableOn (diffRow F t) (Icc 0 width) := by
+  obtain ⟨L,_,hl,_,_,hL⟩ := row_bounds F
+  have h := (smooth F).continuous
+  apply Integrable.mono' (integrableOn_const (C := L/2) isCompact_Icc.measure_ne_top)
+    (by unfold diffRow; fun_prop)
+  exact Filter.Eventually.of_forall fun s => by
+    rw [Real.norm_eq_abs, diffRow, abs_div, abs_sub_comm (row F t), ← abs_div]
+    exact div_bound hl hL t s
+
+private theorem strip_row {F : Band} (hf : F ∈ strip 0 width) {t : ℝ} (ht : t ∈ Ioo 0 width) :
+    row F t * (rulingResponse F t - archResponse F t) =
+      (∫ s in Icc 0 width, pairRow F t s) + (∫ s in Icc 0 width, regRow F t s) +
+      row F t ^ 2 * (-log (π*width) - eulerMascheroniConstant - log (1-(coord t)^2)/2) := by
+  let R := fun s => row F s * (2 * cosh (|t-s|/2))
+  have hc := (smooth F).continuous
+  have hr : IntegrableOn R (Icc 0 width) := (show Continuous R by unfold R; fun_prop).integrableOn_Icc
+  have hi := side_int F t width_pos.le (by linarith [ht.2]) (by linarith [ht.1])
+  have hs : IntegrableOn (side F t) (Icc 0 width) := by
+    rw [integrableOn_Icc_iff_integrableOn_Ioc]
+    exact (intervalIntegrable_iff_integrableOn_Ioc_of_le width_pos.le).mp hi
+  have he : regRow F t = fun s => row F t * (R s - side F t s - diffRow F t s) := by
+    funext s
+    unfold regRow regular R side diffRow
+    ring
+  rw [arch_strip hf ht, ruling_row hf, he, integral_const_mul,
+    integral_sub (hr.sub hs) (diff_int F t), integral_sub hr hs]
+  unfold pairRow R
+  rw [integral_const_mul]
+  ring
+
+private abbrev μI := (volume : Measure ℝ).restrict (Icc 0 width)
+
+private theorem pair_int (F : Band) :
+    Integrable (Function.uncurry (pairRow F)) (μI.prod μI) := by
+  obtain ⟨L,M,hl,_,hM,hL⟩ := row_bounds F
+  have hc := (smooth F).continuous
+  unfold μI
+  rw [Measure.prod_restrict]
+  apply Integrable.mono' (integrableOn_const (C := M*(L/2))
+    (isCompact_Icc.prod isCompact_Icc).measure_ne_top)
+    (by unfold Function.uncurry pairRow diffRow; fun_prop)
+  apply Filter.Eventually.of_forall
+  rintro ⟨t,s⟩
+  change ‖row F t * ((row F t-row F s)/(2*|t-s|))‖ ≤ _
+  rw [Real.norm_eq_abs,abs_mul,abs_div,abs_sub_comm (row F t),← abs_div]
+  exact mul_le_mul (hM t) (div_bound hl hL t s) (abs_nonneg _) ((abs_nonneg _).trans (hM t))
+
+private theorem pair_energy (F : Band) :
+    (∫ t, ∫ s, pairRow F t s ∂μI ∂μI) = energy (row F) := by
+  let P := Function.uncurry (pairRow F)
+  have hi : Integrable P (μI.prod μI) := pair_int F
+  have hj : Integrable (fun z => P z.swap) (μI.prod μI) := hi.swap
+  have he (t s : ℝ) : (row F t - row F s)^2 / |t-s| = 2*(P (t,s) + P (s,t)) := by
+    simp only [P, Function.uncurry, pairRow, diffRow, abs_sub_comm s t]
+    ring
+  unfold energy
+  simp_rw [he, integral_const_mul]
+  change (∫ t, ∫ s, P (t,s) ∂μI ∂μI) =
+    2 * (∫ t, ∫ s, P (t,s) + P (t,s).swap ∂μI ∂μI) / 4
+  rw [← integral_prod _ hi, ← integral_prod _ (hi.add hj)]
+  change _ = 2 * (∫ z, P z + P z.swap ∂μI.prod μI) / 4
+  rw [integral_add hi hj, integral_prod_swap P]
+  ring
+
+private def edges (F : Band) (t : ℝ) := row F t ^ 2 * edge |coord t|
+
+private theorem edge_integral {F : Band} (hf : F ∈ strip 0 width) :
+    Integrable (edges F) μI ∧
+    (∑' p : Nat.Primes, weilNonArchimedean p (convolution F F)) ≤ ∫ t, edges F t ∂μI := by
+  let A := Ico (0:ℝ) (7/1000)
+  let B := Ioc (width-7/1000) width
+  let g := fun t => row F t ^ 2
+  have hA : A ⊆ Icc 0 width := by
+    intro t ht
+    exact ⟨ht.1, ht.2.le.trans (by norm_num [width])⟩
+  have hB : B ⊆ Icc 0 width := by
+    intro t ht
+    exact ⟨le_trans (by norm_num [width]) ht.1.le,ht.2⟩
+  have h : edges F =ᵐ[μI] fun t => (491/1000) * (A.indicator g t + B.indicator g t) := by
+    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with t ht
+    unfold edges edge coord A B g
+    have he : 49/50 < |2*t/width-1| ↔ t < 7/1000 ∨ width-7/1000 < t := by
+      rw [lt_abs]
+      unfold width
+      constructor <;> rintro (h|h)
+      · right; linarith
+      · left; linarith
+      · right; linarith
+      · left; linarith
+    simp only [Set.indicator, mem_Ico, mem_Ioc, ht.1, ht.2, true_and, and_true, he]
+    by_cases hl : t < 7/1000
+    · have hr : ¬width-7/1000 < t := by unfold width; linarith
+      simp [hl,hr,mul_comm]
+    · by_cases hr : width-7/1000 < t <;> simp [hl,hr,mul_comm]
+  have hi : Integrable g μI := ((smooth F).continuous.pow 2).integrableOn_Icc
+  have h₁ := hi.indicator (measurableSet_Ico (a := (0:ℝ)) (b := 7/1000))
+  have h₂ := hi.indicator (measurableSet_Ioc (a := width-7/1000) (b := width))
+  refine ⟨((h₁.add h₂).const_mul _).congr h.symm, ?_⟩
+  rw [integral_congr_ae h, integral_const_mul, integral_add h₁ h₂, integral_indicator measurableSet_Ico,
+    integral_indicator measurableSet_Ioc]
+  unfold μI
+  rw [Measure.restrict_restrict_of_subset hA, Measure.restrict_restrict_of_subset hB,
+    ← integral_Icc_eq_integral_Ico, ← integral_Icc_eq_integral_Ioc]
+  simpa only [zero_add, width, g] using first_return_edges hf
+
+private theorem potential_lower {t : ℝ} (ht : t ∈ Ioo 0 width) :
+    weight t + edge |coord t| + width * (1/1000000) ≤
+      -log (π*width) - eulerMascheroniConstant - log (1-(coord t)^2)/2 := by
+  have hz : |coord t| < 1 := by
+    unfold coord width
+    unfold width at ht
+    exact abs_lt.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have h := FirstReturnConstants.log_potential_lower (z := |coord t|) (by rwa [abs_abs]) 12
+  rw [sq_abs] at h
+  rw [weight, sub_add_cancel, potential]
+  have hb : (-1.3655 : ℝ) + width * (1/1000000) ≤
+      -log (π*width) - eulerMascheroniConstant := FirstReturnConstants.baseline
+  linarith only [h,hb]
+
+set_option maxHeartbeats 1500000 in
+/-- The rational comparison lies below the defect of every smooth strip row. -/
+theorem comparison_le_defect {F : Band} (hf : F ∈ strip 0 width) :
+    comparison (row F) ≤ defect F := by
+  let f := row F
+  let U := fun t => f t * (rulingResponse F t - archResponse F t)
+  have hc : Continuous f := (smooth F).continuous
+  have hr : Continuous (rulingResponse F) := by unfold rulingResponse; fun_prop
+  have hu : Integrable U μI :=
+    (hc.mul (hr.sub (archResponse_continuous F))).integrableOn_Icc
+  have heq : (∫ t, U t ∂μI) = defect F +
+      (∑' p : Nat.Primes, weilNonArchimedean p (convolution F F)) := by
+    have h₁ := (hc.mul hr).integrable_of_hasCompactSupport (compact F).mul_right
+    have h₂ := (hc.mul (archResponse_continuous F)).integrable_of_hasCompactSupport (compact F).mul_right
+    have hz : ∀ t ∉ Icc 0 width, U t = 0 := fun t ht => by
+      unfold U f
+      rw [hf t (by simpa using ht), zero_mul]
+    unfold μI
+    rw [setIntegral_eq_integral_of_forall_compl_eq_zero hz]
+    simp only [U, f, mul_sub]
+    erw [integral_sub h₁ h₂, rulingResponse_rep, ← archResponse_rep, defect, intersection_eq]
+    unfold K
+    ring
+  obtain ⟨hedge,hprime⟩ := edge_integral hf
+  have hk := kernel_lower (K := regular) (J := FirstReturnKernel.model) hc
+    (show (0:ℝ) ≤ 1/1000000 by norm_num) (by unfold regular archRegularKernel; fun_prop)
+    FirstReturnKernel.model_continuous (fun _ hx hb => regular_bound hx hb)
+  have hpair : Integrable (fun t => ∫ s, pairRow F t s ∂μI) μI :=
+    (pair_int F).integral_prod_left
+  have hreg : Integrable (fun t => ∫ s, regRow F t s ∂μI) μI := hk.1
+  have hw : Integrable (fun t => f t ^ 2 * weight t) μI := weighted_int hc
+  have hm : Integrable (fun t => width*(1/1000000) * f t ^ 2) μI :=
+    (hc.pow 2).integrableOn_Icc.const_mul _
+  have h : (∫ t, (∫ s, pairRow F t s ∂μI) + (∫ s, regRow F t s ∂μI) +
+      f t ^ 2 * weight t + edges F t + width*(1/1000000) * f t ^ 2 ∂μI) ≤
+      ∫ t, U t ∂μI := by
+    apply integral_mono_ae ((((hpair.add hreg).add hw).add hedge).add hm) hu
+    have hopen : ∀ᵐ t ∂μI, t ∈ Ioo 0 width := by
+      unfold μI
+      rw [Measure.restrict_congr_set Ioo_ae_eq_Icc.symm]
+      exact ae_restrict_mem measurableSet_Ioo
+    filter_upwards [hopen] with t ht
+    simp only [Pi.add_apply, U, f, edges, μI, strip_row hf ht]
+    linarith only [mul_le_mul_of_nonneg_left (potential_lower ht) (sq_nonneg (row F t))]
+  erw [integral_add (((hpair.add hreg).add hw).add hedge) hm,
+    integral_add ((hpair.add hreg).add hw) hedge, integral_add (hpair.add hreg) hw,
+    integral_add hpair hreg, integral_const_mul, pair_energy, heq] at h
+  change energy f + kernelForm regular f + weighted f + (∫ t, edges F t ∂μI) +
+    width*(1/1000000)*WeilF1.LogarithmicMoments.mass f ≤ _ at h
+  change energy f + weighted f + kernelForm FirstReturnKernel.model f ≤ _
+  linarith only [h,hprime,hk.2]
 
 end
 end WeilF1.Geometry.Plane
