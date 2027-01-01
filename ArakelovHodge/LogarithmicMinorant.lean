@@ -84,6 +84,64 @@ theorem polynomial_energy_high {a b : ℝ} {n : ℕ} {f : ℝ → ℝ}
     integral_add hL hR, hsym, hcross, sub_zero, ← two_mul, integral_prod _ hL]
   simp only [L, integral_const_mul, Function.uncurry]
 
+/-- A pointwise polynomial minorant gives a lower bound for the
+singular energy on the high moment space. -/
+theorem energy_ge_polynomial_row {a b L : ℝ} {n : ℕ} {f : ℝ → ℝ}
+    (hab : a ≤ b) (hf : Continuous f)
+    (hL : ∀ t ∈ Icc a b, ∀ s ∈ Icc a b, |f t-f s| ≤ L*|t-s|)
+    (hm : ∀ k < n, (∫ t in Icc a b, f t * t ^ k) = 0)
+    (p : ℝ[X]) (hp : p.natDegree < n) (he : ∀ x, p.eval (-x) = p.eval x)
+    (hlower : ∀ x, 0 < |x| → |x| ≤ b-a → p.eval x ≤ 1/|x|) :
+    2 * ∫ t in Icc a b, f t^2 * (∫ s in Icc a b, p.eval (t-s)) ≤
+      ∫ t in Icc a b, ∫ s in Icc a b, (f t - f s)^2 / |t-s| := by
+  let I := Icc a b
+  let μ := (volume : Measure ℝ).restrict I
+  let U := fun z : ℝ × ℝ => (f z.1 - f z.2)^2 / |z.1-z.2|
+  let P := fun z : ℝ × ℝ => p.eval (z.1-z.2) * (f z.1-f z.2)^2
+  have hdist {z : ℝ × ℝ} (hz : z ∈ I ×ˢ I) : |z.1-z.2| ≤ b-a := by
+    rcases hz with ⟨ht, hs⟩
+    exact abs_le.mpr ⟨by linarith [ht.1, hs.2], by linarith [ht.2, hs.1]⟩
+  have hbound (z : ℝ × ℝ) (hz : z ∈ I ×ˢ I) : U z ≤ L^2*(b-a) := by
+    by_cases h : z.1 = z.2
+    · simp only [U, h, sub_self, zero_pow, Nat.ofNat_pos, abs_zero, div_zero]
+      positivity
+    · have hpos := abs_pos.mpr (sub_ne_zero.mpr h)
+      have hh := pow_le_pow_left₀ (abs_nonneg _) (hL _ hz.1 _ hz.2) 2
+      rw [sq_abs, mul_pow] at hh
+      have hU : U z ≤ L^2*|z.1-z.2| := by
+        apply (div_le_iff₀ hpos).mpr
+        linarith only [hh, show L^2 * |z.1-z.2| * |z.1-z.2| = L^2 * |z.1-z.2|^2 by ring]
+      exact hU.trans (mul_le_mul_of_nonneg_left (hdist hz) (sq_nonneg _))
+  have hc : IsCompact (I ×ˢ I) := isCompact_Icc.prod isCompact_Icc
+  have hP : IntegrableOn P (I ×ˢ I) (volume.prod volume) := by
+    exact ((p.continuous.comp (continuous_fst.sub continuous_snd)).mul
+      (((hf.comp continuous_fst).sub (hf.comp continuous_snd)).pow 2)).continuousOn.integrableOn_compact hc
+  have hU : IntegrableOn U (I ×ˢ I) (volume.prod volume) := by
+    have hmU : Measurable U := by unfold U; fun_prop
+    apply Integrable.mono' (integrableOn_const (C := L^2*(b-a)) hc.measure_ne_top)
+      hmU.aestronglyMeasurable
+    apply (ae_restrict_iff' hc.measurableSet).mpr
+    exact Filter.Eventually.of_forall fun z hz => by
+      rw [norm_of_nonneg (div_nonneg (sq_nonneg _) (abs_nonneg _))]
+      exact hbound z hz
+  have H : (∫ z in I ×ˢ I, P z ∂volume.prod volume) ≤
+      ∫ z in I ×ˢ I, U z ∂volume.prod volume := by
+    apply setIntegral_mono_on hP hU hc.measurableSet
+    intro z hz
+    by_cases h : z.1 = z.2
+    · simp [P, U, h]
+    · have hx := hlower _ (abs_pos.mpr (sub_ne_zero.mpr h)) (hdist hz)
+      exact (mul_le_mul_of_nonneg_right hx (sq_nonneg _)).trans_eq (by
+        dsimp only [U]
+        ring)
+  have heq : μ.prod μ = (volume.prod volume).restrict (I ×ˢ I) := Measure.prod_restrict _ _
+  rw [← heq] at H
+  have hp' : Integrable P (μ.prod μ) := heq ▸ hP
+  have hu' : Integrable U (μ.prod μ) := heq ▸ hU
+  rw [integral_prod _ hp', integral_prod _ hu'] at H
+  rw [← polynomial_energy_high hf hm p hp he]
+  exact H
+
 private def binomialCoefficients : List ℚ := [1, 1/2, 3/8, 5/16, 35/128, 63/256, 231/1024, 429/2048, 6435/32768, 12155/65536, 46189/262144, 88179/524288, 676039/4194304, 1300075/8388608, 5014575/33554432, 9694845/67108864, 300540195/2147483648]
 
 private def squareRemainder : List ℚ := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 583401555/2147483648, 1101980715/8589934592, 1565972595/17179869184, 9917826435/137438953472, 16529710725/274877906944, 56802096855/1099511627776, 99609474195/2199023255552, 1418249180205/35184372088832, 2552848524369/70368744177664, 9273167716725/281474976710656, 16966462415045/562949953421312, 124934859601695/4503599627370496, 231201291906585/9007199254740992, 859594546832175/36028797018963968, 1604312403073875/72057594037927936, 96151790024227575/4611686018427387904, 90324408810638025/4611686018427387904]

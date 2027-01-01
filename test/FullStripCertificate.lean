@@ -39,3 +39,9 @@ example (h : ∀ F ∈ strip 0 (7/10), 0 ≤ defect F) (a : ℝ) (F : Band) :
     full_strip_transport h a (by norm_num) F,
     full_strip_transport h a (by norm_num) F,
     full_strip_transport h a le_rfl F⟩
+
+-- The first return is strictly between the two closest test widths.
+example : (69/100 : ℝ) < log 2 ∧ (693/1000 : ℝ) < log 2 ∧
+    log 2 < (694/1000 : ℝ) ∧ log 2 < (7/10 : ℝ) := by
+  exact ⟨by linarith only [log_two_gt_d9], by linarith only [log_two_gt_d9],
+    by linarith only [log_two_lt_d9], by linarith only [log_two_lt_d9]⟩
