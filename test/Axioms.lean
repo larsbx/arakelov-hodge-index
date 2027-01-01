@@ -287,3 +287,5 @@ import ArakelovHodge
 #print axioms WeilF1.LogarithmicMoments.parity_value
 #print axioms WeilF1.LogarithmicMoments.projected_form
 #print axioms WeilF1.LogarithmicMoments.projected_defect
+#print axioms WeilF1.LogarithmicMoments.cell_integral
+#print axioms WeilF1.LogarithmicMoments.cells_integral

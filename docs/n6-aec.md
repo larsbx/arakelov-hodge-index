@@ -106,7 +106,25 @@ The [33-moment logarithmic comparison](n6-full-response.md#a-rational-comparison
 uses two exact rational parity boxes at width $7/10$. It changes the
 certificate witness from compact packet responses to a lower comparison
 on shifted Legendre coordinates. The exact polynomial arithmetic and
-the Lean Gram-box decisions can be replayed independently. The
-comparison-to-defect transfer and the identification of the analytic
-Schur blocks with the computed rational boxes remain the completion
-criteria in the roadmap.
+the Lean Gram-box decisions can be replayed independently.
+
+### Evidence for the fixed comparison
+
+| Item | Accounting |
+| --- | --- |
+| Input | Width 7/10 at the origin, 33 ordinary moments, physical Lebesgue measure |
+| Search | One supplied witness, replayed directly. No minimal cutoff, minimal cost or search-attempt claim. |
+| Analytic envelope | Kernel error at most $10^{-6}$, edge coefficient $491/1000$, 100 mesh cells |
+| High space | Mesh floor $643/5000$ after the regular charge, gap rounded down to $1/10$ |
+| Box arithmetic | 42 fractional bits for centres, factors and radii, 17 even and 16 odd coordinates |
+| Reserve | $1/100000$ in the Gram reconstruction. The error test spends this reserve, so it does not give that spectral margin. |
+| Size | 545 ordered entries each for centres, radii and factors. The independent replay reports the generated Lean file size in UTF-8 bytes. |
+| Controls | Symmetry, normalization, parity, enclosure and one shifted diagonal centre in each block |
+| Scope | Three narrower widths by restriction and translation. No additional search attempts or independent certificates. |
+
+The [analytic derivation](n6-full-response.md#identifying-the-blocks-by-exact-integration)
+and the independent rational replay use the full joint Gram. The earlier
+two-column AEC menu, its attempt counts, and its budget refusals are
+unchanged. A failed enclosure or a missing analytic bridge yields no
+Lean certificate for an unrestricted strip. Neither outcome supplies a
+negative test function.

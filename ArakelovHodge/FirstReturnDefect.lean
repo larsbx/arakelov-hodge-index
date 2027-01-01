@@ -215,8 +215,12 @@ private theorem strip_row {F : Band} (hf : F ∈ strip 0 width) {t : ℝ} (ht : 
     funext s
     unfold regRow regular R side diffRow
     ring
-  erw [arch_strip hf ht, ruling_row hf, he, integral_const_mul,
-    integral_sub (hr.sub hs) (diff_int F t), integral_sub hr hs]
+  have hi' : IntegrableOn (fun s => R s - side F t s) (Icc 0 width) := hr.sub hs
+  have he' : (∫ s in Icc 0 width, regRow F t s) =
+      row F t * ((∫ s in Icc 0 width, R s) - (∫ s in Icc 0 width, side F t s) -
+        ∫ s in Icc 0 width, diffRow F t s) := by
+    rw [he, integral_const_mul, integral_sub hi' (diff_int F t), integral_sub hr hs]
+  rw [arch_strip hf ht, ruling_row hf, he']
   unfold pairRow R
   rw [integral_const_mul]
   ring
@@ -323,8 +327,8 @@ theorem comparison_le_defect {F : Band} (hf : F ∈ strip 0 width) :
     (hc.mul (hr.sub (archResponse_continuous F))).integrableOn_Icc
   have heq : (∫ t, U t ∂μI) = defect F +
       (∑' p : Nat.Primes, weilNonArchimedean p (convolution F F)) := by
-    have h₁ := (hc.mul hr).integrable_of_hasCompactSupport (compact F).mul_right
-    have h₂ := (hc.mul (archResponse_continuous F)).integrable_of_hasCompactSupport (compact F).mul_right
+    have h₁ : Integrable (fun t => row F t * rulingResponse F t) := (hc.mul hr).integrable_of_hasCompactSupport (compact F).mul_right
+    have h₂ : Integrable (fun t => row F t * archResponse F t) := (hc.mul (archResponse_continuous F)).integrable_of_hasCompactSupport (compact F).mul_right
     have hz : ∀ t ∉ Icc 0 width, U t = 0 := fun t ht => by
       unfold U f
       rw [hf t (by simpa using ht), zero_mul]
@@ -357,7 +361,7 @@ theorem comparison_le_defect {F : Band} (hf : F ∈ strip 0 width) :
     linarith only [mul_le_mul_of_nonneg_left (potential_lower ht) (sq_nonneg (row F t))]
   erw [integral_add (((hpair.add hreg).add hw).add hedge) hm,
     integral_add ((hpair.add hreg).add hw) hedge, integral_add (hpair.add hreg) hw,
-    integral_add hpair hreg, integral_const_mul, pair_energy, heq] at h
+    integral_add hpair hreg, integral_const_mul (width*(1/1000000)), pair_energy, heq] at h
   change energy f + kernelForm regular f + weighted f + (∫ t, edges F t ∂μI) +
     width*(1/1000000)*WeilF1.LogarithmicMoments.mass f ≤ _ at h
   change energy f + weighted f + kernelForm FirstReturnKernel.model f ≤ _

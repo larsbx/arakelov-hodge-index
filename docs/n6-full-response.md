@@ -93,6 +93,104 @@ rational edges.
 The two parity blocks have sizes 17 and 16. The replay constructs Gram
 boxes with a diagonal reserve of $1/100000$.
 [FirstReturnArithmetic.lean](../ArakelovHodge/FirstReturnArithmetic.lean)
-checks both boxes via the Lean kernel. The connection of these boxes to
-the analytic comparison and the lower comparison to the strip defect
-are proof obligations in Lean. The four strip signs depend on those steps.
+checks both boxes via the Lean kernel. The following calculations explain how to use the boxes and distinguish
+the exact arithmetic replay from the remaining Lean obligations.
+
+## From the actual defect to the comparison
+
+Set $b=7/10$, $D=b/2$, $I=[0,b]$ and $z=t/D-1$. Extend the smooth
+strip row $f$ by zero. For $0<t<b$, let
+\[
+S_t(s)=\frac{f(s)-f(t)}{2|t-s|}
+ + f(s)\left(\frac{e^{|t-s|/2}}{e^{|t-s|}-e^{-|t-s|}}
+              -\frac1{2|t-s|}\right).
+\]
+The divided difference is bounded by half the Lipschitz constant.
+The bracket is bounded off the diagonal by the regular-kernel estimate.
+Values on the diagonal are immaterial. After the scalar cancellation
+in `arch_scalar_split`, the Archimedean response is
+$(\log(2\pi b)+\gamma) f(t)+\int_{t-b}^{t+b} S_t(s)\,ds$.
+The two outside intervals contribute
+\[
+-\tfrac12 f(t)(\log(b/t)+\log(b/(b-t))).
+\]
+Since $1-z^2=4t(b-t)/b^2$, the scalar becomes
+$\log(\pi b)+\gamma+\tfrac12\log(1-z^2)$. This identity is used only
+almost everywhere. Subtracting the response from the ruling term and
+averaging the divided difference with its transpose gives the coefficient
+$1/4$ in the energy. The uniform error costs $b/10^6$ times the square
+mass by $2|uv|\le u^2+v^2$. The baseline pays for it. The edge charge
+agrees with the two closed edge integrals up to their null endpoints.
+
+## From a finite mesh to a real gap
+
+Let $p(s)$ be the binomial minorant in normalized distance and $B$ its
+odd primitive with $B(0)=0$. The physical minorant is $p(x/b)/b$.
+The half-row at $|z|=v$ is
+$[B((1+v)/2)+B((1-v)/2)]/2$. Its derivative is nonpositive since
+$p$ decreases on $[0,1]$. Apply the decreasing row at each right endpoint,
+the increasing polynomial potential at the left endpoint, and the edge
+cost at the right endpoint. The resulting rational bound is $643/5000$
+after charging $3b/10$. For a row $u$ annihilating the powers $0,\ldots,32$,
+the degree-32 convolution vanishes. The constant $7/4$ of the regular model
+also vanishes. Its remaining variation is at most $3/10$, so the charge
+covers the entire regular term. Rounding down to $1/10$ preserves the
+same Schur allowance as the existing certificate.
+
+## Identifying the blocks by exact integration
+
+Work on the interval. A polynomial lift need not extend by zero to a smooth
+band. Write $P_i(z)$ for the Legendre polynomials with $P_i(1)=1$ and
+$m_i=b/(2i+1)$. The triangular leading coefficients are nonzero.
+For $x_i=\langle f,P_i\rangle/m_i$ and $p=\sum x_iP_i$, the difference
+$u=f-p$ therefore annihilates every retained ordinary moment. All inner
+products below use $dt=D\,dz$.
+
+Let $T P_i$ include the singular response, the multiplication term and
+the model convolution. For a monomial $z^j$ the singular contribution is
+\[
+\frac12\sum_{k=1}^j z^{j-k}\frac{2z^k-1-(-1)^k}{k}.
+\]
+This follows by splitting the divided difference at $z$. For the degree
+$n$ kernel coefficient $c_n$, put $s=z\pm v$ in the normalized integral.
+The contribution is
+\[
+c_nD^{n+1}\sum_{\ell=0}^j {j\choose\ell} z^{j-\ell}
+\frac{(1-z)^{n+\ell+1}+(-1)^\ell(1+z)^{n+\ell+1}}{n+\ell+1}.
+\]
+The two terms retain exactly the powers of parity $\ell$. In particular
+$TP_i$ has parity $i$. Write $TP_i=R_i-\lambda\chi P_i$ with
+$\chi=\mathbf1_{|z|>49/50}$ and $\lambda=491/1000$.
+For a power $z^k$, the edge integral is
+$D(1+(-1)^k)(1-(49/50)^{k+1})/(k+1)$. The full interval uses the
+same formula with edge threshold zero.
+
+Form $A_{ij}=\langle P_i,TP_j\rangle$ and let $\Pi$ denote orthogonal
+projection onto the retained polynomials. The adjusted matrix is
+\[
+S_{ij}=A_{ij}-10\left(\langle TP_i,TP_j\rangle
+             -\sum_{k=0}^{32} A_{ki}A_{kj}/m_k\right).
+\]
+Indeed, the expression in parentheses is the Gram of $(1-\Pi)TP_i$.
+In particular the singular response disappears from the residual.
+Expanding the symmetric energy and using Fubini for the bounded divided
+differences gives $Q(f)=x^TAx+2\langle u,(1-\Pi)Tp\rangle+Q(u)$.
+The high gap and completion of the square give $Q(f)\ge x^TSx$.
+All mixed-parity entries vanish, including the projection subtraction.
+
+The [independent replay](../benchmarks/first-return-identification.py)
+computes this formula using Rodrigues coefficients, exact monomial
+integrals and subtraction of the projected Gram. The
+[original generator](../benchmarks/first-return-rational.py) uses the
+three-term recurrence, an explicit harmonic diagonal and residual
+polynomials on three cells. The independent replay reads the actual Lean
+centres and radii. Symmetry reduces the 545 same-parity entries to
+289 upper-triangular checks. Reflection accounts for 544 ordered
+mixed-parity entries. The two diagonal mutations move a centre by three
+units of the last dyadic place and must fail.
+
+Together these calculations give a computer-assisted argument for the
+sign on the widest strip, hence on every translate of all four widths by
+restriction. The argument uses a separate arithmetic checker. The Lean
+theorem for unrestricted rows still needs the specialization of the
+polynomial response and the exact block enclosures inside Lean.

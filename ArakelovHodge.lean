@@ -58,3 +58,5 @@ import ArakelovHodge.FirstReturnEdges
 import ArakelovHodge.FirstReturnGap
 import ArakelovHodge.FirstReturnDefect
 import ArakelovHodge.FirstReturnProjection
+import ArakelovHodge.FirstReturnCells
+import ArakelovHodge.FirstReturnTransfer
