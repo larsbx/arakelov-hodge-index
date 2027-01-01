@@ -133,7 +133,9 @@ theorem inverseGram_corrected {b : ℝ} (c : Cut b) (a : ℝ) (F : ↥(strip a b
   have hM := inverseGram_mass (n := c.size) c.pos H.property
   rw [hy] at hM
   rw [polyPair_factors hy c.poly (Nat.lt_succ_self _)] at hQ
-  change (momentsMap c.size F.val ⬝ᵥ\n    ((momentGram a b c.size)⁻¹ *ᵥ momentsMap c.size F.val)) -\n      polyPair c.poly F.val F.val ≤ defect H.val
+  change (momentsMap c.size F.val ⬝ᵥ
+    ((momentGram a b c.size)⁻¹ *ᵥ momentsMap c.size F.val)) -
+      polyPair c.poly F.val F.val ≤ defect H.val
   linarith only [hM, hQ]
 
 /-- A lower bound on the fibre infimum in the original moment coordinates. -/
