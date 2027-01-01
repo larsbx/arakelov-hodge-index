@@ -1,4 +1,4 @@
-import ArakelovHodge.BandIndex
+import ArakelovHodge.JointResidual
 
 /-!
 # Isolating the first prime return on a bounded strip
@@ -47,16 +47,15 @@ theorem primeSum_first {u : ℝ → ℝ} {b : ℝ} (hb : b < log 3)
   rw [tsum_eq_single two hp]
   change weilNonArchimedean 2 u = _
   rw [weilNonArchimedean_eq]
-  have h4 : log 3 < 2 * log 2 := by
-    rw [← log_pow]
-    exact log_lt_log (by norm_num) (by norm_num)
+  have h4 : log 3 < 2 * log 2 := by linarith [log_three_lt_d9, log_two_gt_d9]
   have hm (m : ℕ) (hne : m ≠ 0) : naTerm 2 u m = 0 := by
     have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hne)
     apply naTerm_eq_zero (by norm_num) hu
+    change b < ((m : ℝ) + 1) * log (2 : ℝ)
     exact hb.trans (h4.trans_le (by
       nlinarith only [mul_nonneg (sub_nonneg.mpr hm1) (log_pos (by norm_num : (1:ℝ) < 2)).le]))
   rw [tsum_eq_single 0 hm]
-  simp only [naTerm, Nat.cast_zero, zero_add, one_mul, neg_mul, mul_assoc]
+  simp only [naTerm, Nat.cast_zero, Nat.cast_ofNat, zero_add, one_mul, neg_mul, mul_assoc]
 
 def firstResponse (G : Band) (t : ℝ) : ℝ :=
   (log 2 * exp (-(log 2) / 2)) * (row G (t - log 2) + row G (t + log 2))
@@ -74,7 +73,8 @@ theorem primeSum_first_response {a b : ℝ} {F G : Band} (hf : F ∈ strip a b)
   rw [primeSum_first hb (fun _ h => mixed_overlap_support hf hg h)]
   have h (x : ℝ) : convolution F G x = ∫ t, row F t * row G (t-x) := by
     rw [← overlap_eq F G 0]
-    simp [overlap, entry G]
+    change (∫ t, row F t * G.val (0 + x) t) = _
+    simp only [zero_add, entry G]
   rw [h (log 2), h (-(log 2))]
   simp_rw [firstResponse, sub_neg_eq_add,
     show ∀ t, row F t * (log 2 * exp (-(log 2) / 2) *
@@ -82,7 +82,9 @@ theorem primeSum_first_response {a b : ℝ} {F G : Band} (hf : F ∈ strip a b)
         (log 2 * exp (-(log 2) / 2)) *
           (row F t * row G (t - log 2) + row F t * row G (t + log 2)) from fun _ => by ring]
   have hi (x : ℝ) : Integrable (fun t => row F t * row G (t-x)) := by
-    simpa [entry G] using overlap_integrable F G x
+    have hi := overlap_integrable F G x
+    change Integrable (fun t => row F t * G.val x t) at hi
+    simpa only [entry G] using hi
   rw [integral_const_mul, integral_add (hi _) (by simpa only [sub_neg_eq_add] using hi (-(log 2)))]
 
 /-- Inside the strip, only two edge intervals can carry the response. -/
@@ -90,6 +92,14 @@ theorem firstResponse_interior_zero {a b t : ℝ} {G : Band} (hg : G ∈ strip a
     (ht₁ : a+b-log 2 < t) (ht₂ : t < a+log 2) : firstResponse G t = 0 := by
   rw [firstResponse, hg _ (fun h => by linarith [h.1]), hg _ (fun h => by linarith [h.2])]
   ring
+
+/-- The actual mixed prime term has a mass residual across the first return. -/
+theorem primeSum_first_residual {a b : ℝ} {F G : Band} (hf : F ∈ strip a b)
+    (hg : G ∈ strip a b) (hb : b < log 3) :
+    (∑' p : Nat.Primes, weilNonArchimedean p (convolution F G))^2 ≤
+      mass F * (∫ t in Icc a (a+b), (firstResponse G t)^2) := by
+  rw [primeSum_first_response hf hg hb]
+  exact mass_response hf (firstResponse_continuous G)
 
 end
 end WeilF1.Geometry.Plane

@@ -1,4 +1,4 @@
-import ArakelovHodge.ResidualBounds
+import ArakelovHodge.JointResidual
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
@@ -15,7 +15,7 @@ namespace WeilF1.Geometry.Plane
 noncomputable section
 
 def momentGram (a b : ℝ) (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
-  Matrix.of fun i j => ∫ t in Icc a (a+b), t ^ i.val * t ^ j.val
+  responseGram a b fun i : Fin n => fun t => t ^ i.val
 
 theorem momentGram_entry {n : ℕ} (a : ℝ) {b : ℝ} (hb : 0 ≤ b) (i j : Fin n) :
     momentGram a b n i j =
@@ -32,40 +32,30 @@ private def momentPolynomial {n : ℕ} (x : Fin n → ℝ) : ℝ[X] :=
 private theorem momentPolynomial_coeff {n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
     (momentPolynomial x).coeff i.val = x i := by
   classical
-  simp [momentPolynomial, finsetSum_coeff, coeff_C_mul_X_pow, ← Fin.ext_iff]
+  simp [momentPolynomial, ← Fin.ext_iff]
 
 private theorem momentPolynomial_eval {n : ℕ} (x : Fin n → ℝ) (t : ℝ) :
     (momentPolynomial x).eval t = ∑ i, x i * t ^ i.val := by
-  simp [momentPolynomial]
+  simp [momentPolynomial, eval_finsetSum]
 
 private theorem integral_polynomial_mul {n : ℕ} (a b : ℝ) (x : Fin n → ℝ)
     {f : ℝ → ℝ} (hf : Continuous f) :
     (∫ t in Icc a (a+b), (momentPolynomial x).eval t * f t) =
       x ⬝ᵥ (fun i => ∫ t in Icc a (a+b), t ^ i.val * f t) := by
-  simp_rw [momentPolynomial_eval, Finset.sum_mul, mul_assoc]
-  rw [integral_finsetSum _ (fun i _ =>
-    (((continuous_id.pow i.val).mul hf).integrableOn_Icc).const_mul (x i))]
-  simp [dotProduct, integral_const_mul]
+  simp_rw [momentPolynomial_eval]
+  exact integral_response_mul a b _ (fun i => continuous_id.pow i.val) x hf
 
 private theorem momentGram_sq {n : ℕ} (a b : ℝ) (x : Fin n → ℝ) :
     x ⬝ᵥ (momentGram a b n *ᵥ x) =
       ∫ t in Icc a (a+b), ((momentPolynomial x).eval t)^2 := by
-  simp_rw [pow_two]
-  rw [integral_polynomial_mul _ _ _ (momentPolynomial x).continuous]
-  congr 1
-  funext i
-  simp_rw [mulVec, dotProduct, momentGram, of_apply, momentPolynomial_eval, Finset.mul_sum,
-    show ∀ (t : ℝ) (j : Fin n), t ^ i.val * (x j * t ^ j.val) =
-      x j * (t ^ i.val * t ^ j.val) from fun _ _ => by ring]
-  rw [integral_finsetSum _ (fun j _ =>
-    (((continuous_id.pow i.val).mul (continuous_id.pow j.val)).integrableOn_Icc).const_mul (x j))]
-  simp [integral_const_mul, mul_comm]
+  simp_rw [momentPolynomial_eval]
+  exact responseGram_sq a b _ (fun i => continuous_id.pow i.val) x
 
 theorem momentGram_posDef {n : ℕ} (a : ℝ) {b : ℝ} (hb : 0 < b) :
     (momentGram a b n).PosDef := by
   refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_, ?_⟩
   · apply Matrix.isHermitian_iff_isSymm.mpr
-    exact Matrix.IsSymm.ext fun i j => by simp [momentGram, mul_comm]
+    exact Matrix.IsSymm.ext fun i j => by simp [momentGram, responseGram, mul_comm]
   intro x hx
   rw [star_trivial, momentGram_sq]
   let p := momentPolynomial x
@@ -77,7 +67,7 @@ theorem momentGram_posDef {n : ℕ} (a : ℝ) {b : ℝ} (hb : 0 < b) :
   let S := Ioo a (a+b) ∩ Function.support (fun t => (p.eval t)^2)
   have hS : IsOpen S := isOpen_Ioo.inter (p.continuous.pow 2).isOpen_support
   have hne : S.Nonempty := by
-    by_contra! he
+    by_contra he
     apply hp
     apply Polynomial.eq_zero_of_infinite_isRoot
     refine (Set.Ioo_infinite (show a < a+b by linarith)).mono ?_
@@ -117,9 +107,11 @@ theorem inverseGram_mass {n : ℕ} {a b : ℝ} (hb : 0 < b) {F : Band} (hf : F �
   let G := momentGram a b n
   let y := momentsMap n F
   let x := G⁻¹ *ᵥ y
+  have hu : IsUnit G.det :=
+    isUnit_iff_ne_zero.mpr ((momentGram_posDef (n := n) a hb).det_pos.ne')
   have hx : G *ᵥ x = y := by
     rw [show x = G⁻¹ *ᵥ y from rfl, mulVec_mulVec,
-      Matrix.mul_nonsing_inv G (Matrix.isUnit_iff_isUnit_det.mp (momentGram_posDef a hb).isUnit),
+      Matrix.mul_nonsing_inv G hu,
       one_mulVec]
   have h := probe_le hf (momentPolynomial x)
   rw [probe_momentPolynomial hf] at h
@@ -141,7 +133,7 @@ theorem inverseGram_corrected {b : ℝ} (c : Cut b) (a : ℝ) (F : ↥(strip a b
   have hM := inverseGram_mass (n := c.size) c.pos H.property
   rw [hy] at hM
   rw [polyPair_factors hy c.poly (Nat.lt_succ_self _)] at hQ
-  change _ - _ ≤ defect H.val
+  change (momentsMap c.size F.val ⬝ᵥ\n    ((momentGram a b c.size)⁻¹ *ᵥ momentsMap c.size F.val)) -\n      polyPair c.poly F.val F.val ≤ defect H.val
   linarith only [hM, hQ]
 
 /-- A lower bound on the fibre infimum in the original moment coordinates. -/

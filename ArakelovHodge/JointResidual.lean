@@ -16,6 +16,17 @@ noncomputable section
 def responseGram {n : ℕ} (a b : ℝ) (r : Fin n → ℝ → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j => ∫ t in Icc a (a+b), r i t * r j t
 
+theorem integral_response_mul {n : ℕ} (a b : ℝ) (r : Fin n → ℝ → ℝ)
+    (hr : ∀ i, Continuous (r i)) (x : Fin n → ℝ) {f : ℝ → ℝ} (hf : Continuous f) :
+    (∫ t in Icc a (a+b), (∑ i, x i * r i t) * f t) =
+      x ⬝ᵥ (fun i => ∫ t in Icc a (a+b), r i t * f t) := by
+  have hi (i : Fin n) : IntegrableOn (fun t => x i * (r i t * f t)) (Icc a (a+b)) := by
+    exact (((hr i).mul hf).integrableOn_Icc).const_mul _
+  simp_rw [Finset.sum_mul, mul_assoc]
+  rw [integral_finsetSum (μ := volume.restrict (Icc a (a+b))) Finset.univ
+    (f := fun i t => x i * (r i t * f t)) (fun i _ => hi i)]
+  simp only [dotProduct, integral_const_mul]
+
 theorem responseGram_sq {n : ℕ} (a b : ℝ) (r : Fin n → ℝ → ℝ)
     (hr : ∀ i, Continuous (r i)) (x : Fin n → ℝ) :
     x ⬝ᵥ (responseGram a b r *ᵥ x) =
@@ -23,19 +34,14 @@ theorem responseGram_sq {n : ℕ} (a b : ℝ) (r : Fin n → ℝ → ℝ)
   let R := fun t => ∑ i, x i * r i t
   have hR : Continuous R := continuous_finsetSum _ fun i _ => continuous_const.mul (hr i)
   simp_rw [pow_two]
-  change _ = ∫ t in Icc a (a+b), (∑ i, x i * r i t) * R t
-  simp_rw [Finset.sum_mul, mul_assoc]
-  rw [integral_finsetSum _ fun i _ =>
-    (((hr i).mul hR).integrableOn_Icc).const_mul (x i)]
-  simp only [integral_const_mul, dotProduct]
-  apply Finset.sum_congr rfl
-  intro i _
+  change _ = ∫ t in Icc a (a+b), R t * R t
+  rw [integral_response_mul a b r hr x hR]
   congr 1
-  simp_rw [mulVec, dotProduct, responseGram, of_apply, R, Finset.mul_sum,
-    show ∀ (t : ℝ) j, r i t * (x j * r j t) = x j * (r i t * r j t)
-      from fun _ _ => by ring]
-  rw [integral_finsetSum _ (fun j _ => (((hr i).mul (hr j)).integrableOn_Icc).const_mul (x j))]
-  simp [integral_const_mul, mul_comm]
+  funext i
+  rw [show (fun t => r i t * R t) = fun t => R t * r i t from funext fun _ => mul_comm _ _]
+  rw [integral_response_mul a b r hr x (hr i)]
+  change (∑ j, (∫ t in Icc a (a+b), r i t * r j t) * x j) = _
+  simp only [dotProduct, mul_comm]
 
 theorem mass_response {a b : ℝ} {K : Band} (hk : K ∈ strip a b)
     {r : ℝ → ℝ} (hr : Continuous r) :
@@ -57,6 +63,7 @@ theorem mass_response {a b : ℝ} {K : Band} (hk : K ∈ strip a b)
       integral_add (h₁.const_mul _) (h₂.const_mul _),
       integral_const_mul, integral_const_mul, restrict _, restrict _] at hi
     simp only [mass, auto_apply, sub_zero]
+    simp only [Pi.pow_apply] at hi
     linarith only [hi]
   have ht := discrim_le_zero h
   unfold discrim at ht
@@ -90,7 +97,7 @@ theorem mixed_joint {b : ℝ} (c : Cut b) (a : ℝ) {n : ℕ}
     intro i _
     rw [integral_const_mul]
     simp_rw [r, mul_sub]
-    rw [integral_sub
+    erw [integral_sub
       (((smooth K).continuous.mul (hg i)).integrable_of_hasCompactSupport (compact K).mul_right)
       (((smooth K).continuous.mul (p i).continuous).integrable_of_hasCompactSupport
         (compact K).mul_right), hzero, sub_zero]
@@ -98,6 +105,7 @@ theorem mixed_joint {b : ℝ} (c : Cut b) (a : ℝ) {n : ℕ}
   exact mass_response hk.1 (continuous_finsetSum _ fun i _ => continuous_const.mul (hr i))
 
 /-- A joint response enclosure yields a lower certificate on the selected fibre. -/
+set_option maxHeartbeats 800000 in
 theorem joint_lower {b : ℝ} (c : Cut b) (a : ℝ) {n : ℕ}
     (L : Fin n → Band) (hl : ∀ i, L i ∈ strip a b)
     (g : Fin n → ℝ → ℝ) (hg : ∀ i, Continuous (g i))

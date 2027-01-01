@@ -237,6 +237,7 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.primeSum_before_two
 #print axioms WeilF1.Geometry.Plane.primeSum_first_response
 #print axioms WeilF1.Geometry.Plane.firstResponse_interior_zero
+#print axioms WeilF1.Geometry.Plane.primeSum_first_residual
 #print axioms WeilF1.Geometry.Plane.responseGram_sq
 #print axioms WeilF1.Geometry.Plane.Cut.mixed_joint
 #print axioms WeilF1.Geometry.Plane.Cut.joint_lower
