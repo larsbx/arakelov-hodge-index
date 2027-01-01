@@ -15,12 +15,12 @@ variable {n : ℕ}
 
 def combination (L : Fin n → Band) (x : Fin n → ℝ) := ∑ i, x i • L i
 
-private theorem swap_J (F G : Band) : interaction F G = interaction G F := by
+theorem swap_J (F G : Band) : interaction F G = interaction G F := by
   unfold interaction
   rw [intersection_symm F G]
   ring
 
-private theorem expand_J (L : Fin n → Band) (x : Fin n → ℝ) (F : Band) :
+theorem expand_J (L : Fin n → Band) (x : Fin n → ℝ) (F : Band) :
     interaction (combination L x) F = ∑ i, x i * interaction (L i) F := by
   let f : Band →ₗ[ℝ] ℝ :=
     { toFun := fun G => interaction G F

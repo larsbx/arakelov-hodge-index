@@ -228,3 +228,15 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.steps_le
 #print axioms WeilF1.Geometry.Plane.integer_size
 #print axioms WeilF1.Geometry.Plane.Cut.certify_columns
+-- N6. Inverse Gram, mixed prime returns and joint residuals.
+#print axioms WeilF1.Geometry.Plane.momentGram_entry
+#print axioms WeilF1.Geometry.Plane.momentGram_posDef
+#print axioms WeilF1.Geometry.Plane.inverseGram_mass
+#print axioms WeilF1.Geometry.Plane.Cut.inverseGram_corrected
+#print axioms WeilF1.Geometry.Plane.Cut.inverseGram_lower
+#print axioms WeilF1.Geometry.Plane.primeSum_before_two
+#print axioms WeilF1.Geometry.Plane.primeSum_first_response
+#print axioms WeilF1.Geometry.Plane.firstResponse_interior_zero
+#print axioms WeilF1.Geometry.Plane.responseGram_sq
+#print axioms WeilF1.Geometry.Plane.Cut.mixed_joint
+#print axioms WeilF1.Geometry.Plane.Cut.joint_lower

@@ -1,0 +1,123 @@
+import ArakelovHodge.ColumnCertificate
+
+/-!
+# Retain the correlations between residual columns
+
+Subtract polynomials annihilated by the moment kernel before taking the
+squared norm of the combined response. The resulting Gram form keeps the
+off-diagonal terms and allows cancellation.
+-/
+
+open Matrix MeasureTheory Polynomial Set
+open FleetWeilCriterion (auto_apply)
+namespace WeilF1.Geometry.Plane
+noncomputable section
+
+def responseGram {n : ℕ} (a b : ℝ) (r : Fin n → ℝ → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun i j => ∫ t in Icc a (a+b), r i t * r j t
+
+theorem responseGram_sq {n : ℕ} (a b : ℝ) (r : Fin n → ℝ → ℝ)
+    (hr : ∀ i, Continuous (r i)) (x : Fin n → ℝ) :
+    x ⬝ᵥ (responseGram a b r *ᵥ x) =
+      ∫ t in Icc a (a+b), (∑ i, x i * r i t)^2 := by
+  let R := fun t => ∑ i, x i * r i t
+  have hR : Continuous R := continuous_finsetSum _ fun i _ => continuous_const.mul (hr i)
+  simp_rw [pow_two]
+  change _ = ∫ t in Icc a (a+b), (∑ i, x i * r i t) * R t
+  simp_rw [Finset.sum_mul, mul_assoc]
+  rw [integral_finsetSum _ fun i _ =>
+    (((hr i).mul hR).integrableOn_Icc).const_mul (x i)]
+  simp only [integral_const_mul, dotProduct]
+  apply Finset.sum_congr rfl
+  intro i _
+  congr 1
+  simp_rw [mulVec, dotProduct, responseGram, of_apply, R, Finset.mul_sum,
+    show ∀ (t : ℝ) j, r i t * (x j * r j t) = x j * (r i t * r j t)
+      from fun _ _ => by ring]
+  rw [integral_finsetSum _ (fun j _ => (((hr i).mul (hr j)).integrableOn_Icc).const_mul (x j))]
+  simp [integral_const_mul, mul_comm]
+
+theorem mass_response {a b : ℝ} {K : Band} (hk : K ∈ strip a b)
+    {r : ℝ → ℝ} (hr : Continuous r) :
+    (∫ t, row K t * r t)^2 ≤ mass K * (∫ t in Icc a (a+b), (r t)^2) := by
+  have hK := (smooth K).continuous
+  have h₁ := (hK.mul hK).integrableOn_Icc (a := a) (b := a+b) (μ := volume)
+  have h₂ := (hK.mul hr).integrableOn_Icc (a := a) (b := a+b) (μ := volume)
+  have h₃ := (hr.pow 2).integrableOn_Icc (a := a) (b := a+b) (μ := volume)
+  have restrict (f : ℝ → ℝ) : (∫ t in Icc a (a+b), row K t * f t) = ∫ t, row K t * f t :=
+    setIntegral_eq_integral_of_forall_compl_eq_zero fun t ht => by rw [hk t ht, zero_mul]
+  have h (s : ℝ) : 0 ≤ mass K * (s*s) + 2 * (∫ t, row K t * r t) * s +
+      ∫ t in Icc a (a+b), (r t)^2 := by
+    have hi : 0 ≤ ∫ t in Icc a (a+b),
+        (s*s) * (row K t * row K t) + (2*s) * (row K t * r t) + (r t)^2 := by
+      apply setIntegral_nonneg measurableSet_Icc
+      intro t _
+      nlinarith only [sq_nonneg (s * row K t + r t)]
+    erw [integral_add ((h₁.const_mul _).add (h₂.const_mul _)) h₃,
+      integral_add (h₁.const_mul _) (h₂.const_mul _),
+      integral_const_mul, integral_const_mul, restrict _, restrict _] at hi
+    simp only [mass, auto_apply, sub_zero]
+    linarith only [hi]
+  have ht := discrim_le_zero h
+  unfold discrim at ht
+  linarith only [ht]
+
+namespace Cut
+
+theorem mixed_joint {b : ℝ} (c : Cut b) (a : ℝ) {n : ℕ}
+    (L : Fin n → Band) (g : Fin n → ℝ → ℝ) (hg : ∀ i, Continuous (g i))
+    (rep : ∀ i, ∀ K ∈ high a b c.size, interaction K (L i) = ∫ t, row K t * g i t)
+    (p : Fin n → ℝ[X]) (hp : ∀ i, (p i).natDegree < c.size)
+    (x : Fin n → ℝ) {K : Band} (hk : K ∈ high a b c.size) :
+    interaction K (combination L x)^2 ≤ mass K *
+      (x ⬝ᵥ (responseGram a b (fun i t => g i t - (p i).eval t) *ᵥ x)) := by
+  let r := fun i t => g i t - (p i).eval t
+  have hr (i) : Continuous (r i) := (hg i).sub (p i).continuous
+  have hzero (i) : (∫ t, row K t * (p i).eval t) = 0 := by
+    have h := eval_moments ((LinearMap.mem_ker.mp hk.2).trans
+      (map_zero (momentsMap c.size)).symm) (p i) (hp i)
+    simpa only [map_zero, Pi.zero_apply, zero_mul, integral_zero] using h
+  have hint (i) (f : ℝ → ℝ) (hf : Continuous f) :
+      Integrable (fun t => x i * (row K t * f t)) :=
+    (((smooth K).continuous.mul hf).integrable_of_hasCompactSupport (compact K).mul_right).const_mul _
+  have hrep : interaction K (combination L x) = ∫ t, row K t * ∑ i, x i * r i t := by
+    rw [swap_J, expand_J]
+    simp_rw [fun i => swap_J (L i) K, rep _ K hk, Finset.mul_sum,
+      show ∀ t i, row K t * (x i * r i t) = x i * (row K t * r i t)
+        from fun _ _ => by ring]
+    rw [integral_finsetSum _ (fun i _ => hint i (r i) (hr i))]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [integral_const_mul]
+    simp_rw [r, mul_sub]
+    rw [integral_sub
+      (((smooth K).continuous.mul (hg i)).integrable_of_hasCompactSupport (compact K).mul_right)
+      (((smooth K).continuous.mul (p i).continuous).integrable_of_hasCompactSupport
+        (compact K).mul_right), hzero, sub_zero]
+  rw [hrep, responseGram_sq a b r hr]
+  exact mass_response hk.1 (continuous_finsetSum _ fun i _ => continuous_const.mul (hr i))
+
+/-- A joint response enclosure yields a lower certificate on the selected fibre. -/
+theorem joint_lower {b : ℝ} (c : Cut b) (a : ℝ) {n : ℕ}
+    (L : Fin n → Band) (hl : ∀ i, L i ∈ strip a b)
+    (g : Fin n → ℝ → ℝ) (hg : ∀ i, Continuous (g i))
+    (rep : ∀ i, ∀ K ∈ high a b c.size, interaction K (L i) = ∫ t, row K t * g i t)
+    (p : Fin n → ℝ[X]) (hp : ∀ i, (p i).natDegree < c.size) (x : Fin n → ℝ) :
+    let F : ↥(strip a b) := ⟨combination L x,
+      (strip a b).sum_mem fun i _ => (strip a b).smul_mem _ (hl i)⟩
+    defect F.val - x ⬝ᵥ (responseGram a b (fun i t => g i t - (p i).eval t) *ᵥ x) ≤
+      c.minimumValue a F := by
+  dsimp only
+  let r := fun i t => g i t - (p i).eval t
+  have hr (i) : Continuous (r i) := (hg i).sub (p i).continuous
+  have hn : 0 ≤ x ⬝ᵥ (responseGram a b r *ᵥ x) := by
+    rw [responseGram_sq a b r hr]
+    exact setIntegral_nonneg measurableSet_Icc fun _ _ => sq_nonneg _
+  apply (c.residual_iff a _ hn).mpr
+  intro K hk
+  exact (c.mixed_joint a L g hg rep p hp x hk).trans
+    (mul_le_mul_of_nonneg_right (c.kernel_gap a hk) hn)
+
+end Cut
+end
+end WeilF1.Geometry.Plane
