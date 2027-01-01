@@ -301,7 +301,8 @@ private theorem exteriorDifference_tendsto :
 
 /-- Integrate the scalar correction and cancel the logarithm from the
 Archimedean tail. -/
-theorem arch_scalar_split {b : ℝ} (hb : 0 < b) :
+theorem arch_scalar_integral {b : ℝ} (hb : 0 < b) :
+    IntervalIntegrable (fun x : ℝ => 1/x - 2 / (exp x - exp (-x))) volume 0 b ∧
     (log (1 - exp (-b)) - log (1 + exp (-b))) +
       (∫ x in (0 : ℝ)..b, 1/x - 2 / (exp x - exp (-x))) = log (b/2) := by
   let f := fun x : ℝ => log x - exteriorPrimitive x
@@ -327,15 +328,21 @@ theorem arch_scalar_split {b : ℝ} (hb : 0 < b) :
     apply (intervalIntegrable_iff_integrableOn_Ioc_of_le hb.le).mpr
     exact intervalIntegral.integrableOn_deriv_of_nonneg hg hd'
       (fun _ hx => exteriorDifference_nonneg hx.1)
+  refine ⟨hi, ?_⟩
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hb.le hg hd' hi,
     log_div hb.ne' (by norm_num)]
   simp only [g, Function.update_of_ne hb.ne', Function.update_self, f, exteriorPrimitive]
   ring
 
+theorem arch_scalar_split {b : ℝ} (hb : 0 < b) :
+    (log (1 - exp (-b)) - log (1 + exp (-b))) +
+      (∫ x in (0 : ℝ)..b, 1/x - 2 / (exp x - exp (-x))) = log (b/2) :=
+  (arch_scalar_integral hb).2
+
 def rulingResponse (G : Band) (t : ℝ) :=
   (exp (-t/2) * exp t) * backward G + exp (-t/2) * forward G
 
-private theorem rulingResponse_rep (F G : Band) :
+theorem rulingResponse_rep (F G : Band) :
     (∫ t, row F t * rulingResponse G t) =
       forward F * backward G + backward F * forward G := by
   have h₁ : Integrable (fun t => row F t * (exp (-t/2) * exp t)) :=

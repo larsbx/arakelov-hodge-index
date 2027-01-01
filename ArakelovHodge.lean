@@ -56,3 +56,4 @@ import ArakelovHodge.LogarithmicMinorant
 import ArakelovHodge.FirstReturnKernel
 import ArakelovHodge.FirstReturnEdges
 import ArakelovHodge.FirstReturnGap
+import ArakelovHodge.FirstReturnDefect
