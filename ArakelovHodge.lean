@@ -33,3 +33,4 @@ import ArakelovHodge.PolynomialMinorant
 import ArakelovHodge.BandMoments
 import ArakelovHodge.MomentIndex
 import ArakelovHodge.MomentReduction
+import ArakelovHodge.MomentMatrix
