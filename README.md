@@ -92,8 +92,10 @@ This repository carries the Mathlib obligations on the
   bound and satisfy the full numerical estimates on short strips and suitable
   neighbourhoods of arbitrary finite sets. On every bounded strip,
   [the moment reduction](docs/n6-moments.md) proves the mixed bound on a
-  finite-codimensional subspace. The remaining matrix signs and identification
-  with arithmetic-site cycles are open. See the [N4 verification](docs/n4-acceptance.md).
+  finite-codimensional subspace. [Strip certificates](docs/n6-certificates.md)
+  give an explicit cutoff for every width and prove strict positivity of
+  every reduced matrix for widths through $1/64$. The general signs and
+  identification with arithmetic-site cycles are open. See the [N4 verification](docs/n4-acceptance.md).
 
 ## Build / test
 
