@@ -84,8 +84,8 @@ theorem model_error {x : ℝ} (hx : 0 < x) (hb : x ≤ 7/10) :
   obtain ⟨ha, hc, he, hf, hres⟩ := monomials (x := x)
   have herr (u : ℝ) (hu : |u| ≤ x) : |exp u - tay u| ≤ x^14*d := by
     refine (taylor u (hu.trans hx1)).trans ?_
-    rw [div_eq_mul_inv]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hu 14) hd
+    simpa only [d, div_eq_mul_inv, one_mul] using
+      mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hu 14) hd
   have hp := herr x (by simp [abs_of_pos hx])
   have hn := herr (-x) (by simp [abs_of_pos hx])
   have hpos := herr (x/2) (by rw [abs_of_pos (half_pos hx)]; linarith)
@@ -103,15 +103,15 @@ theorem model_error {x : ℝ} (hx : 0 < x) (hb : x ≤ 7/10) :
     have ht : x*(E-positivePart x) = exp (x/2)-tay (x/2) := by
       rw [sub_eq_iff_eq_add.mp he]
       dsimp only [E]
-      field_simp
+      field_simp <;> ring
     rw [← ht, abs_mul, abs_of_pos hx] at hpos
     apply le_of_mul_le_mul_left _ hx
     convert hpos using 1 <;> ring
   have hF : |F - derivativePart x| ≤ d := by
     have ht : x*(F-derivativePart x) = A-oddPart x := by
       dsimp only [F]
-      rw [← hf]
-      field_simp
+      rw [mul_sub, show x*((A-1)/x) = A-1 by field_simp, ← hf]
+      ring
     rw [← ht, abs_mul, abs_of_pos hx] at hA
     have hh : x^13 ≤ x := by
       calc
@@ -138,12 +138,12 @@ theorem model_error {x : ℝ} (hx : 0 < x) (hb : x ≤ 7/10) :
   have ho : |oddPart x| ≤ 3/2 := by
     apply (abs_evaluate_le _ hx').trans
     norm_num [oddPart, Finset.sum_range_succ]
+  have hvc : |evenPart x| ≤ 5/2 := by
+    exact (abs_evaluate_le _ hx').trans (by norm_num [Finset.sum_range_succ])
+  have hvk : |model x| ≤ 5/2 := by
+    exact (abs_evaluate_le _ hx').trans (by norm_num [Finset.sum_range_succ])
   have hv : |evenPart x-model x| ≤ 5 := by
-    refine (abs_sub_le_add _ _).trans (add_le_add
-      ((abs_evaluate_le _ hx').trans (show _ ≤ (5/2 : ℝ) by
-        norm_num [evenPart, Finset.sum_range_succ]))
-      ((abs_evaluate_le _ hx').trans (show _ ≤ (5/2 : ℝ) by
-        norm_num [model, Finset.sum_range_succ])))
+    linarith only [abs_sub_le_add (evenPart x) (model x), hvc, hvk]
   have hAhi : |A| ≤ 2 := by
     have ht := (abs_add_le (A-oddPart x) (oddPart x)).trans (add_le_add hAb ho)
     dsimp only [d] at ht
@@ -162,8 +162,8 @@ theorem model_error {x : ℝ} (hx : 0 < x) (hb : x ≤ 7/10) :
   have hex : 2*A*u = residual x + 2*(A-oddPart x)*(evenPart x-model x) +
       2*A*(C-evenPart x) - (E-positivePart x) + (F-derivativePart x) := by
     rw [← hres]
-    unfold u A E F
-    field_simp [show exp x-exp (-x) ≠ 0 from
+    dsimp only [u, E, F, A]
+    field_simp [hx.ne', show exp x-exp (-x) ≠ 0 from
       sub_ne_zero.mpr (exp_lt_exp.mpr (by linarith : -x < x)).ne']
     <;> ring
   have h₁ : |2*(A-oddPart x)*(evenPart x-model x)| ≤ 10*d := by
@@ -177,8 +177,10 @@ theorem model_error {x : ℝ} (hx : 0 < x) (hb : x ≤ 7/10) :
   have hu := (abs_add_le _ _).trans (add_le_add ((abs_sub_le_add _ _).trans
     (add_le_add ((abs_add_le _ _).trans (add_le_add
       ((abs_add_le _ _).trans (add_le_add hres' h₁)) h₂)) hEb)) hF)
-  rw [← hex, abs_mul, abs_of_nonneg (show 0 ≤ 2*A by positivity)] at hu
-  have hu' : 2 * |u| ≤ (2*A)*|u| := by gcongr
+  have hA0 : 0 ≤ 2*A := by linarith only [hAlo]
+  rw [← hex, abs_mul, abs_of_nonneg hA0] at hu
+  have hu' : 2 * |u| ≤ (2*A)*|u| :=
+    mul_le_mul_of_nonneg_right (by linarith only [hAlo]) (abs_nonneg u)
   dsimp only [d] at hu
   change |u| ≤ _
   linarith only [hu, hu']

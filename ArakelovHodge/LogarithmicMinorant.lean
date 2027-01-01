@@ -125,8 +125,8 @@ theorem energy_ge_polynomial_row {a b L : ℝ} {n : ℕ} {f : ℝ → ℝ}
       hmU.aestronglyMeasurable
     apply (ae_restrict_iff' hc.measurableSet).mpr
     exact Filter.Eventually.of_forall fun z hz => by
-      rw [norm_of_nonneg (div_nonneg (sq_nonneg _) (abs_nonneg _))]
-      exact hbound z hz
+      have hnonneg : 0 ≤ U z := div_nonneg (sq_nonneg _) (abs_nonneg _)
+      simpa only [Real.norm_eq_abs, abs_of_nonneg hnonneg] using hbound z hz
   have H : (∫ z in I ×ˢ I, P z ∂volume.prod volume) ≤
       ∫ z in I ×ˢ I, U z ∂volume.prod volume := by
     apply setIntegral_mono_on hP hU hc.measurableSet

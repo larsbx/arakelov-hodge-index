@@ -26,12 +26,12 @@ theorem joint_lower {α m cross cost low high : ℝ} (hα : 0 < α) (hm : 0 ≤ 
     have hmain : 0 ≤ m * (α ^ 2 * m + 2 * α * cross + cost) := by
       nlinarith only [sq_nonneg (α * m + cross), hcross]
     have hplain := (mul_nonneg_iff_of_pos_left hpos).mp hmain
-    apply nonneg_of_mul_nonneg_right _ hα
+    apply (mul_nonneg_iff_of_pos_left hα).mp
     have he : cost / α * α = cost := div_mul_cancel₀ _ hα.ne'
     calc
       0 ≤ α ^ 2 * m + 2 * α * cross + cost := hplain
-      _ = (α * m + 2 * cross + cost / α) * α := by
-        rw [add_mul, add_mul, he]
+      _ = α * (α * m + 2 * cross + cost / α) := by
+        rw [mul_comm α, add_mul, add_mul, he]
         ring
 
 theorem even_of_enclosure {M : Matrix (Fin 17) (Fin 17) ℝ}
