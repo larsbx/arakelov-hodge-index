@@ -20,7 +20,7 @@ def Below (b : ℝ) (p : ℝ[X]) : Prop :=
   ∀ x ∈ Ioc 0 b, p.eval x ≤ exp (x/2) / (exp x - exp (-x)) ∧
     p.eval (-x) ≤ exp (x/2) / (exp x - exp (-x))
 
-private theorem inverse_le {b x : ℝ} (hx : x ∈ Ioc 0 b) :
+theorem inverse_le {b x : ℝ} (hx : x ∈ Ioc 0 b) :
     (1 / (2 * exp b)) / x ≤ exp (x/2) / (exp x - exp (-x)) := by
   have hp : 0 < x := hx.1
   have hd : 0 < exp x - exp (-x) := sub_pos.mpr (exp_lt_exp.mpr (by linarith))

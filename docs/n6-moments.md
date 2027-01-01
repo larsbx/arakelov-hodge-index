@@ -8,7 +8,8 @@ Their supports may overlap and may contain prime-power returns.
 
 In fact the unrestricted sign on the strip is equivalent to positive
 semidefiniteness of a real symmetric matrix of size $N$. Its entries
-are defined by infima. **The signs of these matrices remain open.**
+are defined by infima. [Strip certificates](n6-certificates.md) prove
+positive definiteness for $0<b\le 1/64$. The general signs remain open.
 No external RH theorem or Weil positivity assumption enters the reduction.
 
 ## The part controlled on every strip
@@ -27,9 +28,9 @@ Consequently the numerical section construction works on this entire
 subspace with both ruling coordinates free. Applying the discriminant
 to $Q(tK+L)$ gives $J(K,L)^2\le Q(K)Q(L)$ for any two kernel elements.
 
-There is no claim of a uniform $N$ as the width grows. The cutoff is
-chosen using polynomial approximation. Its size is not optimized or
-computed by the proof.
+There is no claim of a uniform $N$ as the width grows. The original
+`cutFor` uses polynomial approximation. The alternative `explicitCut`
+has an [integer size bound](n6-certificates.md#how-many-moments-suffice).
 
 ## Why a polynomial helps
 
