@@ -86,11 +86,12 @@ theorem responseGram_model_bound {n : ℕ} (a : ℝ) {b η : ℝ}
       ∫ t in Icc a (a+b), (1+η) * U t ^ 2 + (1+η⁻¹) * E := by
     apply setIntegral_mono_on hI₁ ((hI₂.const_mul _).add hI₃) measurableSet_Icc
     intro t ht
+    change R t ^ 2 ≤ (1+η) * U t ^ 2 + (1+η⁻¹) * E
     have hcross : 0 ≤ η * U t ^ 2 - 2 * U t * (R t - U t) +
         η⁻¹ * (R t - U t)^2 := by
       apply nonneg_of_mul_nonneg_left _ hη
-      rw [mul_add, mul_sub, show η * (η⁻¹ * (R t - U t)^2) = (R t - U t)^2 by
-        rw [← mul_assoc, mul_inv_cancel₀ hη.ne', one_mul]]
+      rw [add_mul, sub_mul, show (η⁻¹ * (R t - U t)^2) * η = (R t - U t)^2 by
+        rw [mul_comm η⁻¹ _, mul_assoc, inv_mul_cancel₀ hη.ne', mul_one]]
       nlinarith only [sq_nonneg (η * U t - (R t - U t))]
     linarith only [hcross,
       mul_le_mul_of_nonneg_left (he' t ht) hmul,

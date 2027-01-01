@@ -98,3 +98,6 @@ inequality. The exact finite selector is implemented in Python.
 Run the exact replay with `python3 benchmarks/first-return.py`. Run the
 numerical diagnostic with `python3 benchmarks/full-response.py` and NumPy.
 See [the N6 roadmap](n6.md#aec-research-roadmap) for the next proof obligations.
+
+The [full-response follow-up](n6-full-response.md) gives the moment-spanning
+lifts and the exact bounded-interval enclosure target.
