@@ -114,7 +114,8 @@ theorem log_potential_lower {z : ℝ} (hz : |z| < 1) (n : ℕ) :
       simp only [div_eq_mul_inv, Finset.sum_mul]
       apply Finset.sum_congr rfl
       intro j _
-      ring
+      field_simp
+      <;> ring
     _ ≤ _ := div_le_div_of_nonneg_right hl (by norm_num)
 
 end WeilF1.FirstReturnConstants

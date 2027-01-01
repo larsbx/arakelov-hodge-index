@@ -80,8 +80,11 @@ theorem polynomial_energy_high {a b : ℝ} {n : ℕ} {f : ℝ → ℝ}
     ring
   simp_rw [hexpand]
   change (∫ t, ∫ s, (L + R - C) (t,s) ∂μ ∂μ) = _
-  rw [← integral_prod _ ((hL.add hR).sub hC), integral_sub (hL.add hR) hC,
-    integral_add hL hR, hsym, hcross, sub_zero, ← two_mul, integral_prod _ hL]
+  rw [← integral_prod _ ((hL.add hR).sub hC)]
+  have hLR : Integrable (fun z => L z + R z) (μ.prod μ) := hL.add hR
+  change (∫ z, (L z + R z) - C z ∂μ.prod μ) = _
+  rw [integral_sub hLR hC, integral_add hL hR, hsym, hcross, sub_zero,
+    ← two_mul, integral_prod _ hL]
   simp only [L, integral_const_mul, Function.uncurry]
 
 /-- A pointwise polynomial minorant gives a lower bound for the
