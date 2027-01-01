@@ -363,7 +363,7 @@ private theorem minor_degree : minorPoly.natDegree < 33 := by
     refine (natDegree_sub_le _ _).trans (max_le (by simp) ?_)
     rw [natDegree_pow]
     have h : (X * C width⁻¹ : ℝ[X]).natDegree ≤ (X : ℝ[X]).natDegree + (C width⁻¹).natDegree := natDegree_mul_le
-    simp at h
+    simp only [natDegree_X, natDegree_C] at h
     omega
   apply Nat.lt_succ_of_le
   unfold minorPoly
@@ -426,7 +426,10 @@ def weighted (f : ℝ → ℝ) := ∫ t in Icc 0 width, f t ^ 2 * weight t
 theorem weight_int : IntegrableOn weight (Icc 0 width) := by
   have hp : Continuous (fun t => potential |coord t|) := by
     unfold potential coord
-    exact continuous_const.add (continuous_finsetSum _ fun j _ => by fun_prop)
+    apply Continuous.add continuous_const
+    apply continuous_finsetSum
+    intro j _
+    fun_prop
   have he : IntegrableOn (fun t => edge |coord t|) (Icc 0 width) := by
     have hm : MeasurableSet {t : ℝ | 49/50 < |coord t|} :=
       measurableSet_lt measurable_const (by unfold coord; fun_prop)
@@ -440,6 +443,8 @@ theorem weighted_int {f : ℝ → ℝ} (hf : Continuous f) :
     (by filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with t ht
         exact hM t ht : ∀ᵐ t ∂volume.restrict (Icc 0 width), ‖f t^2‖ ≤ M)
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1000000 in
 theorem local_gap {f : ℝ → ℝ} {L : ℝ} (hf : Continuous f)
     (hL : ∀ t ∈ Icc 0 width, ∀ s ∈ Icc 0 width, |f t-f s| ≤ L*|t-s|)
     (hm : ∀ k < 33, (∫ t in Icc 0 width, f t * t ^ k) = 0) :
@@ -449,8 +454,9 @@ theorem local_gap {f : ℝ → ℝ} {L : ℝ} (hf : Continuous f)
     rw [show r = fun t => 2 * halfRow |coord t| from funext minor_row]
     have hc : Continuous prim := continuous_iff_continuousAt.mpr fun x =>
       (prim_deriv x).continuousAt
-    unfold halfRow coord
-    fun_prop
+    have hz : Continuous (fun t => |coord t|) := by unfold coord; fun_prop
+    exact ((hc.comp ((continuous_const.add hz).div_const 2)).add
+      (hc.comp ((continuous_const.sub hz).div_const 2))).div_const 2
   have h₁ : IntegrableOn (fun t => f t ^ 2 * r t) (Icc 0 width) :=
     ((hf.pow 2).mul hr).integrableOn_Icc
   have h₂ := weighted_int hf
@@ -460,6 +466,7 @@ theorem local_gap {f : ℝ → ℝ} {L : ℝ} (hf : Continuous f)
       ((h₁.div_const _).add h₂) measurableSet_Icc
     intro t ht
     have hrow : 643/5000 + 3/10*width ≤ r t / 2 + weight t := row_floor ht
+    change (643/5000 + 3/10*width) * f t^2 ≤ (f t^2 * r t)/2 + f t^2 * weight t
     linarith only [mul_le_mul_of_nonneg_left hrow (sq_nonneg (f t))]
   rw [integral_const_mul, integral_add (h₁.div_const _) h₂, integral_div] at h
   have he := energy_ge_polynomial_row width_pos.le hf hL hm minorPoly
