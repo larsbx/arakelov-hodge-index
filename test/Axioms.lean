@@ -275,4 +275,3 @@ import ArakelovHodge
 #print axioms WeilF1.LogarithmicMoments.energy_ge_polynomial_row
 #print axioms WeilF1.LogarithmicMoments.mesh_lower
 #print axioms WeilF1.LogarithmicMoments.high_mesh_q
-#print axioms WeilF1.LogarithmicMoments.high_mesh_real
