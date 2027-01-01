@@ -71,6 +71,7 @@ theorem mass_response {a b : ℝ} {K : Band} (hk : K ∈ strip a b)
 
 namespace Cut
 
+set_option maxHeartbeats 2000000 in
 theorem mixed_joint {b : ℝ} (c : Cut b) (a : ℝ) {n : ℕ}
     (L : Fin n → Band) (g : Fin n → ℝ → ℝ) (hg : ∀ i, Continuous (g i))
     (rep : ∀ i, ∀ K ∈ high a b c.size, interaction K (L i) = ∫ t, row K t * g i t)
@@ -97,34 +98,45 @@ theorem mixed_joint {b : ℝ} (c : Cut b) (a : ℝ) {n : ℕ}
     intro i _
     rw [integral_const_mul]
     simp_rw [r, mul_sub]
-    erw [integral_sub
-      (((smooth K).continuous.mul (hg i)).integrable_of_hasCompactSupport (compact K).mul_right)
-      (((smooth K).continuous.mul (p i).continuous).integrable_of_hasCompactSupport
-        (compact K).mul_right), hzero, sub_zero]
-  rw [hrep, responseGram_sq a b r hr]
-  exact mass_response hk.1 (continuous_finsetSum _ fun i _ => continuous_const.mul (hr i))
+    have hg' : Integrable (fun t => row K t * g i t) :=
+      ((smooth K).continuous.mul (hg i)).integrable_of_hasCompactSupport (compact K).mul_right
+    have hp' : Integrable (fun t => row K t * (p i).eval t) :=
+      ((smooth K).continuous.mul (p i).continuous).integrable_of_hasCompactSupport
+        (compact K).mul_right
+    rw [integral_sub hg' hp', hzero, sub_zero]
+  let R := fun t => ∑ i, x i * r i t
+  have hR : Continuous R := continuous_finsetSum _ fun i _ => continuous_const.mul (hr i)
+  have hmass : (∫ t, row K t * R t)^2 ≤ mass K * (∫ t in Icc a (a+b), (R t)^2) :=
+    mass_response hk.1 hR
+  have hgram : (∫ t in Icc a (a+b), (R t)^2) = x ⬝ᵥ (responseGram a b r *ᵥ x) :=
+    (responseGram_sq a b r hr x).symm
+  exact (congrArg (fun t : ℝ => t^2) hrep).le.trans
+    (hmass.trans (congrArg (mass K * ·) hgram).le)
 
+set_option maxHeartbeats 2000000 in
 /-- A joint response enclosure yields a lower certificate on the selected fibre. -/
-set_option maxHeartbeats 800000 in
 theorem joint_lower {b : ℝ} (c : Cut b) (a : ℝ) {n : ℕ}
-    (L : Fin n → Band) (hl : ∀ i, L i ∈ strip a b)
+    (L : Fin n → Band)
     (g : Fin n → ℝ → ℝ) (hg : ∀ i, Continuous (g i))
     (rep : ∀ i, ∀ K ∈ high a b c.size, interaction K (L i) = ∫ t, row K t * g i t)
-    (p : Fin n → ℝ[X]) (hp : ∀ i, (p i).natDegree < c.size) (x : Fin n → ℝ) :
-    let F : ↥(strip a b) := ⟨combination L x,
-      (strip a b).sum_mem fun i _ => (strip a b).smul_mem _ (hl i)⟩
+    (p : Fin n → ℝ[X]) (hp : ∀ i, (p i).natDegree < c.size) (x : Fin n → ℝ)
+    (F : ↥(strip a b)) (hF : F.val = combination L x) :
     defect F.val - x ⬝ᵥ (responseGram a b (fun i t => g i t - (p i).eval t) *ᵥ x) ≤
       c.minimumValue a F := by
-  dsimp only
   let r := fun i t => g i t - (p i).eval t
+  let allowance := x ⬝ᵥ (responseGram a b r *ᵥ x)
   have hr (i) : Continuous (r i) := (hg i).sub (p i).continuous
-  have hn : 0 ≤ x ⬝ᵥ (responseGram a b r *ᵥ x) := by
+  have hn : 0 ≤ allowance := by
+    change 0 ≤ x ⬝ᵥ (responseGram a b r *ᵥ x)
     rw [responseGram_sq a b r hr]
     exact setIntegral_nonneg measurableSet_Icc fun _ _ => sq_nonneg _
-  apply (c.residual_iff a _ hn).mpr
-  intro K hk
-  exact (c.mixed_joint a L g hg rep p hp x hk).trans
-    (mul_le_mul_of_nonneg_right (c.kernel_gap a hk) hn)
+  have bound (K : Band) (hk : K ∈ high a b c.size) :
+      interaction K F.val ^ 2 ≤ defect K * allowance := by
+    rw [hF]
+    have h : interaction K (combination L x)^2 ≤ mass K * allowance :=
+      c.mixed_joint a L g hg rep p hp x hk
+    exact h.trans (mul_le_mul_of_nonneg_right (c.kernel_gap a hk) hn)
+  exact (c.residual_iff a F hn).mpr bound
 
 end Cut
 end
