@@ -3,6 +3,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Tactic.Linarith
+import Mathlib.Algebra.Order.Floor.Semiring
 
 /-!
 # Polynomial minorants of logarithmic energy on a moment kernel
@@ -145,6 +146,45 @@ theorem energy_ge_polynomial_row {a b L : ℝ} {n : ℕ} {f : ℝ → ℝ}
   rw [← polynomial_energy_high hf hm p hp he]
   exact H
 
+/-- Conservative endpoint arithmetic gives a pointwise lower bound
+on the whole interval, including discontinuities in the edge cost. -/
+theorem mesh_lower {N : ℕ} (hN : 0 < N) {r v e : ℝ → ℝ} {c : ℝ}
+    (hr : AntitoneOn r (Icc 0 1)) (hv : MonotoneOn v (Icc 0 1))
+    (he : MonotoneOn e (Icc 0 1))
+    (hmesh : ∀ j : Fin N,
+      c ≤ r (((j : ℝ)+1)/N) + v ((j : ℝ)/N) - e (((j : ℝ)+1)/N))
+    {z : ℝ} (hz : z ∈ Icc 0 1) :
+    c ≤ r z + v z - e z := by
+  have hn : (0 : ℝ) < N := by exact_mod_cast hN
+  have hcell : ∃ j : Fin N, ((j : ℝ)/N ≤ z) ∧ z ≤ ((j : ℝ)+1)/N := by
+    rcases lt_or_eq_of_le hz.2 with hlt | heq
+    · let j := Nat.floor ((N : ℝ)*z)
+      have hpos : 0 ≤ (N : ℝ)*z := mul_nonneg hn.le hz.1
+      have hj : j < N := (Nat.floor_lt hpos).mpr (by nlinarith only [mul_lt_mul_of_pos_left hlt hn])
+      refine ⟨⟨j, hj⟩, (div_le_iff₀ hn).mpr ?_, (le_div_iff₀ hn).mpr ?_⟩
+      · simpa only [Fin.val_mk, mul_comm z] using Nat.floor_le hpos
+      · simpa only [Fin.val_mk, mul_comm z] using (Nat.lt_floor_add_one ((N : ℝ)*z)).le
+    · have hj : N-1 < N := by omega
+      have hk : (((N-1 : ℕ) : ℝ)+1) = (N : ℝ) := by
+        rw [Nat.cast_sub (by omega), Nat.cast_one]
+        ring
+      refine ⟨⟨N-1, hj⟩, (div_le_iff₀ hn).mpr ?_, (le_div_iff₀ hn).mpr ?_⟩
+      · change ((N-1 : ℕ) : ℝ) ≤ z * N
+        rw [heq, one_mul]
+        exact_mod_cast Nat.sub_le N 1
+      · change z * N ≤ ((N-1 : ℕ) : ℝ)+1
+        rw [heq, one_mul, hk]
+  obtain ⟨j, hlo, hhi⟩ := hcell
+  have hu : ((j : ℝ)+1)/N ≤ 1 := by
+    apply (div_le_iff₀ hn).mpr
+    have hk : j.val+1 ≤ N := j.isLt
+    rw [one_mul]
+    exact_mod_cast hk
+  have h₀ : (j : ℝ)/N ∈ Icc 0 1 :=
+    ⟨by positivity, hlo.trans hz.2⟩
+  have h₁ : ((j : ℝ)+1)/N ∈ Icc 0 1 := ⟨hz.1.trans hhi, hu⟩
+  linarith only [hmesh j, hr hz h₁ hhi, hv h₀ hz hlo, he hz h₁ hhi]
+
 private def binomialCoefficients : List ℚ := [1, 1/2, 3/8, 5/16, 35/128, 63/256, 231/1024, 429/2048, 6435/32768, 12155/65536, 46189/262144, 88179/524288, 676039/4194304, 1300075/8388608, 5014575/33554432, 9694845/67108864, 300540195/2147483648]
 
 private def squareRemainder : List ℚ := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 583401555/2147483648, 1101980715/8589934592, 1565972595/17179869184, 9917826435/137438953472, 16529710725/274877906944, 56802096855/1099511627776, 99609474195/2199023255552, 1418249180205/35184372088832, 2552848524369/70368744177664, 9273167716725/281474976710656, 16966462415045/562949953421312, 124934859601695/4503599627370496, 231201291906585/9007199254740992, 859594546832175/36028797018963968, 1604312403073875/72057594037927936, 96151790024227575/4611686018427387904, 90324408810638025/4611686018427387904]
@@ -183,6 +223,26 @@ theorem inverseMinorant_bound {s : ℝ} (hs : 0 < s) (h₁ : s ≤ 1) :
     mul_pos (sub_pos.mpr h) (by positivity)
   change 0 ≤ 1 - (1 - (1-s^2)) * (inverseMinorant s)^2 at hR
   nlinarith only [hR, ht]
+
+private def rowAntiderivative : List ℚ := [0, 9917826435/2147483648, 0, -1101980715/134217728, 0, 5950695861/268435456, 0, -49589132175/939524096, 0, 167133741775/1610612736, 0, -246142419705/1476395008, 0, 763672635495/3489660928, 0, -31516648449/134217728, 0, 3754189006425/18253611008, 0, -373223468475/2550136832, 0, 157583242245/1879048192, 0, -117720287685/3087007744, 0, 180504441117/13421772800, 0, -12856441675/3623878656, 0, 5129910225/7784628224, 0, -319929885/4160749568, 0, 100180065/23622320128]
+
+private def polyEvalQ (c : List ℚ) (w : ℚ) : ℚ :=
+  ∑ j ∈ Finset.range c.length, c[j]! * w ^ j
+
+/-- The row term at a rational normalized coordinate. -/
+def highRowQ (z : ℚ) : ℚ :=
+  (polyEvalQ rowAntiderivative ((1+z)/2) + polyEvalQ rowAntiderivative ((1-z)/2))/2
+
+def potentialQ (z : ℚ) : ℚ :=
+  -13655/10000 + ∑ j ∈ Finset.range 12, z^(2*(j+1))/(2*(j+1))
+
+def edgeCostQ (z : ℚ) : ℚ := (if 49/50 < z then 491/1000 else 0) + (3/10)*(7/10)
+
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 4096 in
+theorem high_mesh_q : ∀ j : Fin 100,
+    (643/5000 : ℚ) ≤ highRowQ ((((j : ℕ) : ℚ)+1)/100) + potentialQ (((j : ℕ) : ℚ)/100) -
+      edgeCostQ ((((j : ℕ) : ℚ)+1)/100) := by decide +kernel
 
 end
 
