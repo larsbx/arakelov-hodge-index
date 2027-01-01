@@ -207,3 +207,20 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.Cut.kernel_nonzero
 #print axioms WeilF1.Geometry.Plane.Cut.detects
 #print axioms WeilF1.Geometry.Plane.Cut.nonpositive_dimension
+-- N6. Quantitative strip certificates.
+#print axioms WeilF1.Geometry.Plane.iterate_degree
+#print axioms WeilF1.Geometry.Plane.minor_below
+#print axioms WeilF1.Geometry.Plane.minor_weight
+#print axioms WeilF1.Geometry.Plane.explicitCut
+#print axioms WeilF1.Geometry.Plane.explicit_size
+#print axioms WeilF1.GramBox.sound
+#print axioms WeilF1.Geometry.Plane.strip_gap
+#print axioms WeilF1.Geometry.Plane.Cut.short_psd
+#print axioms WeilF1.Geometry.Plane.probe_le
+#print axioms WeilF1.Geometry.Plane.Cut.lower_probe
+#print axioms WeilF1.Geometry.Plane.Cut.mixed_probe
+#print axioms WeilF1.Geometry.Plane.Cut.short_lower
+#print axioms WeilF1.Geometry.Plane.Cut.mixed_uniform
+#print axioms WeilF1.Geometry.Plane.Cut.certify_box
+#print axioms WeilF1.Geometry.Plane.Cut.short_moment
+#print axioms WeilF1.Geometry.Plane.Cut.short_posDef
