@@ -250,3 +250,7 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.Cut.full_strip_of_box
 #print axioms WeilF1.Geometry.Plane.archResponse_bounded
 #print axioms WeilF1.Geometry.Plane.responseGram_model_bound
+#print axioms WeilF1.Geometry.Plane.translateRow_defect
+#print axioms WeilF1.Geometry.Plane.full_strip_transport
+#print axioms WeilF1.Geometry.Plane.archColumn_near_zero
+#print axioms WeilF1.Geometry.Plane.Cut.momentLift_entry

@@ -24,6 +24,7 @@ example (a t : ℝ) {G : Band} (hg : G ∈ strip a (7/10))
     (ht : t ∈ Icc a (a+(7/10))) :
     archResponse G t =
       (log (4 * π) + eulerMascheroniConstant +
-        (log (1 - exp (-(7/10))) - log (1 + exp (-(7/10)))) * row G t +
-        ∫ x in (0 : ℝ)..(7/10), archColumn G t x :=
-  archResponse_bounded (by norm_num) hg ht
+        log (1 - exp (-(7/10))) - log (1 + exp (-(7/10)))) * row G t +
+        ∫ x in (0 : ℝ)..(7/10), archColumn G t x := by
+  rw [archResponse_bounded (by norm_num) hg ht]
+  ring

@@ -52,3 +52,8 @@ the joint allowance subtracted is positive semidefinite. At the benchmark
 widths, numerical results on two columns are available. Certified
 enclosures over the spanning lift family, and accepted full matrix
 certificates on both sides of $\log 2$, are still required.
+
+A single certified matrix at the origin for the widest proposed strip
+would suffice. Translation leaves the defect unchanged, and restriction
+to a narrower strip preserves nonnegativity. In particular, the width
+$7/10$ would cover the three narrower benchmark widths and every translate.

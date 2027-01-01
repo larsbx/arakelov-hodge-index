@@ -8,7 +8,7 @@ coordinates of the cutoff. The full response supplies the analytic
 representation required by the joint residual inequality.
 -/
 
-open Matrix Polynomial MeasureTheory Set
+open Matrix Polynomial MeasureTheory Set Real
 namespace WeilF1.Geometry.Plane
 noncomputable section
 
@@ -57,6 +57,67 @@ theorem combination_momentLifts (a : ℝ) {b : ℝ} (hb : 0 < b) (n : ℕ) (x : 
   funext i
   simp [Finset.sum_apply, Pi.smul_apply, Pi.single_apply, mul_ite, Finset.sum_ite_eq']
 
+/-- Change the location of a band without changing its width. -/
+def translateRow (d : ℝ) (F : Band) : Band :=
+  smear ⟨fun t => row F (t-d), (smooth F).comp
+    (contDiff_id.sub contDiff_const), (compact F).comp_homeomorph (Homeomorph.subRight d)⟩
+
+theorem row_translateRow (d : ℝ) (F : Band) (t : ℝ) :
+    row (translateRow d F) t = row F (t-d) := congrFun (row_smear _) t
+
+theorem translateRow_mem {a b : ℝ} (d : ℝ) {F : Band} (hf : F ∈ strip a b) :
+    translateRow d F ∈ strip (a+d) b := by
+  intro t ht
+  rw [row_translateRow]
+  apply hf
+  intro hh
+  exact ht ⟨by linarith [hh.1], by linarith [hh.2]⟩
+
+theorem convolution_translateRow (d : ℝ) (F G : Band) :
+    convolution (translateRow d F) (translateRow d G) = convolution F G := by
+  funext x
+  simp only [convolution_row, row_translateRow]
+  have he (t : ℝ) : t - x - d = (t - d) - x := by ring
+  simp only [he]
+  exact integral_sub_right_eq_self (fun t => row F t * row G (t-x)) d
+
+private theorem translate_exp_moment (d k : ℝ) (F : Band) :
+    (∫ t, row (translateRow d F) t * exp (k*t)) =
+      exp (k*d) * ∫ t, row F t * exp (k*t) := by
+  simp_rw [row_translateRow, show ∀ t, row F (t-d) * exp (k*t) =
+      exp (k*d) * (row F (t-d) * exp (k*(t-d))) from fun t => by
+    rw [← mul_assoc, mul_comm (exp (k*d)), mul_assoc, ← exp_add]
+    congr 2
+    ring]
+  rw [integral_const_mul, integral_sub_right_eq_self (fun t => row F t * exp (k*t)) d]
+
+theorem translateRow_defect (d : ℝ) (F : Band) : defect (translateRow d F) = defect F := by
+  have fw (G : Band) : forward G = ∫ t, row G t * exp ((1/2)*t) := by
+    change (∫ t, row G t * (exp (-t/2) * exp t)) = _
+    simp_rw [← exp_add, show ∀ t : ℝ, -t/2+t = (1/2)*t from fun _ => by ring]
+  have bw (G : Band) : backward G = ∫ t, row G t * exp ((-1/2)*t) := by
+    change (∫ t, row G t * exp (-t/2)) = _
+    simp_rw [show ∀ t : ℝ, -t/2 = (-1/2)*t from fun _ => by ring]
+  have hexp : exp ((1/2)*d) * exp ((-1/2)*d) = 1 := by
+    rw [← exp_add, show (1/2 : ℝ)*d + (-1/2)*d = 0 by ring, exp_zero]
+  rw [defect, defect, intersection_eq, intersection_eq, convolution_translateRow,
+    fw (translateRow d F), bw (translateRow d F),
+    translate_exp_moment, translate_exp_moment, ← fw, ← bw]
+  linear_combination 2 * forward F * backward F * hexp
+
+/-- One widest-strip proof at the origin yields the signs of all translates
+and all narrower strips. -/
+theorem full_strip_transport {B : ℝ} (h : ∀ F ∈ strip 0 B, 0 ≤ defect F)
+    (a : ℝ) {b : ℝ} (hb : b ≤ B) (F : Band) (hf : F ∈ strip a b) :
+    0 ≤ defect F := by
+  have hz := translateRow_mem (-a) hf
+  rw [add_neg_cancel] at hz
+  have hw : translateRow (-a) F ∈ strip 0 B := by
+    intro t ht
+    apply hz
+    exact fun ht' => ht ⟨ht'.1, by linarith [ht'.2]⟩
+  exact (translateRow_defect (-a) F) ▸ h _ hw
+
 namespace Cut
 
 /-- Gram of the full joint polynomial residual in moment coordinates. -/
@@ -64,15 +125,30 @@ def fullResidual {b : ℝ} (c : Cut b) (a : ℝ) (p : Fin c.size → ℝ[X]) :
     Matrix (Fin c.size) (Fin c.size) ℝ :=
   responseGram a b fun i t => fullResponse (momentLifts a c.pos c.size i) t - (p i).eval t
 
+theorem momentLift_entry {b : ℝ} (c : Cut b) (a : ℝ) (hb : b < Real.log 3)
+    (i j : Fin c.size) :
+    liftMatrix (momentLifts a c.pos c.size) i j =
+      ∫ t in Icc a (a+b), row (momentLifts a c.pos c.size i) t *
+        fullResponse (momentLifts a c.pos c.size j) t := by
+  have hi : momentLifts a c.pos c.size i ∈ strip a b := normalizedPackets_mem a c.pos c.size _
+  have hj : momentLifts a c.pos c.size j ∈ strip a b := normalizedPackets_mem a c.pos c.size _
+  rw [liftMatrix, of_apply, fullResponse_rep hi hj hb]
+  symm
+  exact setIntegral_eq_integral_of_forall_compl_eq_zero fun t ht => by rw [hi t ht, zero_mul]
+
 theorem momentLift_adjusted_symm {b : ℝ} (c : Cut b) (a : ℝ) (p : Fin c.size → ℝ[X]) :
     (liftMatrix (momentLifts a c.pos c.size) - c.fullResidual a p).IsSymm := by
-  apply Matrix.IsSymm.ext
-  intro i j
-  simp only [sub_apply, liftMatrix, fullResidual, responseGram, of_apply]
-  rw [swap_J (momentLifts a c.pos c.size j) (momentLifts a c.pos c.size i)]
-  congr 1
-  simp_rw [mul_comm
-    (fullResponse (momentLifts a c.pos c.size j) _ - (p j).eval _)]
+  let L := momentLifts a c.pos c.size
+  have hL : (liftMatrix L).IsSymm := Matrix.IsSymm.ext fun i j => swap_J (L j) (L i)
+  have hR : (c.fullResidual a p).IsSymm := by
+    apply Matrix.IsSymm.ext
+    intro i j
+    change (∫ t in Icc a (a+b), (fullResponse (L j) t - (p j).eval t) *
+      (fullResponse (L i) t - (p i).eval t)) =
+        ∫ t in Icc a (a+b), (fullResponse (L i) t - (p i).eval t) *
+          (fullResponse (L j) t - (p j).eval t)
+    simp only [mul_comm]
+  exact hL.sub hR
 
 set_option maxHeartbeats 2000000 in
 /-- A positive residual-adjusted matrix certifies the sign on the whole strip. -/

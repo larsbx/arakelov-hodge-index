@@ -9,6 +9,7 @@ integrals and passing continuously in the evaluation point.
 -/
 
 open Real Set MeasureTheory Filter
+open scoped Topology
 namespace WeilF1.Geometry.Plane
 noncomputable section
 
@@ -38,6 +39,20 @@ private theorem archColumn_domination (G : Band) :
       (2 * (Lc : ℝ) + 9 * M) / 2 := by linarith only [hM' (t-0)]
   exact (archTerm_bound Lc.2 hL' (fun y => hM' (t-y)) hx).trans
     (mul_le_mul_of_nonneg_right hh (exp_pos _).le)
+
+/-- A supplied uniform bound controls the omitted segment at zero.
+The value of the integrand at the endpoint itself plays no role. -/
+theorem archColumn_near_zero {G : Band} {A δ : ℝ} (hA0 : 0 ≤ A) (hδ : 0 ≤ δ)
+    (hA : ∀ t x, 0 < x → |archColumn G t x| ≤ A * exp (-(1/2) * x)) (t : ℝ) :
+    |∫ x in (0 : ℝ)..δ, archColumn G t x| ≤ A * δ := by
+  rw [← Real.norm_eq_abs]
+  have h := intervalIntegral.norm_integral_le_of_norm_le_const
+    (a := (0 : ℝ)) (b := δ) (C := A) (f := archColumn G t) (fun x hx => by
+      rw [Set.uIoc_of_le hδ] at hx
+      rw [Real.norm_eq_abs]
+      apply (hA t x hx.1).trans
+      exact mul_le_of_le_one_right hA0 (exp_le_one_iff.mpr (by linarith [hx.1])))
+  simpa only [sub_zero, abs_of_nonneg hδ] using h
 
 private theorem expEnvelope_int {A : ℝ} :
     IntegrableOn (fun x => A * exp (-(1/2) * x)) (Ioi 0) :=
@@ -72,7 +87,7 @@ theorem archResponse_continuous (G : Band) : Continuous (archResponse G) := by
     have h := (smooth G).continuous
     fun_prop
 
-private theorem convolution_row (F G : Band) (x : ℝ) :
+theorem convolution_row (F G : Band) (x : ℝ) :
     convolution F G x = ∫ t, row F t * row G (t-x) := by
   rw [← overlap_eq F G 0]
   change (∫ t, row F t * G.val (0 + x) t) = _
@@ -117,7 +132,7 @@ private theorem archTerm_convolution (F G : Band) (x : ℝ) :
         (2 * exp (-x/2)) * (row F t * row G t)) from fun _ => by ring]
   have h0 := convolution_row_int F G 0
   simp only [sub_zero] at h0
-  rw [integral_const_mul, integral_sub ((convolution_row_int F G x).add
+  erw [integral_const_mul, integral_sub ((convolution_row_int F G x).add
     (convolution_row_int F G (-x))) (h0.const_mul _),
     integral_add (convolution_row_int F G x) (convolution_row_int F G (-x)),
     integral_const_mul]
@@ -152,7 +167,9 @@ private theorem exteriorPrimitive_deriv {x : ℝ} (hx : 0 < x) :
     simpa using (hasDerivAt_id x).neg.exp
   have h := (((hasDerivAt_const x (1 : ℝ)).sub he).log hs.ne').sub
     (((hasDerivAt_const x (1 : ℝ)).add he).log ht.ne')
-  convert h using 1
+  unfold exteriorPrimitive
+  convert h using 1 <;> try rfl
+  dsimp
   rw [exp_neg] at *
   have h₁ : exp x ≠ 0 := (exp_pos x).ne'
   have h₂ : exp x - (exp x)⁻¹ ≠ 0 := sub_ne_zero.mpr (by
@@ -193,6 +210,7 @@ theorem archResponse_bounded {a b t : ℝ} {G : Band} (hb : 0 < b)
     have hh : exp (-x/2) * exp (x/2) = 1 := by
       rw [← exp_add, show -x/2+x/2 = 0 by ring, exp_zero]
     unfold archColumn archTerm
+    dsimp only
     rw [hg _ hp, hg _ hn, sub_zero, zero_add, zero_sub]
     rw [show -(2 * exp (-x/2) * row G t) * exp (x/2) =
       -(2 * row G t) * (exp (-x/2) * exp (x/2)) by ring, hh, mul_one]
@@ -200,7 +218,7 @@ theorem archResponse_bounded {a b t : ℝ} {G : Band} (hb : 0 < b)
   have htail : (∫ x in Ioi b, archColumn G t x) = row G t * exteriorPrimitive b := by
     rw [setIntegral_congr_fun measurableSet_Ioi he, integral_const_mul, exteriorIntegral hb]
     ring
-  have hsplit := integral_Ioi_sub_Ioi (archColumn_int G t) hb.le
+  have hsplit := intervalIntegral.integral_Ioi_sub_Ioi (archColumn_int G t) hb.le
   rw [htail] at hsplit
   unfold archResponse exteriorPrimitive at *
   linarith only [hsplit, show
