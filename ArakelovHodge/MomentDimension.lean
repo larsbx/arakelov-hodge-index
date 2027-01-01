@@ -42,7 +42,8 @@ nonpositive, including totally null directions. -/
 theorem detects (V : Submodule ℝ Band) (hv : V ≤ strip a b)
     (hn : ∀ F ∈ V, defect F ≤ 0) :
     Function.Injective ((momentsMap c.size).comp V.subtype) := by
-  rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+  apply LinearMap.ker_eq_bot.mp
+  apply LinearMap.ker_eq_bot'.mpr
   intro F he
   apply Subtype.ext
   change F.val = 0

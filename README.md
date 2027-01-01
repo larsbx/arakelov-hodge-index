@@ -90,8 +90,10 @@ This repository carries the Mathlib obligations on the
   mixed intersections. `Plane.index_iff` isolates the remaining weak Hodge
   inequality. [Ruling sections](docs/n6-sections.md) have a global restriction
   bound and satisfy the full numerical estimates on short strips and suitable
-  neighbourhoods of arbitrary finite sets. The global mixed bound and identification
-  with arithmetic-site cycles remain open. See the [N4 verification](docs/n4-acceptance.md).
+  neighbourhoods of arbitrary finite sets. On every bounded strip,
+  [the moment reduction](docs/n6-moments.md) proves the mixed bound on a
+  finite-codimensional subspace. The remaining matrix signs and identification
+  with arithmetic-site cycles are open. See the [N4 verification](docs/n4-acceptance.md).
 
 ## Build / test
 
