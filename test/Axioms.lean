@@ -248,3 +248,5 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.normalizedPackets_moments
 #print axioms WeilF1.Geometry.Plane.Cut.full_strip_of_joint
 #print axioms WeilF1.Geometry.Plane.Cut.full_strip_of_box
+#print axioms WeilF1.Geometry.Plane.archResponse_bounded
+#print axioms WeilF1.Geometry.Plane.responseGram_model_bound

@@ -12,7 +12,7 @@ open Real Set MeasureTheory Filter
 namespace WeilF1.Geometry.Plane
 noncomputable section
 
-private def archColumn (G : Band) (t x : ℝ) :=
+def archColumn (G : Band) (t x : ℝ) :=
   archTerm (fun y => row G (t - y)) x
 
 private theorem archColumn_measurable (G : Band) :
@@ -34,8 +34,10 @@ private theorem archColumn_domination (G : Band) :
       |row G (t-s) - row G (t-u)| ≤ (Lc : ℝ) * |s-u| := by
     have h := hL.dist_le_mul (t-s) (t-u)
     rwa [Real.dist_eq, Real.dist_eq, show t-s-(t-u) = -(s-u) by ring, abs_neg] at h
+  have hh : (2 * (Lc : ℝ) + |row G (t-0)| + 8 * M) / 2 ≤
+      (2 * (Lc : ℝ) + 9 * M) / 2 := by linarith only [hM' (t-0)]
   exact (archTerm_bound Lc.2 hL' (fun y => hM' (t-y)) hx).trans
-    (mul_le_mul_of_nonneg_right (by linarith [hM' (t-0)]) (exp_pos _).le)
+    (mul_le_mul_of_nonneg_right hh (exp_pos _).le)
 
 private theorem expEnvelope_int {A : ℝ} :
     IntegrableOn (fun x => A * exp (-(1/2) * x)) (Ioi 0) :=
@@ -105,7 +107,7 @@ private theorem archColumn_pair_int (F G : Band) :
 
 private theorem archTerm_convolution (F G : Band) (x : ℝ) :
     archTerm (convolution F G) x = ∫ t, row F t * archColumn G t x := by
-  unfold archTerm archColumn
+  unfold archColumn archTerm
   simp only [sub_zero, convolution_row]
   simp_rw [show ∀ t : ℝ,
     row F t * ((row G (t-x) + row G (t - -x) - 2 * exp (-x/2) * row G t) *
@@ -127,7 +129,9 @@ theorem archResponse_rep (F G : Band) :
   simp only [sub_zero] at h0
   have hswap : (∫ t, row F t * ∫ x in Ioi 0, archColumn G t x) =
       ∫ x in Ioi 0, ∫ t, row F t * archColumn G t x := by
-    simpa only [integral_const_mul] using integral_integral_swap (archColumn_pair_int F G)
+    simpa only [integral_const_mul] using integral_integral_swap
+      (μ := (volume : Measure ℝ)) (ν := volume.restrict (Ioi (0 : ℝ)))
+      (f := fun t x => row F t * archColumn G t x) (archColumn_pair_int F G)
   have hi : Integrable (fun t => row F t * ∫ x in Ioi 0, archColumn G t x) := by
     simpa only [integral_const_mul] using (archColumn_pair_int F G).integral_prod_left
   rw [weilArchimedean_eq, convolution_row F G 0]
@@ -136,6 +140,74 @@ theorem archResponse_rep (F G : Band) :
     show ∀ t, row F t * ((log (4*π) + eulerMascheroniConstant) * row G t) =
       (log (4*π) + eulerMascheroniConstant) * (row F t * row G t) from fun _ => by ring]
   rw [integral_add (h0.const_mul _) hi, integral_const_mul, hswap]
+
+private def exteriorPrimitive (x : ℝ) :=
+  log (1 - exp (-x)) - log (1 + exp (-x))
+
+private theorem exteriorPrimitive_deriv {x : ℝ} (hx : 0 < x) :
+    HasDerivAt exteriorPrimitive (2 / (exp x - exp (-x))) x := by
+  have hs : 0 < 1 - exp (-x) := sub_pos.mpr (exp_lt_one_iff.mpr (by linarith))
+  have ht : 0 < 1 + exp (-x) := by positivity
+  have he : HasDerivAt (fun t : ℝ => exp (-t)) (-exp (-x)) x := by
+    simpa using (hasDerivAt_id x).neg.exp
+  have h := (((hasDerivAt_const x (1 : ℝ)).sub he).log hs.ne').sub
+    (((hasDerivAt_const x (1 : ℝ)).add he).log ht.ne')
+  convert h using 1
+  rw [exp_neg] at *
+  have h₁ : exp x ≠ 0 := (exp_pos x).ne'
+  have h₂ : exp x - (exp x)⁻¹ ≠ 0 := sub_ne_zero.mpr (by
+    have H := exp_lt_exp.mpr (show -x < x by linarith)
+    rw [exp_neg] at H
+    exact ne_of_gt H)
+  field_simp [h₁, h₂, hs.ne', ht.ne']
+  <;> ring
+
+private theorem exteriorIntegral {b : ℝ} (hb : 0 < b) :
+    (∫ x in Ioi b, 2 / (exp x - exp (-x))) = - exteriorPrimitive b := by
+  have he := Real.tendsto_exp_neg_atTop_nhds_zero
+  have hminus : Tendsto (fun t : ℝ => 1 - exp (-t)) atTop (𝓝 1) := by
+    simpa using tendsto_const_nhds.sub he
+  have hplus : Tendsto (fun t : ℝ => 1 + exp (-t)) atTop (𝓝 1) := by
+    simpa using tendsto_const_nhds.add he
+  have hlim : Tendsto exteriorPrimitive atTop (𝓝 0) := by
+    simpa [exteriorPrimitive] using
+      ((continuousAt_log (by norm_num : (1 : ℝ) ≠ 0)).tendsto.comp hminus).sub
+        ((continuousAt_log (by norm_num : (1 : ℝ) ≠ 0)).tendsto.comp hplus)
+  simpa only [zero_sub] using integral_Ioi_of_hasDerivAt_of_nonneg'
+    (fun x hx => exteriorPrimitive_deriv (hb.trans_le hx))
+    (fun x hx => div_nonneg (by norm_num)
+      (sub_nonneg.mpr (exp_le_exp.mpr (by linarith [hx.out])))) hlim
+
+/-- Beyond the strip width, both shifts vanish. Integrate that entire
+Archimedean tail exactly, leaving only a bounded interval to enclose. -/
+theorem archResponse_bounded {a b t : ℝ} {G : Band} (hb : 0 < b)
+    (hg : G ∈ strip a b) (ht : t ∈ Icc a (a+b)) :
+    archResponse G t =
+      (log (4 * π) + eulerMascheroniConstant +
+        (log (1 - exp (-b)) - log (1 + exp (-b)))) * row G t +
+        ∫ x in (0 : ℝ)..b, archColumn G t x := by
+  have he (x : ℝ) (hx : x ∈ Ioi b) :
+      archColumn G t x = -row G t * (2 / (exp x - exp (-x))) := by
+    have hp : t-x ∉ Icc a (a+b) := fun h => by linarith [h.1, ht.2, hx.out]
+    have hn : t - -x ∉ Icc a (a+b) := fun h => by linarith [h.2, ht.1, hx.out]
+    have hh : exp (-x/2) * exp (x/2) = 1 := by
+      rw [← exp_add, show -x/2+x/2 = 0 by ring, exp_zero]
+    unfold archColumn archTerm
+    rw [hg _ hp, hg _ hn, sub_zero, zero_add, zero_sub]
+    rw [show -(2 * exp (-x/2) * row G t) * exp (x/2) =
+      -(2 * row G t) * (exp (-x/2) * exp (x/2)) by ring, hh, mul_one]
+    ring
+  have htail : (∫ x in Ioi b, archColumn G t x) = row G t * exteriorPrimitive b := by
+    rw [setIntegral_congr_fun measurableSet_Ioi he, integral_const_mul, exteriorIntegral hb]
+    ring
+  have hsplit := integral_Ioi_sub_Ioi (archColumn_int G t) hb.le
+  rw [htail] at hsplit
+  unfold archResponse exteriorPrimitive at *
+  linarith only [hsplit, show
+    (log (4 * π) + eulerMascheroniConstant + (log (1 - exp (-b)) - log (1 + exp (-b)))) *
+        row G t =
+      (log (4 * π) + eulerMascheroniConstant) * row G t +
+        row G t * (log (1 - exp (-b)) - log (1 + exp (-b))) by ring]
 
 def rulingResponse (G : Band) (t : ℝ) :=
   (exp (-t/2) * exp t) * backward G + exp (-t/2) * forward G
@@ -147,8 +219,13 @@ private theorem rulingResponse_rep (F G : Band) :
     ((smooth F).continuous.mul (by fun_prop)).integrable_of_hasCompactSupport (compact F).mul_right
   have h₂ : Integrable (fun t => row F t * exp (-t/2)) :=
     ((smooth F).continuous.mul (by fun_prop)).integrable_of_hasCompactSupport (compact F).mul_right
-  simp_rw [rulingResponse, mul_add, ← mul_assoc]
-  rw [integral_add (h₁.mul_const _) (h₂.mul_const _), integral_mul_const, integral_mul_const] <;> rfl
+  simp_rw [rulingResponse, mul_add,
+    show ∀ t, row F t * ((exp (-t/2) * exp t) * backward G) =
+      (row F t * (exp (-t/2) * exp t)) * backward G from fun _ => by ring,
+    show ∀ t, row F t * (exp (-t/2) * forward G) =
+      (row F t * exp (-t/2)) * forward G from fun _ => by ring]
+  erw [integral_add (h₁.mul_const _) (h₂.mul_const _), integral_mul_const, integral_mul_const]
+  rfl
 
 def fullResponse (G : Band) (t : ℝ) :=
   rulingResponse G t - archResponse G t - firstResponse G t
@@ -169,8 +246,9 @@ theorem fullResponse_rep {a b : ℝ} {F G : Band} (hf : F ∈ strip a b)
   have ha := hi _ (archResponse_continuous G)
   have hp := hi _ (firstResponse_continuous G)
   simp_rw [fullResponse, mul_sub]
-  rw [integral_sub ((hi _ hr).sub ha) hp, integral_sub (hi _ hr) ha, rulingResponse_rep,
-    ← archResponse_rep, ← primeSum_first_response hf hg hb, interaction, intersection_eq]
+  erw [integral_sub ((hi _ hr).sub ha) hp, integral_sub (hi _ hr) ha]
+  rw [rulingResponse_rep, ← archResponse_rep, ← primeSum_first_response hf hg hb,
+    interaction, intersection_eq]
   unfold K
   ring
 
