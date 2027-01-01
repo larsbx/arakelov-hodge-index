@@ -283,3 +283,5 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.high_strip_sign
 #print axioms WeilF1.LogarithmicMoments.joint_cs
 #print axioms WeilF1.LogarithmicMoments.schur_transfer
+#print axioms WeilF1.LogarithmicMoments.adjusted_value
+#print axioms WeilF1.LogarithmicMoments.parity_value

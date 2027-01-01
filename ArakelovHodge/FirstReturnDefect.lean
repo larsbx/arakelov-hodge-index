@@ -33,7 +33,10 @@ private theorem arch_bound {x : ℝ} (hx : 0 ≤ x) (hb : x ≤ width) :
     norm_num [archRegularKernel]
     <;> linarith
   have hc : cosh (x/2) ≤ cosh (width/2) :=
-    cosh_le_cosh_of_nonneg_of_le (by positivity) (by linarith)
+    cosh_le_cosh.mpr (by
+      rw [abs_of_nonneg (by positivity : 0 ≤ x/2),
+        abs_of_nonneg (by have := width_pos; positivity : 0 ≤ width/2)]
+      linarith)
   have he := abs_le.mp (regular_bound h hb)
   unfold regular at he
   have hm := abs_le.mp (FirstReturnKernel.model_variation hx hb)
@@ -52,7 +55,7 @@ private theorem div_bound {F : Band} {L : ℝ} (hl : 0 ≤ L)
     (hL : ∀ t s, |row F t - row F s| ≤ L * |t-s|) (t s : ℝ) :
     |(row F s - row F t) / (2*|t-s|)| ≤ L/2 := by
   by_cases h : t = s
-  · simp [h,hl]
+  · simp [h]; positivity
   have hp := abs_pos.mpr (sub_ne_zero.mpr h)
   rw [abs_div, abs_of_pos (by positivity : 0 < 2*|t-s|), abs_sub_comm,
     div_le_iff₀ (by positivity : 0 < 2*|t-s|)]
@@ -108,7 +111,7 @@ private theorem arch_strip {F : Band} (hf : F ∈ strip 0 width)
     apply intervalIntegral.integral_congr
     intro x hx
     rw [uIcc_of_le hw.le] at hx
-    rw [archColumn_split, side, side, sub_sub_cancel, show t-(t+x) = -x by ring,
+    simp only [Pi.add_apply, archColumn_split, side, sub_sub_cancel, show t-(t+x) = -x by ring,
       abs_neg, abs_of_nonneg hx.1]
     ring
   have hleft : (∫ s in t-width..0, side F t s) = -row F t / 2 * log (width/t) := by
@@ -124,6 +127,7 @@ private theorem arch_strip {F : Band} (hf : F ∈ strip 0 width)
     filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioc, ae_restrict_of_ae hn] with s hs hn'
     have hneg := lt_of_le_of_ne hs.2 hn'
     rw [side, hf s (fun h => hneg.not_ge h.1), abs_of_pos (by linarith : 0 < t-s)]
+    rw [mul_comm (2:ℝ) (t-s), div_mul_eq_div_div]
     ring
   have hright : (∫ s in width..t+width, side F t s) =
       -row F t / 2 * log (width/(width-t)) := by
@@ -137,6 +141,7 @@ private theorem arch_strip {F : Band} (hf : F ∈ strip 0 width)
     rw [uIoc_of_le (by linarith : width ≤ t+width)]
     filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioc] with s hs
     rw [side, hf s (fun h => by linarith [h.2,hs.1]), abs_of_neg (by linarith [hs.1] : t-s < 0), neg_sub]
+    rw [mul_comm (2:ℝ) (s-t), div_mul_eq_div_div]
     ring
   have hz : 1-(coord t)^2 = 4*t*(width-t)/width^2 := by
     unfold coord
@@ -210,7 +215,7 @@ private theorem strip_row {F : Band} (hf : F ∈ strip 0 width) {t : ℝ} (ht : 
     funext s
     unfold regRow regular R side diffRow
     ring
-  rw [arch_strip hf ht, ruling_row hf, he, integral_const_mul,
+  erw [arch_strip hf ht, ruling_row hf, he, integral_const_mul,
     integral_sub (hr.sub hs) (diff_int F t), integral_sub hr hs]
   unfold pairRow R
   rw [integral_const_mul]
@@ -245,7 +250,8 @@ private theorem pair_energy (F : Band) :
   simp_rw [he, integral_const_mul]
   change (∫ t, ∫ s, P (t,s) ∂μI ∂μI) =
     2 * (∫ t, ∫ s, P (t,s) + P (t,s).swap ∂μI ∂μI) / 4
-  rw [← integral_prod _ hi, ← integral_prod _ (hi.add hj)]
+  have hij : Integrable (fun z => P z + P z.swap) (μI.prod μI) := hi.add hj
+  rw [← integral_prod _ hi, ← integral_prod _ hij]
   change _ = 2 * (∫ z, P z + P z.swap ∂μI.prod μI) / 4
   rw [integral_add hi hj, integral_prod_swap P]
   ring
@@ -292,7 +298,7 @@ private theorem edge_integral {F : Band} (hf : F ∈ strip 0 width) :
   simpa only [zero_add, width, g] using first_return_edges hf
 
 private theorem potential_lower {t : ℝ} (ht : t ∈ Ioo 0 width) :
-    weight t + edge |coord t| + width * (1/1000000) ≤
+    WeilF1.LogarithmicMoments.weight t + edge |coord t| + width * (1/1000000) ≤
       -log (π*width) - eulerMascheroniConstant - log (1-(coord t)^2)/2 := by
   have hz : |coord t| < 1 := by
     unfold coord width
@@ -300,7 +306,7 @@ private theorem potential_lower {t : ℝ} (ht : t ∈ Ioo 0 width) :
     exact abs_lt.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩
   have h := FirstReturnConstants.log_potential_lower (z := |coord t|) (by rwa [abs_abs]) 12
   rw [sq_abs] at h
-  rw [weight, sub_add_cancel, potential]
+  rw [WeilF1.LogarithmicMoments.weight, sub_add_cancel, potential]
   have hb : (-1.3655 : ℝ) + width * (1/1000000) ≤
       -log (π*width) - eulerMascheroniConstant := FirstReturnConstants.baseline
   linarith only [h,hb]
@@ -308,7 +314,7 @@ private theorem potential_lower {t : ℝ} (ht : t ∈ Ioo 0 width) :
 set_option maxHeartbeats 1500000 in
 /-- The rational comparison lies below the defect of every smooth strip row. -/
 theorem comparison_le_defect {F : Band} (hf : F ∈ strip 0 width) :
-    comparison (row F) ≤ defect F := by
+    WeilF1.LogarithmicMoments.comparison (row F) ≤ defect F := by
   let f := row F
   let U := fun t => f t * (rulingResponse F t - archResponse F t)
   have hc : Continuous f := (smooth F).continuous
@@ -335,11 +341,11 @@ theorem comparison_le_defect {F : Band} (hf : F ∈ strip 0 width) :
   have hpair : Integrable (fun t => ∫ s, pairRow F t s ∂μI) μI :=
     (pair_int F).integral_prod_left
   have hreg : Integrable (fun t => ∫ s, regRow F t s ∂μI) μI := hk.1
-  have hw : Integrable (fun t => f t ^ 2 * weight t) μI := weighted_int hc
+  have hw : Integrable (fun t => f t ^ 2 * WeilF1.LogarithmicMoments.weight t) μI := weighted_int hc
   have hm : Integrable (fun t => width*(1/1000000) * f t ^ 2) μI :=
     (hc.pow 2).integrableOn_Icc.const_mul _
   have h : (∫ t, (∫ s, pairRow F t s ∂μI) + (∫ s, regRow F t s ∂μI) +
-      f t ^ 2 * weight t + edges F t + width*(1/1000000) * f t ^ 2 ∂μI) ≤
+      f t ^ 2 * WeilF1.LogarithmicMoments.weight t + edges F t + width*(1/1000000) * f t ^ 2 ∂μI) ≤
       ∫ t, U t ∂μI := by
     apply integral_mono_ae ((((hpair.add hreg).add hw).add hedge).add hm) hu
     have hopen : ∀ᵐ t ∂μI, t ∈ Ioo 0 width := by
