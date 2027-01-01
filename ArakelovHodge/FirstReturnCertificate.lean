@@ -151,31 +151,43 @@ theorem momentLift_adjusted_symm {b : ℝ} (c : Cut b) (a : ℝ) (p : Fin c.size
   exact hL.sub hR
 
 set_option maxHeartbeats 2000000 in
-/-- A positive residual-adjusted matrix certifies the sign on the whole strip. -/
+/-- A certificate in any finite family of coordinates that spans the
+ordinary moments. The lift family may be redundant. -/
+theorem full_strip_of_span {b : ℝ} (c : Cut b) (a : ℝ) (hb : b < Real.log 3)
+    {n : ℕ} (L : Fin n → Band) (hl : ∀ i, L i ∈ strip a b)
+    (cover : ∀ y : Fin c.size → ℝ, ∃ x, momentsMap c.size (combination L x) = y)
+    (p : Fin n → ℝ[X]) (hp : ∀ i, (p i).natDegree < c.size)
+    (hm : (liftMatrix L - responseGram a b
+      (fun i t => fullResponse (L i) t - (p i).eval t)).PosSemidef) :
+    (c.matrix a).PosSemidef := by
+  rw [matrix, matrix_iff]
+  intro y
+  obtain ⟨x, hx⟩ := cover y.val
+  let F : ↥(strip a b) := ⟨combination L x,
+    (strip a b).sum_mem fun i _ => (strip a b).smul_mem _ (hl i)⟩
+  have hy : (c.read a).rangeRestrict F = y := Subtype.ext hx
+  have hr (i : Fin n) : Continuous (fullResponse (L i)) := fullResponse_continuous _
+  have rep (i : Fin n) (K : Band) (hk : K ∈ high a b c.size) :
+      interaction K (L i) = ∫ t, row K t * fullResponse (L i) t :=
+    fullResponse_rep hk.1 (hl i) hb
+  have hlow := c.joint_lower a L (fun i => fullResponse (L i)) hr rep p hp x F rfl
+  have hnonneg := hm.dotProduct_mulVec_nonneg x
+  rw [star_trivial, sub_mulVec, dotProduct_sub, lift_value] at hnonneg
+  change 0 ≤ (c.reduction a).reduced y
+  rw [← hy]
+  exact hnonneg.trans hlow
+
+/-- A positive residual-adjusted matrix of the normalized lifts certifies
+the sign on the whole strip. -/
 theorem full_strip_of_joint {b : ℝ} (c : Cut b) (a : ℝ) (hb : b < Real.log 3)
     (p : Fin c.size → ℝ[X]) (hp : ∀ i, (p i).natDegree < c.size)
     (hm : (liftMatrix (momentLifts a c.pos c.size) - c.fullResidual a p).PosSemidef) :
     (c.matrix a).PosSemidef := by
-  rw [matrix, matrix_iff]
+  refine c.full_strip_of_span a hb (momentLifts a c.pos c.size)
+    (fun _ => normalizedPackets_mem a c.pos c.size _) ?_ p hp hm
   intro y
-  let x : Fin c.size → ℝ := y.val
-  let L := momentLifts a c.pos c.size
-  let F : ↥(strip a b) := ⟨normalizedPackets a c.pos c.size x,
-    normalizedPackets_mem a c.pos c.size x⟩
-  have hF : F.val = combination L x := (combination_momentLifts a c.pos c.size x).symm
-  have hy : (c.read a).rangeRestrict F = y :=
-    Subtype.ext (normalizedPackets_moments a c.pos c.size x)
-  have hr (i : Fin c.size) : Continuous (fullResponse (L i)) := fullResponse_continuous _
-  have rep (i : Fin c.size) (K : Band) (hk : K ∈ high a b c.size) :
-      interaction K (L i) = ∫ t, row K t * fullResponse (L i) t :=
-    fullResponse_rep hk.1 (normalizedPackets_mem a c.pos c.size _) hb
-  have hlow : defect F.val - x ⬝ᵥ (c.fullResidual a p *ᵥ x) ≤ c.minimumValue a F :=
-    c.joint_lower a L (fun i => fullResponse (L i)) hr rep p hp x F hF
-  have hnonneg := hm.dotProduct_mulVec_nonneg x
-  rw [star_trivial, sub_mulVec, dotProduct_sub, lift_value, ← hF] at hnonneg
-  change 0 ≤ (c.reduction a).reduced y
-  rw [← hy]
-  exact hnonneg.trans hlow
+  refine ⟨y, ?_⟩
+  rw [combination_momentLifts, normalizedPackets_moments]
 
 /-- The only supplied data here are a polynomial approximation and a box
 for the adjusted matrix. The support, spanning and full mixed response

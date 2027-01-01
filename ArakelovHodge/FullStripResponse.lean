@@ -120,6 +120,7 @@ private theorem archColumn_pair_int (F G : Band) :
     simp only [Real.norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_left (hA _ _ hz.2) (abs_nonneg _)
 
+set_option maxHeartbeats 1800000 in
 private theorem archTerm_convolution (F G : Band) (x : ℝ) :
     archTerm (convolution F G) x = ∫ t, row F t * archColumn G t x := by
   unfold archColumn archTerm
@@ -170,14 +171,13 @@ private theorem exteriorPrimitive_deriv {x : ℝ} (hx : 0 < x) :
   unfold exteriorPrimitive
   convert h using 1 <;> try rfl
   dsimp
-  rw [exp_neg] at *
-  have h₁ : exp x ≠ 0 := (exp_pos x).ne'
-  have h₂ : exp x - (exp x)⁻¹ ≠ 0 := sub_ne_zero.mpr (by
-    have H := exp_lt_exp.mpr (show -x < x by linarith)
-    rw [exp_neg] at H
-    exact ne_of_gt H)
-  field_simp [h₁, h₂, hs.ne', ht.ne']
-  <;> ring
+  change 2 / (exp x - exp (-x)) =
+    (0 - -exp (-x)) / (1 - exp (-x)) - (0 + -exp (-x)) / (1 + exp (-x))
+  have heq : exp x * exp (-x) = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
+  have hden : exp x - exp (-x) ≠ 0 :=
+    (sub_pos.mpr (exp_lt_exp.mpr (by linarith))).ne'
+  field_simp [hden, hs.ne', ht.ne']
+  nlinarith only [heq]
 
 private theorem exteriorIntegral {b : ℝ} (hb : 0 < b) :
     (∫ x in Ioi b, 2 / (exp x - exp (-x))) = - exteriorPrimitive b := by
@@ -187,7 +187,8 @@ private theorem exteriorIntegral {b : ℝ} (hb : 0 < b) :
   have hplus : Tendsto (fun t : ℝ => 1 + exp (-t)) atTop (𝓝 1) := by
     simpa using tendsto_const_nhds.add he
   have hlim : Tendsto exteriorPrimitive atTop (𝓝 0) := by
-    simpa [exteriorPrimitive] using
+    change Tendsto (fun x : ℝ => log (1 - exp (-x)) - log (1 + exp (-x))) atTop (𝓝 0)
+    simpa only [Real.log_one, sub_self, Function.comp_apply] using
       ((continuousAt_log (by norm_num : (1 : ℝ) ≠ 0)).tendsto.comp hminus).sub
         ((continuousAt_log (by norm_num : (1 : ℝ) ≠ 0)).tendsto.comp hplus)
   simpa only [zero_sub] using integral_Ioi_of_hasDerivAt_of_nonneg'
