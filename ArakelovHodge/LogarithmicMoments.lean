@@ -56,11 +56,14 @@ theorem monomial_response (n : ℕ) {a b t : ℝ} (hat : a ≤ t) (htb : t ≤ b
       ∑ j ∈ Finset.range n, t ^ (n - 1 - j) *
         ((2 * t ^ (j + 1) - a ^ (j + 1) - b ^ (j + 1)) / (j + 1)) := by
   let f := fun s : ℝ => (t ^ n - s ^ n) / |t - s|
+  have hd : ∀ᵐ s : ℝ ∂volume, s ≠ t := by
+    rw [ae_iff]
+    simp
   have h₁ : quotient n t =ᵐ[volume.restrict (Ι a t)] f := by
     filter_upwards [ae_restrict_mem (μ := volume) measurableSet_uIoc,
-      ae_restrict_of_ae (μ := volume) (ae_iff.mpr (by simpa using (measure_singleton (μ := (volume : Measure ℝ)) t)))] with s hs hst
+      ae_restrict_of_ae (μ := volume) hd] with s hs hst
     rw [uIoc_of_le hat] at hs
-    exact (left_quotient n (lt_of_le_of_ne hs.2 (by exact hst))).symm
+    exact (left_quotient n (lt_of_le_of_ne hs.2 hst)).symm
   have h₂ : (fun s => -quotient n t s) =ᵐ[volume.restrict (Ι t b)] f := by
     filter_upwards [ae_restrict_mem (μ := volume) measurableSet_uIoc] with s hs
     rw [uIoc_of_le htb] at hs
@@ -72,7 +75,7 @@ theorem monomial_response (n : ℕ) {a b t : ℝ} (hat : a ≤ t) (htb : t ≤ b
     ← intervalIntegral.integral_congr_ae_restrict h₁,
     ← intervalIntegral.integral_congr_ae_restrict h₂,
     intervalIntegral.integral_neg, integral_quotient, integral_quotient,
-    ← Finset.sum_sub_distrib]
+    ← sub_eq_add_neg, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro j _
   ring

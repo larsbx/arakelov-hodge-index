@@ -31,9 +31,11 @@ private theorem midpoint_bound (n : ℕ) :
     have hx : 0 ≤ x := (div_pos zero_lt_one hd).le
     have hx1 : x < 1 := (div_lt_one hd).mpr (by linarith)
     have he : (1 + x) / (1 - x) = ((k : ℝ) + 1 + 1/2) / ((k : ℝ) + 1/2) := by
-      dsimp only [x]
-      field_simp
-      <;> ring
+      apply (div_eq_div_iff (sub_pos.mpr hx1).ne' (by positivity)).mpr
+      have hm : (2 * ((k : ℝ) + 1)) * x = 1 := by
+        dsimp only [x]
+        exact mul_one_div_cancel hd.ne'
+      nlinarith only [hm]
     have h := sum_range_le_log_div hx hx1 1
     rw [he, log_div (by positivity) (by positivity)] at h
     norm_num at h
@@ -46,8 +48,9 @@ private theorem midpoint_bound (n : ℕ) :
   have ht₀ : Tendsto (fun k : ℕ => (k : ℝ) + 1/2) atTop atTop :=
     tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
   have ht₁ := (tendsto_log_comp_add_sub_log (1/2)).comp ht₀
-  simp only [Function.comp_apply,
-    show ∀ t : ℝ, t + 1/2 + 1/2 = t + 1 from fun _ => by ring] at ht₁
+  change Tendsto (fun k : ℕ => log (((k : ℝ) + 1/2) + 1/2) -
+    log ((k : ℝ) + 1/2)) atTop (𝓝 0) at ht₁
+  simp_rw [show ∀ t : ℝ, t + 1/2 + 1/2 = t + 1 from fun _ => by ring] at ht₁
   have ht : Tendsto g atTop (𝓝 eulerMascheroniConstant) := by
     simpa only [g, add_zero,
       show ∀ a b c : ℝ, a - b + (b - c) = a - c from fun _ _ _ => by ring]
@@ -57,10 +60,12 @@ private theorem midpoint_bound (n : ℕ) :
 theorem gamma_upper : eulerMascheroniConstant < 0.57726 := by
   have h := midpoint_bound 32
   have h32 : (harmonic 32 : ℝ) = 586061125622639 / 144403552893600 := by
-    have hr : harmonic 32 = 586061125622639 / 144403552893600 := by decide
-    exact_mod_cast hr
+    have hr : harmonic 32 = 586061125622639 / 144403552893600 := by
+      decide +kernel
+    rw [hr]
+    norm_num
   norm_num only [Nat.cast_ofNat] at h
-  rw [h32, show (32 : ℝ) + 1/2 = 2^5 * ((1 + 1/129) / (1 - 1/129)) by norm_num,
+  rw [h32, show (65/2 : ℝ) = 2^5 * ((1 + 1/129) / (1 - 1/129)) by norm_num,
     log_mul (by norm_num) (by norm_num), log_pow] at h
   norm_num only [Nat.cast_ofNat] at h
   have hsmall' : (1 : ℝ) / 129 ≤ 1/2 * log ((1 + 1/129) / (1 - 1/129)) := by
