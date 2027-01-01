@@ -111,7 +111,7 @@ theorem log_potential_lower {z : ℝ} (hz : |z| < 1) (n : ℕ) :
   simp_rw [pow_mul]
   calc
     _ = (∑ j ∈ range n, (z^2)^(j+1) / (j+1)) / 2 := by
-      rw [Finset.sum_div]
+      simp only [div_eq_mul_inv, Finset.sum_mul]
       apply Finset.sum_congr rfl
       intro j _
       ring

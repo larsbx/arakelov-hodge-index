@@ -25,8 +25,9 @@ private theorem integral_eval_vanish {a b : ℝ} {n : ℕ} {f : ℝ → ℝ}
   simp_rw [eval_eq_sum_range' hp, Finset.mul_sum,
     show ∀ (t : ℝ) (j : ℕ), f t * (p.coeff j * t ^ j) =
       p.coeff j * (f t * t ^ j) from fun _ _ => by ring]
-  rw [integral_finsetSum _ (fun j _ =>
-    ((hf.mul (continuous_id.pow j)).integrableOn_Icc (μ := volume)).const_mul _)]
+  have hi (j : ℕ) : IntegrableOn (fun t => p.coeff j * (f t * t ^ j)) (Icc a b) :=
+    ((hf.mul (continuous_id.pow j)).integrableOn_Icc (μ := volume)).const_mul _
+  rw [integral_finsetSum _ (fun j _ => hi j)]
   simp only [integral_const_mul]
   exact Finset.sum_eq_zero fun j hj => by rw [hm j (Finset.mem_range.mp hj), mul_zero]
 
@@ -54,7 +55,8 @@ theorem polynomial_energy_high {a b : ℝ} {n : ℕ} {f : ℝ → ℝ}
   let R := fun z : ℝ × ℝ => f z.2^2 * p.eval (z.2-z.1)
   let C := fun z : ℝ × ℝ => (2 * f z.1) * (f z.2 * p.eval (z.1-z.2))
   have compactInt (g : ℝ × ℝ → ℝ) (hg : Continuous g) : Integrable g (μ.prod μ) := by
-    rw [μ, Measure.prod_restrict]
+    change Integrable g (((volume : Measure ℝ).restrict I).prod (volume.restrict I))
+    rw [Measure.prod_restrict]
     exact hg.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)
   have hc : Continuous (fun z : ℝ × ℝ => p.eval (z.1-z.2)) :=
     p.continuous.comp (continuous_fst.sub continuous_snd)
@@ -77,6 +79,7 @@ theorem polynomial_energy_high {a b : ℝ} {n : ℕ} {f : ℝ → ℝ}
     simp only [L, R, C, show s-t = -(t-s) by ring, he]
     ring
   simp_rw [hexpand]
+  change (∫ t, ∫ s, (L + R - C) (t,s) ∂μ ∂μ) = _
   rw [← integral_prod _ ((hL.add hR).sub hC), integral_sub (hL.add hR) hC,
     integral_add hL hR, hsym, hcross, sub_zero, ← two_mul, integral_prod _ hL]
   simp only [L, integral_const_mul, Function.uncurry]
