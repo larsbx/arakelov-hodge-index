@@ -266,3 +266,6 @@ import ArakelovHodge
 #print axioms WeilF1.FirstReturnArithmetic.even_of_enclosure
 #print axioms WeilF1.FirstReturnArithmetic.odd_of_enclosure
 #print axioms WeilF1.FirstReturnArithmetic.comparison_nonneg
+#print axioms WeilF1.FirstReturnConstants.log_potential_lower
+#print axioms WeilF1.LogarithmicMoments.polynomial_row_vanish
+#print axioms WeilF1.LogarithmicMoments.polynomial_energy_high

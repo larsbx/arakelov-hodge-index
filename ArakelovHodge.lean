@@ -52,3 +52,4 @@ import ArakelovHodge.FirstReturnArithmetic
 import ArakelovHodge.FirstReturnConstants
 import ArakelovHodge.LogarithmicMoments
 import ArakelovHodge.FirstReturnSchur
+import ArakelovHodge.LogarithmicMinorant

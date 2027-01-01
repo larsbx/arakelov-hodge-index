@@ -100,4 +100,21 @@ theorem prime_coefficient : log 2 * exp (-log 2 / 2) ≤ 491/1000 := by
   have hs : (1.4142 : ℝ) ≤ √2 := le_sqrt_of_sq_le (by norm_num)
   linarith only [log_two_lt_d9, hs]
 
+/-- The positive polynomial terms lower-bound the logarithmic edge potential. -/
+theorem log_potential_lower {z : ℝ} (hz : |z| < 1) (n : ℕ) :
+    (∑ j ∈ range n, z ^ (2 * (j + 1)) / (2 * (j + 1))) ≤ -log (1 - z^2) / 2 := by
+  have hx : |z^2| < 1 := by rw [abs_of_nonneg (sq_nonneg _), ← sq_abs]; nlinarith [abs_nonneg z]
+  have h := hasSum_pow_div_log_of_abs_lt_one hx
+  have hl := Summable.sum_le_tsum (s := range n)
+    (fun _ _ => div_nonneg (pow_nonneg (sq_nonneg z) _) (by positivity)) h.summable
+  rw [h.tsum_eq] at hl
+  simp_rw [pow_mul]
+  calc
+    _ = (∑ j ∈ range n, (z^2)^(j+1) / (j+1)) / 2 := by
+      rw [Finset.sum_div]
+      apply Finset.sum_congr rfl
+      intro j _
+      ring
+    _ ≤ _ := div_le_div_of_nonneg_right hl (by norm_num)
+
 end WeilF1.FirstReturnConstants

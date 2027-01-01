@@ -1,0 +1,86 @@
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Algebra.Polynomial.Eval.Degree
+import Mathlib.Topology.Algebra.Polynomial
+import Mathlib.Tactic.Linarith
+
+/-!
+# Polynomial minorants of logarithmic energy on a moment kernel
+
+The mass term after applying a polynomial minorant can be controlled
+pointwise. The convolution term vanishes when the ordinary moments
+through the degree of the minorant vanish.
+-/
+
+open MeasureTheory Set Polynomial
+
+namespace WeilF1.LogarithmicMoments
+
+noncomputable section
+
+private theorem integral_eval_vanish {a b : ℝ} {n : ℕ} {f : ℝ → ℝ}
+    (hf : Continuous f) (hm : ∀ k < n, (∫ t in Icc a b, f t * t ^ k) = 0)
+    (p : ℝ[X]) (hp : p.natDegree < n) :
+    (∫ t in Icc a b, f t * p.eval t) = 0 := by
+  simp_rw [eval_eq_sum_range' hp, Finset.mul_sum,
+    show ∀ (t : ℝ) (j : ℕ), f t * (p.coeff j * t ^ j) =
+      p.coeff j * (f t * t ^ j) from fun _ _ => by ring]
+  rw [integral_finsetSum _ (fun j _ =>
+    ((hf.mul (continuous_id.pow j)).integrableOn_Icc (μ := volume)).const_mul _)]
+  simp only [integral_const_mul]
+  exact Finset.sum_eq_zero fun j hj => by rw [hm j (Finset.mem_range.mp hj), mul_zero]
+
+theorem polynomial_row_vanish {a b : ℝ} {n : ℕ} {f : ℝ → ℝ}
+    (hf : Continuous f) (hm : ∀ k < n, (∫ t in Icc a b, f t * t ^ k) = 0)
+    (p : ℝ[X]) (hp : p.natDegree < n) (t : ℝ) :
+    (∫ s in Icc a b, f s * p.eval (t-s)) = 0 := by
+  let q := p.comp (C t - X)
+  have hdeg : (C t - X : ℝ[X]).natDegree ≤ 1 :=
+    (natDegree_sub_le _ _).trans (by simp)
+  have hq : q.natDegree < n := lt_of_le_of_lt
+    (natDegree_comp_le.trans (by simpa using Nat.mul_le_mul_left p.natDegree hdeg)) hp
+  simpa [q, eval_comp] using integral_eval_vanish hf hm q hq
+
+/-- The energy of an even polynomial kernel is a mass integral on
+the high moment space. -/
+theorem polynomial_energy_high {a b : ℝ} {n : ℕ} {f : ℝ → ℝ}
+    (hf : Continuous f) (hm : ∀ k < n, (∫ t in Icc a b, f t * t ^ k) = 0)
+    (p : ℝ[X]) (hp : p.natDegree < n) (he : ∀ x, p.eval (-x) = p.eval x) :
+    (∫ t in Icc a b, ∫ s in Icc a b, p.eval (t-s) * (f t - f s)^2) =
+      2 * ∫ t in Icc a b, f t^2 * (∫ s in Icc a b, p.eval (t-s)) := by
+  let I := Icc a b
+  let μ := (volume : Measure ℝ).restrict I
+  let L := fun z : ℝ × ℝ => f z.1^2 * p.eval (z.1-z.2)
+  let R := fun z : ℝ × ℝ => f z.2^2 * p.eval (z.2-z.1)
+  let C := fun z : ℝ × ℝ => (2 * f z.1) * (f z.2 * p.eval (z.1-z.2))
+  have compactInt (g : ℝ × ℝ → ℝ) (hg : Continuous g) : Integrable g (μ.prod μ) := by
+    rw [μ, Measure.prod_restrict]
+    exact hg.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)
+  have hc : Continuous (fun z : ℝ × ℝ => p.eval (z.1-z.2)) :=
+    p.continuous.comp (continuous_fst.sub continuous_snd)
+  have hL : Integrable L (μ.prod μ) := compactInt L (((hf.comp continuous_fst).pow 2).mul hc)
+  have hR : Integrable R (μ.prod μ) := compactInt R (((hf.comp continuous_snd).pow 2).mul
+    (p.continuous.comp (continuous_snd.sub continuous_fst)))
+  have hC : Integrable C (μ.prod μ) := compactInt C
+    (((hf.comp continuous_fst).const_mul 2).mul ((hf.comp continuous_snd).mul hc))
+  have hsym : (∫ z, R z ∂μ.prod μ) = ∫ z, L z ∂μ.prod μ :=
+    integral_prod_swap L
+  have hcross : (∫ z, C z ∂μ.prod μ) = 0 := by
+    rw [integral_prod _ hC]
+    simp only [C, integral_const_mul]
+    simp_rw [show ∀ t : ℝ, (∫ s, (f s * p.eval (t-s)) ∂μ) = 0
+      from polynomial_row_vanish hf hm p hp, mul_zero, integral_zero]
+  change (∫ t, ∫ s, p.eval (t-s) * (f t - f s)^2 ∂μ ∂μ) =
+    2 * ∫ t, f t^2 * (∫ s, p.eval (t-s) ∂μ) ∂μ
+  have hexpand (t s : ℝ) :
+      p.eval (t-s) * (f t - f s)^2 = (L (t,s) + R (t,s) - C (t,s)) := by
+    simp only [L, R, C, show s-t = -(t-s) by ring, he]
+    ring
+  simp_rw [hexpand]
+  rw [← integral_prod _ ((hL.add hR).sub hC), integral_sub (hL.add hR) hC,
+    integral_add hL hR, hsym, hcross, sub_zero, ← two_mul, integral_prod _ hL]
+  simp only [L, integral_const_mul, Function.uncurry]
+
+end
+
+end WeilF1.LogarithmicMoments
