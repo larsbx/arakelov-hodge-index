@@ -120,24 +120,38 @@ private theorem archColumn_pair_int (F G : Band) :
     simp only [Real.norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_left (hA _ _ hz.2) (abs_nonneg _)
 
-set_option maxHeartbeats 1800000 in
 private theorem archTerm_convolution (F G : Band) (x : ℝ) :
     archTerm (convolution F G) x = ∫ t, row F t * archColumn G t x := by
-  unfold archColumn archTerm
-  simp only [sub_zero, convolution_row]
-  simp_rw [show ∀ t : ℝ,
-    row F t * ((row G (t-x) + row G (t - -x) - 2 * exp (-x/2) * row G t) *
-      exp (x/2) / (exp x - exp (-x))) =
-    (exp (x/2) / (exp x - exp (-x))) *
-      ((row F t * row G (t-x) + row F t * row G (t - -x)) -
-        (2 * exp (-x/2)) * (row F t * row G t)) from fun _ => by ring]
-  have h0 := convolution_row_int F G 0
-  simp only [sub_zero] at h0
-  erw [integral_const_mul, integral_sub ((convolution_row_int F G x).add
-    (convolution_row_int F G (-x))) (h0.const_mul _),
-    integral_add (convolution_row_int F G x) (convolution_row_int F G (-x)),
-    integral_const_mul]
-  ring
+  let f₁ := fun t => row F t * row G (t-x)
+  let f₂ := fun t => row F t * row G (t - -x)
+  let f₀ := fun t => row F t * row G t
+  let c := 2 * exp (-x/2)
+  let d := exp (x/2) / (exp x - exp (-x))
+  have i₁ : Integrable f₁ := convolution_row_int F G x
+  have i₂ : Integrable f₂ := convolution_row_int F G (-x)
+  have i₀ : Integrable f₀ := by simpa only [f₀, sub_zero] using convolution_row_int F G 0
+  have hc : Integrable (fun t => c * f₀ t) := i₀.const_mul c
+  have hsum : (∫ t, (f₁ + f₂) t - c * f₀ t) =
+      ((∫ t, f₁ t) + ∫ t, f₂ t) - c * ∫ t, f₀ t := by
+    calc
+      _ = (∫ t, (f₁ + f₂) t) - ∫ t, c * f₀ t := integral_sub (i₁.add i₂) hc
+      _ = _ := by rw [integral_add' i₁ i₂, integral_const_mul]
+  have h₀ : convolution F G 0 = ∫ t, f₀ t := by
+    simpa only [f₀, sub_zero] using convolution_row F G 0
+  change (convolution F G x + convolution F G (-x) - c * convolution F G 0) *
+    exp (x/2) / (exp x - exp (-x)) = _
+  rw [h₀, convolution_row F G x, convolution_row F G (-x)]
+  calc
+    _ = d * (∫ t, (f₁ + f₂) t - c * f₀ t) := by
+      rw [hsum]
+      dsimp only [d, f₁, f₂]
+      ring
+    _ = _ := by
+      rw [← integral_const_mul]
+      apply integral_congr_ae
+      exact Eventually.of_forall fun t => by
+        simp only [d, f₁, f₂, f₀, Pi.add_apply, c, archColumn, archTerm, sub_zero]
+        ring
 
 theorem archResponse_rep (F G : Band) :
     weilArchimedean (convolution F G) = ∫ t, row F t * archResponse G t := by
