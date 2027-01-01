@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 lake build >/dev/null || { echo "FAIL build"; exit 1; }
 out=$(lake env lean test/Axioms.lean 2>&1)
-if echo "$out" | grep -q "sorryAx\|error"; then echo "FAIL axioms"; echo "$out"; exit 1; fi
+if echo "$out" | grep -Eq 'sorryAx|(^|[[:space:]])error:'; then echo "FAIL axioms"; echo "$out"; exit 1; fi
 if echo "$out" | grep "depends on axioms" | grep -vq "\[propext, Classical.choice, Quot.sound\]"; then
   echo "FAIL non-standard axioms"; echo "$out"; exit 1; fi
 echo "ok   axioms: only propext/choice/Quot.sound"
