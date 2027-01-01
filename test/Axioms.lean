@@ -255,3 +255,6 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.archColumn_near_zero
 #print axioms WeilF1.Geometry.Plane.Cut.momentLift_entry
 #print axioms WeilF1.Geometry.Plane.Cut.full_strip_of_span
+-- N6. Exact Gram box replays for the logarithmic comparison.
+#print axioms WeilF1.FirstReturnArithmetic.Even.replay
+#print axioms WeilF1.FirstReturnArithmetic.Odd.replay

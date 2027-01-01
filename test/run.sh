@@ -32,6 +32,8 @@ python3 benchmarks/first-return.py | diff -u benchmarks/first-return.csv -
 echo "ok   first-return certificate selection replay"
 lake env lean test/FullStripCertificate.lean
 echo "ok   full-response and spanning controls"
+python3 benchmarks/first-return-rational.py --lean | diff -u ArakelovHodge/FirstReturnArithmetic.lean -
+echo "ok   33-moment logarithmic comparison arithmetic replay"
 for f in test/mutants/*.lean; do
   if lake env lean "$f" >/dev/null 2>&1; then echo "FAIL mutant accepted: $f"; exit 1; else echo "ok   mutant rejected: $(basename "$f")"; fi
 done
