@@ -43,6 +43,67 @@ theorem responseGram_sq {n : ℕ} (a b : ℝ) (r : Fin n → ℝ → ℝ)
   change (∑ j, (∫ t in Icc a (a+b), r i t * r j t) * x j) = _
   simp only [dotProduct, mul_comm]
 
+/-- A correlated model of the response retains its Gram matrix. The
+pointwise error is charged separately with a positive Young parameter. -/
+theorem responseGram_model_bound {n : ℕ} (a : ℝ) {b η : ℝ}
+    (hb : 0 ≤ b) (hη : 0 < η) (r u : Fin n → ℝ → ℝ)
+    (hr : ∀ i, Continuous (r i)) (hu : ∀ i, Continuous (u i))
+    (ε : Fin n → ℝ)
+    (he : ∀ i t, t ∈ Icc a (a+b) → |r i t - u i t| ≤ ε i)
+    (x : Fin n → ℝ) :
+    x ⬝ᵥ (responseGram a b r *ᵥ x) ≤
+      (1+η) * (x ⬝ᵥ (responseGram a b u *ᵥ x)) +
+        (1+η⁻¹) * b * (∑ i, ε i ^ 2) * (∑ i, x i ^ 2) := by
+  rw [responseGram_sq a b r hr, responseGram_sq a b u hu]
+  let R := fun t => ∑ i, x i * r i t
+  let U := fun t => ∑ i, x i * u i t
+  let E := (∑ i, ε i ^ 2) * (∑ i, x i ^ 2)
+  have hR : Continuous R := continuous_finsetSum _ fun i _ => continuous_const.mul (hr i)
+  have hU : Continuous U := continuous_finsetSum _ fun i _ => continuous_const.mul (hu i)
+  have he' (t : ℝ) (ht : t ∈ Icc a (a+b)) : (R t - U t)^2 ≤ E := by
+    have hd : R t - U t = ∑ i, x i * (r i t - u i t) := by
+      simp only [R, U, mul_sub, Finset.sum_sub_distrib]
+    have hh : (∑ i, (r i t - u i t)^2) ≤ ∑ i, ε i ^ 2 := by
+      apply Finset.sum_le_sum
+      intro i _
+      rw [← sq_abs]
+      exact pow_le_pow_left₀ (abs_nonneg _) (he i t ht) 2
+    rw [hd]
+    exact (Finset.sum_mul_sq_le_sq_mul_sq Finset.univ x (fun i => r i t - u i t)).trans
+      (by
+        unfold E
+        rw [mul_comm (∑ i, ε i ^ 2)]
+        exact mul_le_mul_of_nonneg_left hh (Finset.sum_nonneg fun _ _ => sq_nonneg _))
+  have hb' : a ≤ a+b := le_add_of_nonneg_right hb
+  have hmul : 0 ≤ 1+η⁻¹ := by positivity
+  have hI₁ : IntegrableOn (fun t => R t ^ 2) (Icc a (a+b)) :=
+    (hR.pow 2).integrableOn_Icc
+  have hI₂ : IntegrableOn (fun t => U t ^ 2) (Icc a (a+b)) :=
+    (hU.pow 2).integrableOn_Icc
+  have hI₃ : IntegrableOn (fun _ : ℝ => (1+η⁻¹) * E) (Icc a (a+b)) :=
+    integrableOn_const isCompact_Icc.measure_lt_top.ne
+  have h : (∫ t in Icc a (a+b), R t ^ 2) ≤
+      ∫ t in Icc a (a+b), (1+η) * U t ^ 2 + (1+η⁻¹) * E := by
+    apply setIntegral_mono_on hI₁ ((hI₂.const_mul _).add hI₃) measurableSet_Icc
+    intro t ht
+    change R t ^ 2 ≤ (1+η) * U t ^ 2 + (1+η⁻¹) * E
+    have hcross : 0 ≤ η * U t ^ 2 - 2 * U t * (R t - U t) +
+        η⁻¹ * (R t - U t)^2 := by
+      apply nonneg_of_mul_nonneg_left _ hη
+      rw [add_mul, sub_mul, show (η⁻¹ * (R t - U t)^2) * η = (R t - U t)^2 by
+        rw [mul_comm η⁻¹ _, mul_assoc, inv_mul_cancel₀ hη.ne', mul_one]]
+      nlinarith only [sq_nonneg (η * U t - (R t - U t))]
+    linarith only [hcross,
+      mul_le_mul_of_nonneg_left (he' t ht) hmul,
+      show R t ^ 2 = U t ^ 2 + 2 * U t * (R t - U t) + (R t - U t)^2 by ring]
+  erw [integral_add (hI₂.const_mul _) hI₃, integral_const_mul, setIntegral_const,
+    Real.volume_real_Icc_of_le hb', smul_eq_mul, add_sub_cancel_left] at h
+  unfold E at h
+  change (∫ t in Icc a (a+b), R t ^ 2) ≤ _
+  linarith only [h, show
+    b * ((1+η⁻¹) * ((∑ i, ε i ^ 2) * (∑ i, x i ^ 2))) =
+      (1+η⁻¹) * b * (∑ i, ε i ^ 2) * (∑ i, x i ^ 2) by ring]
+
 theorem mass_response {a b : ℝ} {K : Band} (hk : K ∈ strip a b)
     {r : ℝ → ℝ} (hr : Continuous r) :
     (∫ t, row K t * r t)^2 ≤ mass K * (∫ t in Icc a (a+b), (r t)^2) := by

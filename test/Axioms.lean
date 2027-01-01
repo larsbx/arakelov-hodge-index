@@ -241,3 +241,37 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.responseGram_sq
 #print axioms WeilF1.Geometry.Plane.Cut.mixed_joint
 #print axioms WeilF1.Geometry.Plane.Cut.joint_lower
+-- N6. Complete full-response certificate interface below the second prime.
+#print axioms WeilF1.Geometry.Plane.archResponse_continuous
+#print axioms WeilF1.Geometry.Plane.archResponse_rep
+#print axioms WeilF1.Geometry.Plane.fullResponse_rep
+#print axioms WeilF1.Geometry.Plane.normalizedPackets_moments
+#print axioms WeilF1.Geometry.Plane.Cut.full_strip_of_joint
+#print axioms WeilF1.Geometry.Plane.Cut.full_strip_of_box
+#print axioms WeilF1.Geometry.Plane.archResponse_bounded
+#print axioms WeilF1.Geometry.Plane.responseGram_model_bound
+#print axioms WeilF1.Geometry.Plane.translateRow_defect
+#print axioms WeilF1.Geometry.Plane.full_strip_transport
+#print axioms WeilF1.Geometry.Plane.archColumn_near_zero
+#print axioms WeilF1.Geometry.Plane.Cut.momentLift_entry
+#print axioms WeilF1.Geometry.Plane.Cut.full_strip_of_span
+-- N6. Exact Gram box replays for the logarithmic comparison.
+#print axioms WeilF1.FirstReturnArithmetic.Even.replay
+#print axioms WeilF1.FirstReturnArithmetic.Odd.replay
+#print axioms WeilF1.FirstReturnConstants.baseline
+#print axioms WeilF1.FirstReturnConstants.prime_coefficient
+#print axioms WeilF1.LogarithmicMoments.monomial_response
+#print axioms WeilF1.Geometry.Plane.archColumn_split
+#print axioms WeilF1.Geometry.Plane.arch_scalar_split
+#print axioms WeilF1.FirstReturnArithmetic.even_of_enclosure
+#print axioms WeilF1.FirstReturnArithmetic.odd_of_enclosure
+#print axioms WeilF1.FirstReturnArithmetic.comparison_nonneg
+#print axioms WeilF1.FirstReturnConstants.log_potential_lower
+#print axioms WeilF1.LogarithmicMoments.polynomial_row_vanish
+#print axioms WeilF1.LogarithmicMoments.polynomial_energy_high
+#print axioms WeilF1.FirstReturnKernel.model_error
+#print axioms WeilF1.Geometry.Plane.first_return_edges
+#print axioms WeilF1.LogarithmicMoments.inverseMinorant_bound
+#print axioms WeilF1.LogarithmicMoments.energy_ge_polynomial_row
+#print axioms WeilF1.LogarithmicMoments.mesh_lower
+#print axioms WeilF1.LogarithmicMoments.high_mesh_q

@@ -35,7 +35,7 @@ theorem expand_J (L : Fin n → Band) (x : Fin n → ℝ) (F : Band) :
 def liftMatrix (L : Fin n → Band) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j => interaction (L i) (L j)
 
-private theorem lift_value (L : Fin n → Band) (x : Fin n → ℝ) :
+theorem lift_value (L : Fin n → Band) (x : Fin n → ℝ) :
     x ⬝ᵥ (liftMatrix L *ᵥ x) = defect (combination L x) := by
   have hd (F : Band) : defect F = interaction F F := by unfold defect interaction; ring
   rw [hd, expand_J]

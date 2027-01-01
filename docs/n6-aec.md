@@ -98,3 +98,15 @@ inequality. The exact finite selector is implemented in Python.
 Run the exact replay with `python3 benchmarks/first-return.py`. Run the
 numerical diagnostic with `python3 benchmarks/full-response.py` and NumPy.
 See [the N6 roadmap](n6.md#aec-research-roadmap) for the next proof obligations.
+
+The [full-response follow-up](n6-full-response.md) gives the moment-spanning
+lifts and the exact bounded-interval enclosure target.
+
+The [33-moment logarithmic comparison](n6-full-response.md#a-rational-comparison-at-width-710)
+uses two exact rational parity boxes at width $7/10$. It changes the
+certificate witness from compact packet responses to a lower comparison
+on shifted Legendre coordinates. The exact polynomial arithmetic and
+the Lean Gram-box decisions can be replayed independently. The
+comparison-to-defect transfer and the identification of the analytic
+Schur blocks with the computed rational boxes remain the completion
+criteria in the roadmap.

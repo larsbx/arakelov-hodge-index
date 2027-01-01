@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 lake build >/dev/null || { echo "FAIL build"; exit 1; }
 out=$(lake env lean test/Axioms.lean 2>&1)
-if echo "$out" | grep -q "sorryAx\|error"; then echo "FAIL axioms"; echo "$out"; exit 1; fi
+if echo "$out" | grep -Eq 'sorryAx|(^|[[:space:]])error:'; then echo "FAIL axioms"; echo "$out"; exit 1; fi
 if echo "$out" | grep "depends on axioms" | grep -vq "\[propext, Classical.choice, Quot.sound\]"; then
   echo "FAIL non-standard axioms"; echo "$out"; exit 1; fi
 echo "ok   axioms: only propext/choice/Quot.sound"
@@ -30,6 +30,10 @@ lake env lean test/FirstReturn.lean
 echo "ok   N6 moment Gram and prime-return controls"
 python3 benchmarks/first-return.py | diff -u benchmarks/first-return.csv -
 echo "ok   first-return certificate selection replay"
+lake env lean test/FullStripCertificate.lean
+echo "ok   full-response and spanning controls"
+python3 benchmarks/first-return-rational.py --lean | diff -u ArakelovHodge/FirstReturnArithmetic.lean -
+echo "ok   33-moment logarithmic comparison arithmetic replay"
 for f in test/mutants/*.lean; do
   if lake env lean "$f" >/dev/null 2>&1; then echo "FAIL mutant accepted: $f"; exit 1; else echo "ok   mutant rejected: $(basename "$f")"; fi
 done
