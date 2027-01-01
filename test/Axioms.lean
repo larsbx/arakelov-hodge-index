@@ -263,3 +263,6 @@ import ArakelovHodge
 #print axioms WeilF1.LogarithmicMoments.monomial_response
 #print axioms WeilF1.Geometry.Plane.archColumn_split
 #print axioms WeilF1.Geometry.Plane.arch_scalar_split
+#print axioms WeilF1.FirstReturnArithmetic.even_of_enclosure
+#print axioms WeilF1.FirstReturnArithmetic.odd_of_enclosure
+#print axioms WeilF1.FirstReturnArithmetic.comparison_nonneg

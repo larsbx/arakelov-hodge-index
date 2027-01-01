@@ -276,12 +276,14 @@ private theorem exteriorDifference_nonneg {x : ℝ} (hx : 0 < x) :
 private theorem exteriorDifference_tendsto :
     Tendsto (fun x : ℝ => log x - exteriorPrimitive x) (𝓝[>] 0) (𝓝 (log 2)) := by
   have hs : HasDerivAt (fun x : ℝ => 1 - exp (-x)) 1 0 := by
-    simpa using (hasDerivAt_const (0 : ℝ) (1 : ℝ)).sub ((hasDerivAt_id (0 : ℝ)).neg.exp)
+    have he : HasDerivAt (fun x : ℝ => exp (-x)) (-1) 0 := by
+      simpa using (hasDerivAt_id (0 : ℝ)).neg.exp
+    convert (hasDerivAt_const (0 : ℝ) (1 : ℝ)).sub he using 1 <;> norm_num
   have hu : Tendsto (fun x : ℝ => (1 - exp (-x))/x) (𝓝[>] 0) (𝓝 1) := by
     simpa [div_eq_mul_inv, mul_comm] using hs.tendsto_slope_zero_right
   have hv : Tendsto (fun x : ℝ => 1 + exp (-x)) (𝓝[>] 0) (𝓝 2) := by
     have hc : Continuous (fun x : ℝ => 1 + exp (-x)) := by fun_prop
-    simpa using hc.continuousAt.tendsto.mono_left
+    norm_num using hc.continuousAt.tendsto.mono_left
       (show 𝓝[>] (0 : ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds)
   have ht : Tendsto (fun x : ℝ => log (1 + exp (-x)) - log ((1 - exp (-x))/x))
       (𝓝[>] 0) (𝓝 (log 2)) := by
@@ -302,7 +304,8 @@ theorem arch_scalar_split {b : ℝ} (hb : 0 < b) :
       (∫ x in (0 : ℝ)..b, 1/x - 2 / (exp x - exp (-x))) = log (b/2) := by
   let f := fun x : ℝ => log x - exteriorPrimitive x
   have hd {x : ℝ} (hx : 0 < x) : HasDerivAt f (1/x - 2 / (exp x - exp (-x))) x := by
-    simpa [f, one_div] using (hasDerivAt_log hx.ne').sub (exteriorPrimitive_deriv hx)
+    convert (hasDerivAt_log hx.ne').sub (exteriorPrimitive_deriv hx) using 1 <;>
+      simp [f, one_div]
   let g := Function.update f 0 (log 2)
   have hg : ContinuousOn g (Icc 0 b) := by
     rw [show g = Function.update f 0 (log 2) from rfl, continuousOn_update_iff]

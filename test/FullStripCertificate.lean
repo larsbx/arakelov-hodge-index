@@ -28,3 +28,14 @@ example (a t : ℝ) {G : Band} (hg : G ∈ strip a (7/10))
         ∫ x in (0 : ℝ)..(7/10), archColumn G t x := by
   rw [archResponse_bounded (by norm_num) hg ht]
   ring
+
+-- An origin certificate for 7/10 has exactly these four transport endpoints.
+example (h : ∀ F ∈ strip 0 (7/10), 0 ≤ defect F) (a : ℝ) (F : Band) :
+    (F ∈ strip a (69/100) → 0 ≤ defect F) ∧
+    (F ∈ strip a (693/1000) → 0 ≤ defect F) ∧
+    (F ∈ strip a (694/1000) → 0 ≤ defect F) ∧
+    (F ∈ strip a (7/10) → 0 ≤ defect F) :=
+  ⟨full_strip_transport h a (by norm_num) F,
+    full_strip_transport h a (by norm_num) F,
+    full_strip_transport h a (by norm_num) F,
+    full_strip_transport h a le_rfl F⟩
