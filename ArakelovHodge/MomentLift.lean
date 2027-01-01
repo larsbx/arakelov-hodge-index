@@ -52,10 +52,10 @@ theorem packet_injective {n : ℕ} (p : ℝ[X]) (hd : p.degree < n)
   have hpos : 0 < ∫ y, row (packetMap w p) y * p.eval y := by
     apply integral_pos_of_integrable_nonneg_ne_zero hc
       (hc.integrable_of_hasCompactSupport (compact _).mul_right) _ (x := t)
-    · rw [row_packet, hw, one_mul]
+    · rw [Pi.mul_apply, row_packet, hw, one_mul]
       exact mul_ne_zero hp hp
     intro y
-    rw [row_packet, mul_assoc]
+    rw [Pi.mul_apply, row_packet, mul_assoc]
     exact mul_nonneg w.nonneg (mul_self_nonneg _)
   exact hpos.ne he.symm
 
@@ -95,7 +95,9 @@ theorem vanishing_moments_nonzero (a : ℝ) {b : ℝ} (hb : 0 < b) (n : ℕ) :
   refine ⟨F, hf, ?_, ?_⟩
   · funext i
     have h := congrFun he (Fin.castSucc i)
-    simpa only [Fin.coe_castSucc, ite_eq_right (ne_of_lt i.isLt)] using h
+    change momentsMap n F i = (if i.val = n then 1 else 0) at h
+    rw [ite_eq_right (ne_of_lt i.isLt)] at h
+    exact h
   · intro hz
     rw [hz, map_zero] at he
     have h := congrFun he (Fin.last n)

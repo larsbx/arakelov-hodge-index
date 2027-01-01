@@ -36,3 +36,4 @@ import ArakelovHodge.MomentReduction
 import ArakelovHodge.MomentMatrix
 import ArakelovHodge.MomentResidual
 import ArakelovHodge.MomentLift
+import ArakelovHodge.MomentDimension

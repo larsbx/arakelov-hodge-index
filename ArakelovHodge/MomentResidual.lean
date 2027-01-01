@@ -76,8 +76,8 @@ theorem certify
     (hl : ∀ y, (c.read a).rangeRestrict (L y) = y)
     (R : QuadraticForm ℝ (c.Space a)) (hr : ∀ y, 0 ≤ R y)
     (hres : ∀ y, ∀ K ∈ high a b c.size, interaction K (L y).val ^ 2 ≤ mass K * R y)
-    (hm : (((c.reduction a).q.comp L - R).toMatrix
-      (Module.finBasis ℝ (c.Space a))).PosSemidef) :
+    (hm : (QuadraticForm.toMatrix
+      (Module.finBasis ℝ (c.Space a)) ((c.reduction a).q.comp L - R)).PosSemidef) :
     (c.matrix a).PosSemidef := by
   rw [matrix, matrix_iff]
   rw [matrix_iff] at hm
