@@ -32,9 +32,8 @@ private theorem packets_mem (a : ℝ) {b : ℝ} (hb : 0 < b) (n : ℕ) (x : Fin 
 def normalizedPackets (a : ℝ) {b : ℝ} (hb : 0 < b) (n : ℕ) :
     (Fin n → ℝ) →ₗ[ℝ] Band :=
   let w := stripBump a hb
-  (packets w n).comp
-    (LinearEquiv.ofBijective ((momentsMap n).comp (packets w n)) (packet_bijective w n))
-      .symm.toLinearMap
+  let e := LinearEquiv.ofBijective ((momentsMap n).comp (packets w n)) (packet_bijective w n)
+  (packets w n).comp e.symm.toLinearMap
 
 theorem normalizedPackets_mem (a : ℝ) {b : ℝ} (hb : 0 < b) (n : ℕ) (x : Fin n → ℝ) :
     normalizedPackets a hb n x ∈ strip a b :=
@@ -55,7 +54,7 @@ theorem combination_momentLifts (a : ℝ) {b : ℝ} (hb : 0 < b) (n : ℕ) (x : 
   simp_rw [← map_smul, ← map_sum]
   congr 1
   funext i
-  simp [Finset.sum_apply, Pi.smul_apply, Pi.single_apply, mul_ite, Finset.sum_ite_eq']
+  simp [Finset.sum_apply, Pi.smul_apply, Pi.single_apply, mul_ite]
 
 /-- Change the location of a band without changing its width. -/
 def translateRow (d : ℝ) (F : Band) : Band :=
@@ -97,7 +96,9 @@ theorem translateRow_defect (d : ℝ) (F : Band) : defect (translateRow d F) = d
     simp_rw [← exp_add, show ∀ t : ℝ, -t/2+t = (1/2)*t from fun _ => by ring]
   have bw (G : Band) : backward G = ∫ t, row G t * exp ((-1/2)*t) := by
     change (∫ t, row G t * exp (-t/2)) = _
-    simp_rw [show ∀ t : ℝ, -t/2 = (-1/2)*t from fun _ => by ring]
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall fun t => by
+      rw [show -t/2 = (-1/2)*t by ring]
   have hexp : exp ((1/2)*d) * exp ((-1/2)*d) = 1 := by
     rw [← exp_add, show (1/2 : ℝ)*d + (-1/2)*d = 0 by ring, exp_zero]
   rw [defect, defect, intersection_eq, intersection_eq, convolution_translateRow,
