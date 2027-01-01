@@ -1,4 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.Topology.Algebra.Polynomial
@@ -243,6 +244,112 @@ set_option maxRecDepth 4096 in
 theorem high_mesh_q : ∀ j : Fin 100,
     (643/5000 : ℚ) ≤ highRowQ ((((j : ℕ) : ℚ)+1)/100) + potentialQ (((j : ℕ) : ℚ)/100) -
       edgeCostQ ((((j : ℕ) : ℚ)+1)/100) := by decide +kernel
+
+private theorem inverseMinorant_antitone : AntitoneOn inverseMinorant (Icc 0 1) := by
+  intro s hs t ht hst
+  unfold inverseMinorant polyEval
+  have hw : 0 ≤ 1-t^2 := sub_nonneg.mpr (pow_le_one₀ ht.1 ht.2)
+  have hh : 1-t^2 ≤ 1-s^2 :=
+    sub_le_sub_left (pow_le_pow_left₀ hs.1 hst 2) _
+  have hc : ∀ j : Fin binomialCoefficients.length, 0 ≤ binomialCoefficients[j.val]! := by
+    decide +kernel
+  refine Finset.sum_le_sum fun j hj => mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ hw hh _) ?_
+  exact_mod_cast hc ⟨j, Finset.mem_range.mp hj⟩
+
+set_option maxHeartbeats 4000000 in
+private theorem rowPrimitive_deriv (x : ℝ) :
+    HasDerivAt (polyEval rowAntiderivative) (inverseMinorant x) x := by
+  let c := rowAntiderivative
+  have H := HasDerivAt.fun_sum (u := Finset.range c.length) (x := x)
+    (A := fun j y => (c[j]! : ℝ)*y^j)
+    (A' := fun j => (c[j]! : ℝ)*((j : ℝ)*x^(j-1)))
+    (fun j _ => (hasDerivAt_pow j x).const_mul _)
+  convert H using 1
+  norm_num [c, rowAntiderivative, inverseMinorant, polyEval, binomialCoefficients,
+    Finset.sum_range_succ]
+  ring
+
+/-- Half of the integrated row minorant in normalized coordinates. -/
+def highRow (z : ℝ) : ℝ :=
+  (polyEval rowAntiderivative ((1+z)/2) + polyEval rowAntiderivative ((1-z)/2))/2
+
+def potential (z : ℝ) : ℝ :=
+  -13655/10000 + ∑ j ∈ Finset.range 12, z^(2*(j+1))/(2*(j+1))
+
+def edgeCost (z : ℝ) : ℝ := (if 49/50 < z then 491/1000 else 0) + (3/10)*(7/10)
+
+private theorem highRow_deriv (x : ℝ) :
+    HasDerivAt highRow ((inverseMinorant ((1+x)/2) - inverseMinorant ((1-x)/2))/4) x := by
+  let a : ℝ → ℝ := fun t => (1+t)/2
+  let b : ℝ → ℝ := fun t => (1-t)/2
+  have ha : HasDerivAt a (1/2) x := by
+    simpa [a] using ((hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_id x)).div_const 2
+  have hb : HasDerivAt b (-1/2) x := by
+    convert ((hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id x)).div_const 2 using 1 <;>
+      norm_num [b]
+  have hl := (rowPrimitive_deriv (a x)).comp x ha
+  have hr := (rowPrimitive_deriv (b x)).comp x hb
+  convert (hl.add hr).div_const 2 using 1
+  dsimp only [a, b]
+  ring
+
+private theorem highRow_antitone : AntitoneOn highRow (Icc 0 1) := by
+  apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 1)
+    (fun x _ => (highRow_deriv x).continuousAt.continuousWithinAt)
+    (fun x _ => (highRow_deriv x).hasDerivWithinAt)
+  intro z hz
+  rw [interior_Icc] at hz
+  have h := inverseMinorant_antitone (show (1-z)/2 ∈ Icc (0:ℝ) 1 from
+    ⟨by linarith [hz.1, hz.2], by linarith [hz.1, hz.2]⟩)
+    (show (1+z)/2 ∈ Icc (0:ℝ) 1 from ⟨by linarith [hz.1], by linarith [hz.2]⟩)
+    (by linarith [hz.1])
+  linarith only [h]
+
+private theorem potential_mono : MonotoneOn potential (Icc 0 1) := by
+  intro s hs t _ hst
+  unfold potential
+  apply add_le_add_left
+  exact Finset.sum_le_sum fun j _ =>
+    div_le_div_of_nonneg_right (pow_le_pow_left₀ hs.1 hst _) (by positivity)
+
+private theorem edgeCost_mono : Monotone edgeCost := by
+  intro s t hst
+  unfold edgeCost
+  apply add_le_add_right
+  by_cases h : (49/50 : ℝ) < s
+  · simp only [if_pos h, if_pos (h.trans_le hst)]
+  · rw [if_neg h]
+    split <;> norm_num
+
+private theorem polyEval_cast (c : List ℚ) (z : ℚ) :
+    (polyEvalQ c z : ℝ) = polyEval c (z : ℝ) := by
+  simp [polyEvalQ, polyEval, Rat.cast_sum]
+
+private theorem highRow_cast (z : ℚ) : (highRowQ z : ℝ) = highRow (z : ℝ) := by
+  simp [highRowQ, highRow, polyEval_cast]
+
+private theorem potential_cast (z : ℚ) : (potentialQ z : ℝ) = potential (z : ℝ) := by
+  push_cast [potentialQ, potential]
+
+private theorem edgeCost_cast (z : ℚ) : (edgeCostQ z : ℝ) = edgeCost (z : ℝ) := by
+  by_cases h : (49/50 : ℚ) < z
+  · have h' : (49/50 : ℝ) < (z : ℝ) := by exact_mod_cast h
+    norm_num [edgeCost, edgeCostQ, h, h']
+  · have h' : ¬ (49/50 : ℝ) < (z : ℝ) := by exact_mod_cast h
+    norm_num [edgeCost, edgeCostQ, h, h']
+
+theorem high_mesh_real {z : ℝ} (hz : z ∈ Icc 0 1) :
+    (643/5000 : ℝ) ≤ highRow z + potential z - edgeCost z := by
+  apply mesh_lower (N := 100) (by decide) highRow_antitone potential_mono edgeCost_mono.monotoneOn
+    ?_ hz
+  intro j
+  have h := high_mesh_q j
+  have hj : (((643/5000 : ℚ) : ℝ)) ≤ ((highRowQ ((((j : ℕ) : ℚ)+1)/100) +
+      potentialQ (((j : ℕ) : ℚ)/100) - edgeCostQ ((((j : ℕ) : ℚ)+1)/100) : ℚ) : ℝ) :=
+    Rat.cast_le.mpr h
+  push_cast [highRow_cast, potential_cast, edgeCost_cast] at hj
+  exact hj
 
 end
 
