@@ -42,14 +42,14 @@ nonpositive, including totally null directions. -/
 theorem detects (V : Submodule ℝ Band) (hv : V ≤ strip a b)
     (hn : ∀ F ∈ V, defect F ≤ 0) :
     Function.Injective ((momentsMap c.size).comp V.subtype) := by
-  apply (LinearMap.ker_eq_bot (f := (momentsMap c.size).comp V.subtype)).mp
-  apply LinearMap.ker_eq_bot'.mpr
-  intro F he
+  intro F G he
+  change momentsMap c.size F.val = momentsMap c.size G.val at he
   apply Subtype.ext
-  change F.val = 0
   by_contra h
-  have hk : F.val ∈ high a b c.size := ⟨hv F.property, LinearMap.mem_ker.mpr he⟩
-  exact (mass_pos h).not_ge ((c.kernel_gap a hk).trans (hn _ F.property))
+  have hv' := V.sub_mem F.property G.property
+  have hm : momentsMap c.size (F.val - G.val) = 0 := by rw [map_sub, he, sub_self]
+  have hk : F.val - G.val ∈ high a b c.size := ⟨hv hv', LinearMap.mem_ker.mpr hm⟩
+  exact (mass_pos (sub_ne_zero.mpr h)).not_ge ((c.kernel_gap a hk).trans (hn _ hv'))
 
 theorem nonpositive_dimension (V : Submodule ℝ Band) (hv : V ≤ strip a b)
     (hn : ∀ F ∈ V, defect F ≤ 0) : FiniteDimensional ℝ V ∧ finrank ℝ V ≤ c.size := by
