@@ -57,3 +57,44 @@ A single certified matrix at the origin for the widest proposed strip
 would suffice. Translation leaves the defect unchanged, and restriction
 to a narrower strip preserves nonnegativity. In particular, the width
 $7/10$ would cover the three narrower benchmark widths and every translate.
+
+## A rational comparison at width 7/10
+
+The logarithmic-energy comparison keeps the singular kernel exactly
+where it influences the low moments. Put (I=[a,a+b]),
+(z=2(t-a)/b-1), and (b=7/10). Its quadratic form consists of
+
+- the energy (rac14iint_{I^2}(f(t)-f(s))^2/|t-s|,dt,ds),
+- the multiplication potential
+  (-1.3655+sum_{j=1}^{12}z^{2j}/(2j)-(491/1000)mathbf 1_{|z|>49/50}),
+- the bounded convolution with the degree-ten kernel given in the replay.
+
+The regular kernel being approximated is
+(2cosh(x/2)-e^{x/2}/(2sinh x)+1/(2x)), with the cancellation at (x=0)
+taken before the Taylor estimate. The Archimedean tail and the exterior
+part of the singular energy account for
+(-log(pi b)-gamma-rac12log(1-z^2)). A uniform kernel error of
+(10^{-6}) costs at most (b,10^{-6}) times the square mass.
+The two prime edges at distance (b-log 2) fit inside the rational
+edges. The inequality (2uvle u^2+v^2) bounds their contribution by
+their square mass times ((log 2)/sqrt2).
+
+The replay uses the first 33 shifted Legendre polynomials as ordinary
+moment coordinates. The divided difference of a monomial has a
+polynomial integral of the same degree. Symmetry then gives the
+logarithmic energy eigenvalues (H_j). The energy has no mixed term
+between these moments and their orthogonal complement. For the
+complement, a degree-32 polynomial minorant for (1/|t-s|) kills its
+convolution contribution. Integrating the minorant and enclosing its row
+potential on the rational mesh gives a high-moment lower bound (1/10).
+Completing the square subtracts ten times the Gram matrix of the
+projected joint response. The replay calculates its entries in
+(mathbb Q), using the three cells separated by the rational edges.
+
+The two parity blocks have sizes 17 and 16. The rational replay
+constructs Gram boxes with a diagonal reserve of (1/100000).
+`FirstReturnArithmetic.lean` checks the boxes via the kernel. The
+identification of these boxes with the analytic comparison form and
+the transport of that lower comparison to the strip defect are still
+proof obligations in Lean. The four strip sign theorems depend on
+those steps.

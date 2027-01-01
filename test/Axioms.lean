@@ -258,3 +258,6 @@ import ArakelovHodge
 -- N6. Exact Gram box replays for the logarithmic comparison.
 #print axioms WeilF1.FirstReturnArithmetic.Even.replay
 #print axioms WeilF1.FirstReturnArithmetic.Odd.replay
+#print axioms WeilF1.FirstReturnConstants.baseline
+#print axioms WeilF1.FirstReturnConstants.prime_coefficient
+#print axioms WeilF1.LogarithmicMoments.monomial_response

@@ -49,3 +49,5 @@ import ArakelovHodge.FirstPrimeReturn
 import ArakelovHodge.JointResidual
 import ArakelovHodge.FirstReturnCertificate
 import ArakelovHodge.FirstReturnArithmetic
+import ArakelovHodge.FirstReturnConstants
+import ArakelovHodge.LogarithmicMoments
