@@ -261,3 +261,5 @@ import ArakelovHodge
 #print axioms WeilF1.FirstReturnConstants.baseline
 #print axioms WeilF1.FirstReturnConstants.prime_coefficient
 #print axioms WeilF1.LogarithmicMoments.monomial_response
+#print axioms WeilF1.Geometry.Plane.archColumn_split
+#print axioms WeilF1.Geometry.Plane.arch_scalar_split

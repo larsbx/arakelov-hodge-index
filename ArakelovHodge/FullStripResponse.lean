@@ -242,6 +242,91 @@ theorem archResponse_bounded {a b t : ℝ} {G : Band} (hb : 0 < b)
       (log (4 * π) + eulerMascheroniConstant) * row G t +
         row G t * (log (1 - exp (-b)) - log (1 + exp (-b))) by ring]
 
+/-- The regular kernel left after removing the logarithmic singularity. -/
+def archRegularKernel (x : ℝ) :=
+  exp (x/2) / (exp x - exp (-x)) - 1 / (2*x)
+
+/-- Separate the symmetric divided difference before integration. -/
+theorem archColumn_split (G : Band) (t x : ℝ) :
+    archColumn G t x =
+      (row G (t-x) + row G (t+x) - 2 * row G t) / (2*x) +
+      (row G (t-x) + row G (t+x)) * archRegularKernel x +
+      row G t * (1/x - 2 / (exp x - exp (-x))) := by
+  have he : exp (-x/2) * exp (x/2) = 1 := by
+    rw [← exp_add, show -x/2+x/2 = 0 by ring, exp_zero]
+  simp only [archColumn, archTerm, archRegularKernel, sub_neg_eq_add, sub_zero]
+  rw [show (row G (t-x) + row G (t+x) - 2 * exp (-x/2) * row G t) * exp (x/2) =
+      (row G (t-x) + row G (t+x)) * exp (x/2) -
+        2 * row G t * (exp (-x/2) * exp (x/2)) by ring, he, mul_one]
+  rw [show 1 / x = 2 * (1 / (2*x)) by rw [mul_comm 2 x, div_mul_eq_div_div]; ring]
+  ring
+
+private theorem exteriorDifference_nonneg {x : ℝ} (hx : 0 < x) :
+    0 ≤ 1/x - 2 / (exp x - exp (-x)) := by
+  have hd : 0 < exp x - exp (-x) := sub_pos.mpr (exp_lt_exp.mpr (by linarith))
+  have hm : Monotone (fun t : ℝ => sinh t - t) :=
+    monotone_of_hasDerivAt_nonneg
+      (fun t => (hasDerivAt_sinh t).sub (hasDerivAt_id t))
+      (fun t => sub_nonneg.mpr (one_le_cosh t))
+  have hl := hm hx.le
+  rw [sub_nonneg, div_le_div_iff₀ hd hx]
+  simp only [sinh_zero, sub_self, sinh_eq] at hl
+  linarith
+
+private theorem exteriorDifference_tendsto :
+    Tendsto (fun x : ℝ => log x - exteriorPrimitive x) (𝓝[>] 0) (𝓝 (log 2)) := by
+  have hs : HasDerivAt (fun x : ℝ => 1 - exp (-x)) 1 0 := by
+    simpa using (hasDerivAt_const (0 : ℝ) (1 : ℝ)).sub ((hasDerivAt_id (0 : ℝ)).neg.exp)
+  have hu : Tendsto (fun x : ℝ => (1 - exp (-x))/x) (𝓝[>] 0) (𝓝 1) := by
+    simpa [div_eq_mul_inv, mul_comm] using hs.tendsto_slope_zero_right
+  have hv : Tendsto (fun x : ℝ => 1 + exp (-x)) (𝓝[>] 0) (𝓝 2) := by
+    have hc : Continuous (fun x : ℝ => 1 + exp (-x)) := by fun_prop
+    simpa using hc.continuousAt.tendsto.mono_left
+      (show 𝓝[>] (0 : ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds)
+  have ht : Tendsto (fun x : ℝ => log (1 + exp (-x)) - log ((1 - exp (-x))/x))
+      (𝓝[>] 0) (𝓝 (log 2)) := by
+    simpa only [Function.comp_apply, log_one, sub_zero] using
+      ((continuousAt_log (by norm_num : (2 : ℝ) ≠ 0)).tendsto.comp hv).sub
+        ((continuousAt_log one_ne_zero).tendsto.comp hu)
+  apply ht.congr'
+  filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with x hx
+  have hp : 0 < x := hx
+  have hd : 0 < 1 - exp (-x) := sub_pos.mpr (exp_lt_one_iff.mpr (neg_neg_of_pos hp))
+  rw [exteriorPrimitive, log_div hd.ne' hp.ne']
+  ring
+
+/-- Integrate the scalar correction and cancel the logarithm from the
+Archimedean tail. -/
+theorem arch_scalar_split {b : ℝ} (hb : 0 < b) :
+    (log (1 - exp (-b)) - log (1 + exp (-b))) +
+      (∫ x in (0 : ℝ)..b, 1/x - 2 / (exp x - exp (-x))) = log (b/2) := by
+  let f := fun x : ℝ => log x - exteriorPrimitive x
+  have hd {x : ℝ} (hx : 0 < x) : HasDerivAt f (1/x - 2 / (exp x - exp (-x))) x := by
+    simpa [f, one_div] using (hasDerivAt_log hx.ne').sub (exteriorPrimitive_deriv hx)
+  let g := Function.update f 0 (log 2)
+  have hg : ContinuousOn g (Icc 0 b) := by
+    rw [show g = Function.update f 0 (log 2) from rfl, continuousOn_update_iff]
+    refine ⟨?_, fun _ => ?_⟩
+    · intro x hx
+      exact (hd (lt_of_le_of_ne hx.1.1 (fun h => hx.2 (by simp [h])))).continuousAt.continuousWithinAt
+    · apply exteriorDifference_tendsto.mono_left
+      apply nhdsWithin_mono
+      intro x hx
+      exact lt_of_le_of_ne hx.1.1 (fun h => hx.2 (by simp [h]))
+  have hd' (x : ℝ) (hx : x ∈ Ioo 0 b) :
+      HasDerivAt g (1/x - 2 / (exp x - exp (-x))) x := by
+    apply (hd hx.1).congr_of_eventuallyEq
+    filter_upwards [Ioi_mem_nhds hx.1] with t ht
+    exact Function.update_of_ne (ne_of_gt ht) ..
+  have hi : IntervalIntegrable (fun x : ℝ => 1/x - 2 / (exp x - exp (-x))) volume 0 b := by
+    apply (intervalIntegrable_iff_integrableOn_Ioc_of_le hb.le).mpr
+    exact intervalIntegral.integrableOn_deriv_of_nonneg hg hd'
+      (fun _ hx => exteriorDifference_nonneg hx.1)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hb.le hg hd' hi,
+    log_div hb.ne' (by norm_num)]
+  simp only [g, Function.update_of_ne hb.ne', Function.update_self, f, exteriorPrimitive]
+  ring
+
 def rulingResponse (G : Band) (t : ℝ) :=
   (exp (-t/2) * exp t) * backward G + exp (-t/2) * forward G
 
