@@ -39,3 +39,4 @@ import ArakelovHodge.MomentLift
 import ArakelovHodge.MomentDimension
 import ArakelovHodge.ExplicitCut
 import ArakelovHodge.GramBox
+import ArakelovHodge.StripSign
