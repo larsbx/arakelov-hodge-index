@@ -25,7 +25,7 @@ theorem joint_lower {α m cross cost low high : ℝ} (hα : 0 < α) (hm : 0 ≤ 
   · have hpos : 0 < m := lt_of_le_of_ne hm (Ne.symm hz)
     have hmain : 0 ≤ m * (α ^ 2 * m + 2 * α * cross + cost) := by
       nlinarith only [sq_nonneg (α * m + cross), hcross]
-    have hplain := nonneg_of_mul_nonneg_left hmain hpos
+    have hplain := (mul_nonneg_iff_of_pos_left hpos).mp hmain
     apply nonneg_of_mul_nonneg_right _ hα
     have he : cost / α * α = cost := div_mul_cancel₀ _ hα.ne'
     calc

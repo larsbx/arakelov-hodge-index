@@ -83,9 +83,9 @@ theorem model_error {x : ℝ} (hx : 0 < x) (hb : x ≤ 7/10) :
   have hx' := (half_bounds hx hx1).1
   obtain ⟨ha, hc, he, hf, hres⟩ := monomials (x := x)
   have herr (u : ℝ) (hu : |u| ≤ x) : |exp u - tay u| ≤ x^14*d := by
-    exact (taylor u (hu.trans hx1)).trans
-      (by rw [div_eq_mul_inv]; exact mul_le_mul_of_nonneg_right
-        (pow_le_pow_left₀ (abs_nonneg _) hu 14) hd)
+    refine (taylor u (hu.trans hx1)).trans ?_
+    rw [div_eq_mul_inv]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hu 14) hd
   have hp := herr x (by simp [abs_of_pos hx])
   have hn := herr (-x) (by simp [abs_of_pos hx])
   have hpos := herr (x/2) (by rw [abs_of_pos (half_pos hx)]; linarith)

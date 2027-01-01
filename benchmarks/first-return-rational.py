@@ -129,6 +129,22 @@ def legendre(n):
     return values[:n]
 
 
+def certify_lifts(polys, mass):
+    """Check spanning, orthogonality and the singular response over Q."""
+    for j, p in enumerate(polys):
+        assert len(p) == j+1 and p[j] != 0
+        for i in range(j+1):
+            inner = D*integrate(product(p, polys[i]), -1, 1)
+            assert inner == (mass[i] if i == j else 0)
+        # Integral of (z^n-s^n)/|z-s| on [-1,1], for each coefficient.
+        response = [Q(0)] * len(p)
+        for n, c in enumerate(p):
+            for k in range(n):
+                response[n] += 2*c/(k+1)
+                response[n-1-k] -= c*(1+(-1)**(k+1))/(k+1)
+        assert response == scale(2*harmonic(j), p)
+
+
 def kernel_response(p):
     """h*integral_{-1}^1 K(h*|t-s|)*p(s) ds, as a polynomial in t."""
     result = [Q(0)] * (len(p)+len(KERNEL))
@@ -145,6 +161,7 @@ def kernel_response(p):
 def matrix():
     polys = legendre(COUNT)
     mass = [B/(2*j+1) for j in range(COUNT)]
+    certify_lifts(polys, mass)
     weight = [CONSTANT] + [Q(1, i) if i % 2 == 0 else Q(0)
                             for i in range(1, 2*POTENTIAL_TERMS+1)]
     cells = [(Q(-1), -EDGE), (-EDGE, EDGE), (EDGE, Q(1))]
@@ -180,8 +197,8 @@ def ceil_dyadic(q):
 
 
 def factor(a):
-    n = len(a)
     """A rational LDL decomposition followed by dyadic square root floors."""
+    n = len(a)
     l = [[Q(int(i == j)) for j in range(n)] for i in range(n)]
     d = [Q(0)] * n
     for j in range(n):
