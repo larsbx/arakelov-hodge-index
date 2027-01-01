@@ -44,3 +44,6 @@ import ArakelovHodge.ResidualBounds
 import ArakelovHodge.StrictStrip
 import ArakelovHodge.IntegerCut
 import ArakelovHodge.ColumnCertificate
+import ArakelovHodge.InverseGram
+import ArakelovHodge.FirstPrimeReturn
+import ArakelovHodge.JointResidual

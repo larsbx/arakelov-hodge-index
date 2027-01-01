@@ -1,0 +1,100 @@
+# What changes at the first prime return?
+
+Let $y$ be the first $N$ ordinary moments of a row $f$ on $I=[a,a+b]$.
+The monomial Gram matrix $G$ has entry $G_{ij}=\int_I t^{i+j}\,dt$.
+It is positive definite for $b>0$. The polynomial with coefficients
+$G^{-1}y$ has the same moments as $f$, and its squared mass is
+$y^{\mathsf T}G^{-1}y$. Every other representative has at least that much mass.
+
+[InverseGram.lean](../ArakelovHodge/InverseGram.lean) proves the mass bound and
+the formula for the entries of $G$. For a valid cutoff $c$ it carries the
+bound through the fibre infimum $q$:
+
+\[
+\begin{aligned}
+q(y) &\ge \tfrac18 y^{\mathsf T}G^{-1}y &&(b\le1/64),\\
+q(y) &\ge y^{\mathsf T}G^{-1}y-P_c(f,f) &&(b>0).
+\end{aligned}
+\]
+
+The correction $P_c(f,f)$ depends only on $y$. The second inequality
+is unconditional and includes overlapping supports and prime returns.
+Its right-hand side can be negative. The inverse-Gram quantity is unchanged
+by an invertible change of polynomial basis when the moments and Gram
+matrix both change with it.
+
+## How to spend a smaller residual allowance
+
+For a finite set of lifts $L_i$, suppose a continuous function $g_i$
+represents $J(K,L_i)$ on the moment kernel as $\int_I f_K g_i$.
+Subtract a polynomial $p_i$ below the cutoff degree. It pairs to zero
+with $f_K$. Put $r_i=g_i-p_i$ and $R_{ij}=\int_I r_i r_j$.
+[JointResidual.lean](../ArakelovHodge/JointResidual.lean) proves
+
+\[
+J\bigl(K,\textstyle\sum_i x_i L_i\bigr)^2
+\le M(K)x^{\mathsf T}R x.
+\]
+
+The checked lower bound on the selected fibre is
+$Q(\sum_i x_i L_i)-x^{\mathsf T}Rx$, using
+[the exact residual test](n6-moments.md#how-to-check-a-proposed-lower-bound).
+A strip-wide certificate still needs lifts spanning the full moment space
+and rigorous entry enclosures. The off-diagonal terms preserve cancellation
+between the responses. Taking an orthogonal projection onto the allowed
+polynomials minimizes their squared remainder in the positive $L^2$ metric.
+
+## What the benchmark measures
+
+[FirstPrimeReturn.lean](../ArakelovHodge/FirstPrimeReturn.lean) proves that the
+mixed prime sum vanishes below $\log 2$, and below $\log 3$ it consists only of
+the shifts $\pm\log 2$. For a lift $L$ their joint response is
+$w(f_L(t-\log 2)+f_L(t+\log 2))$, with $w=\log 2/\sqrt 2$.
+When $\log 2<b<2\log 2$, the response is supported in two disjoint edge
+intervals of length $b-\log 2$ each.
+
+The trial rows on $[0,b]$ are $16s^2(1-s)^2$ and
+$(2s-1)16s^2(1-s)^2$, with $s=t/b$ and zero extension.
+Both rows are $C^1$. Their responses have opposite reflection parity,
+so the joint prime Gram matrix is diagonal. If $\delta=1-(\log 2)/b$,
+each diagonal entry is exactly $2bw^2\int_0^\delta \phi_i(s)^2\,ds$.
+The benchmark uses exact rational arithmetic to bound this expression
+from above, integrating the squared polynomials and substituting rational
+bounds on $\log 2$ in the outer factor and endpoint. The uniform
+comparison uses $b$ times the sum of the squared peak bounds. The edge
+comparison uses $2(b-\log 2)$ in place of $b$.
+
+| Width | Prime return | Uniform upper bound | Edge upper bound | Joint upper bound |
+| --- | --- | ---: | ---: | ---: |
+| $69/100$ | Absent | 0 | 0 | 0 |
+| $693/1000$ | Absent | 0 | 0 | 0 |
+| $694/1000$ | Present | $1.94644\cdot10^{-10}$ | $4.78376\cdot10^{-13}$ | $4.76419\cdot10^{-14}$ |
+| $7/10$ | Present | $7.90813\cdot10^{-7}$ | $1.54837\cdot10^{-8}$ | $1.49848\cdot10^{-9}$ |
+
+The table rounds for display. The [finite selector](../benchmarks/first-return.py)
+tries uniform, edge, then joint, each at 32, 40, 48 and 56 bits, and verifies that
+the dyadic rounded upper allowance fits the input budget. The
+[exact selections](../benchmarks/first-return.csv) include these controls:
+
+- At $694/1000$, a budget of $10^{-13}$ first passes with the 48-bit joint
+  certificate on attempt 11. At $10^{-11}$ the 40-bit edge certificate
+  passes on attempt 6.
+- At $7/10$, a budget of $10^{-8}$ first passes with the 32-bit joint
+  certificate on attempt 9. The joint prime allowance before rounding is
+  about 528 times smaller than the uniform allowance.
+- Below the first return a zero budget passes on the first attempt. Above
+  it a zero budget exhausts the menu and returns `unknown`.
+
+The [full-response diagnostic](../benchmarks/full-response.py) also includes
+the ruling and Archimedean contributions. The
+[results](../benchmarks/full-response.csv) show numerical convergence on the
+two trial columns with quadrature orders 24 and 48 and polynomial probe degrees
+0, 2, 4 and 8. These floating-point computations supply candidates. They carry
+no rigorous analytic enclosure and certify no strip sign. The prime benchmark
+checks the arithmetic of a single analytically isolated contribution.
+The Lean declarations check the first-return decomposition and residual
+inequality. The exact finite selector is implemented in Python.
+
+Run the exact replay with `python3 benchmarks/first-return.py`. Run the
+numerical diagnostic with `python3 benchmarks/full-response.py` and NumPy.
+See [the N6 roadmap](n6.md#aec-research-roadmap) for the next proof obligations.

@@ -26,6 +26,10 @@ lake env lean test/Moments.lean
 echo "ok   N6 moment reduction, mixed bounds and indefinite lift control"
 lake env lean test/StripCertificates.lean
 echo "ok   N6 strip positivity, Gram enclosures and rejection controls"
+lake env lean test/FirstReturn.lean
+echo "ok   N6 moment Gram and prime-return controls"
+python3 benchmarks/first-return.py | diff -u benchmarks/first-return.csv -
+echo "ok   first-return certificate selection replay"
 for f in test/mutants/*.lean; do
   if lake env lean "$f" >/dev/null 2>&1; then echo "FAIL mutant accepted: $f"; exit 1; else echo "ok   mutant rejected: $(basename "$f")"; fi
 done
