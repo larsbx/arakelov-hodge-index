@@ -98,6 +98,7 @@ theorem translateRow_defect (d : ℝ) (F : Band) : defect (translateRow d F) = d
     change (∫ t, row G t * exp (-t/2)) = _
     apply integral_congr_ae
     exact Filter.Eventually.of_forall fun t => by
+      change row G t * exp (-t/2) = row G t * exp ((-1/2)*t)
       rw [show -t/2 = (-1/2)*t by ring]
   have hexp : exp ((1/2)*d) * exp ((-1/2)*d) = 1 := by
     rw [← exp_add, show (1/2 : ℝ)*d + (-1/2)*d = 0 by ring, exp_zero]
