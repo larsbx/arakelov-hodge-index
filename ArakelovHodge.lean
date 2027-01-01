@@ -30,3 +30,4 @@ import ArakelovHodge.StripSections
 import ArakelovHodge.BandGluing
 import ArakelovHodge.BandClusters
 import ArakelovHodge.PolynomialMinorant
+import ArakelovHodge.BandMoments
