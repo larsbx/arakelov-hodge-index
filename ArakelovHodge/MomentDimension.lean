@@ -30,7 +30,7 @@ theorem surjective : Function.Surjective (c.read a) := by
 theorem dimension : finrank ℝ (c.Space a) = c.size := by
   unfold Space
   rw [LinearMap.range_eq_top.mpr (c.surjective a)]
-  simp [finrank_pi]
+  simp
 
 theorem kernel_nonzero : ∃ F ∈ high a b c.size, 0 < defect F := by
   obtain ⟨F,hf,hm,hn⟩ := vanishing_moments_nonzero a c.pos c.size
@@ -42,7 +42,7 @@ nonpositive, including totally null directions. -/
 theorem detects (V : Submodule ℝ Band) (hv : V ≤ strip a b)
     (hn : ∀ F ∈ V, defect F ≤ 0) :
     Function.Injective ((momentsMap c.size).comp V.subtype) := by
-  apply LinearMap.ker_eq_bot.mp
+  apply (LinearMap.ker_eq_bot (f := (momentsMap c.size).comp V.subtype)).mp
   apply LinearMap.ker_eq_bot'.mpr
   intro F he
   apply Subtype.ext
