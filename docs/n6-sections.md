@@ -150,6 +150,11 @@ discriminant proves the estimate. This includes null tails. The theorem
 of a full-plane section theory satisfying the repository's numerical
 interface. Neither direction assumes RH or Weil positivity.
 
+[The moment reduction](n6-moments.md) proves the mixed bound for the
+kernel of a finite list of ordinary moments on every bounded strip.
+It identifies the remaining signs with positive semidefiniteness of
+a countable family of finite matrices defined by fibre infima.
+
 [Controls](../test/Sections.lean) include a band with positive overlap at
 each prescribed prime-power shift and two positive moments, as well as
 a check that an interval violates the separation hypothesis.

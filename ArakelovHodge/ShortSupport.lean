@@ -18,7 +18,7 @@ def envelope (x : ℝ) := 2 * exp (-(1/2) * x)
 theorem envelope_int : IntegrableOn envelope (Ioi 0) :=
   (exp_neg_integrableOn_Ioi 0 (by norm_num : (0:ℝ) < 1/2)).const_mul 2
 
-private theorem upper {u : ℝ → ℝ} (hu : ∀ y, u y ≤ u 0) (h0 : 0 ≤ u 0)
+theorem upper {u : ℝ → ℝ} (hu : ∀ y, u y ≤ u 0) (h0 : 0 ≤ u 0)
     {x : ℝ} (hx : 0 < x) : archTerm u x ≤ u 0 * envelope x := by
   have hd : 0 < exp x - exp (-x) := sub_pos.mpr (exp_lt_exp.mpr (by linarith))
   have h1 : exp (-x / 2) * exp (x / 2) = 1 := by
