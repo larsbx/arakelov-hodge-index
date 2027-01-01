@@ -271,3 +271,4 @@ import ArakelovHodge
 #print axioms WeilF1.LogarithmicMoments.polynomial_energy_high
 #print axioms WeilF1.FirstReturnKernel.model_error
 #print axioms WeilF1.Geometry.Plane.first_return_edges
+#print axioms WeilF1.LogarithmicMoments.inverseMinorant_bound

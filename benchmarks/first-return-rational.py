@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Exact rational Schur certificate for the logarithmic-energy comparison.
 
-The comparison's analytic transfer to the strip form is a separate proof.
+The enclosure is for the comparison form. Its transfer to the strip form
+is a separate proof.
 This program encloses the regular kernel by a polynomial, then evaluates
 the projected moment matrix and the full joint response Gram exactly.
 """
@@ -82,6 +83,8 @@ def certify_constants():
     f = a[1:]
     poly = add(add(scale(2, product(a, add(c, scale(-1, KERNEL)))), scale(-1, e)), f)
     norm = lambda coeffs: sum(abs(v)*B**i for i, v in enumerate(coeffs))
+    # For |x| <= 7/10 the tail after degree 13 is bounded by twice
+    # the first omitted term, by geometric comparison of successive terms.
     symerr = 2*B**13/factorial(14)
     asymerr = 2*B**12/factorial(14)
     cosherr = 4*(B/2)**14/factorial(14)

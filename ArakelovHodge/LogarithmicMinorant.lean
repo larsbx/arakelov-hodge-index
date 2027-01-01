@@ -84,6 +84,45 @@ theorem polynomial_energy_high {a b : ℝ} {n : ℕ} {f : ℝ → ℝ}
     integral_add hL hR, hsym, hcross, sub_zero, ← two_mul, integral_prod _ hL]
   simp only [L, integral_const_mul, Function.uncurry]
 
+private def binomialCoefficients : List ℚ := [1, 1/2, 3/8, 5/16, 35/128, 63/256, 231/1024, 429/2048, 6435/32768, 12155/65536, 46189/262144, 88179/524288, 676039/4194304, 1300075/8388608, 5014575/33554432, 9694845/67108864, 300540195/2147483648]
+
+private def squareRemainder : List ℚ := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 583401555/2147483648, 1101980715/8589934592, 1565972595/17179869184, 9917826435/137438953472, 16529710725/274877906944, 56802096855/1099511627776, 99609474195/2199023255552, 1418249180205/35184372088832, 2552848524369/70368744177664, 9273167716725/281474976710656, 16966462415045/562949953421312, 124934859601695/4503599627370496, 231201291906585/9007199254740992, 859594546832175/36028797018963968, 1604312403073875/72057594037927936, 96151790024227575/4611686018427387904, 90324408810638025/4611686018427387904]
+
+private def polyEval (c : List ℚ) (w : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range c.length, (c[j]! : ℝ) * w ^ j
+
+/-- The finite binomial series gives a polynomial minorant for the
+singularity at each positive normalized distance. -/
+def inverseMinorant (s : ℝ) : ℝ :=
+  polyEval binomialCoefficients (1-s^2)
+
+private theorem nonneg_eval (c : List ℚ) (hc : ∀ j : Fin c.length, 0 ≤ c[j.val]!)
+    {w : ℝ} (hw : 0 ≤ w) : 0 ≤ polyEval c w := by
+  apply Finset.sum_nonneg
+  intro j hj
+  exact mul_nonneg (by exact_mod_cast hc ⟨j, Finset.mem_range.mp hj⟩) (pow_nonneg hw _)
+
+set_option maxHeartbeats 4000000 in
+private theorem square_identity (w : ℝ) :
+    1 - (1-w)*(polyEval binomialCoefficients w)^2 = polyEval squareRemainder w := by
+  norm_num [polyEval, binomialCoefficients, squareRemainder, Finset.sum_range_succ]
+  ring
+
+theorem inverseMinorant_bound {s : ℝ} (hs : 0 < s) (h₁ : s ≤ 1) :
+    inverseMinorant s ≤ 1/s := by
+  have hw : 0 ≤ 1-s^2 := sub_nonneg.mpr (pow_le_one₀ hs.le h₁)
+  have hR : 0 ≤ polyEval squareRemainder (1-s^2) :=
+    nonneg_eval _ (by decide +kernel) hw
+  rw [← square_identity] at hR
+  have hC : 0 ≤ inverseMinorant s :=
+    nonneg_eval _ (by decide +kernel) hw
+  apply (le_div_iff₀ hs).mpr
+  by_contra! h
+  have ht : 0 < (inverseMinorant s*s-1)*(inverseMinorant s*s+1) :=
+    mul_pos (sub_pos.mpr h) (by positivity)
+  change 0 ≤ 1 - (1 - (1-s^2)) * (inverseMinorant s)^2 at hR
+  nlinarith only [hR, ht]
+
 end
 
 end WeilF1.LogarithmicMoments
