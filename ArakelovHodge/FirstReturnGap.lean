@@ -59,13 +59,18 @@ theorem kernel_lower {K J f : ℝ → ℝ} {ε : ℝ} (hf : Continuous f)
     rw [sub_sq, sq_abs, sq_abs] at hs
     linarith only [mul_nonneg hε hs]
   have hi : Integrable (fun z => W K z - W J z) (μ.prod μ) :=
-    hd.mono' (by unfold W; fun_prop) hb
+    hd.mono' (by
+      have hm : Measurable (W K) :=
+        ((hf.measurable.comp measurable_fst).mul (hf.measurable.comp measurable_snd)).mul
+          (hK.comp (measurable_fst.sub measurable_snd).abs)
+      exact hm.aestronglyMeasurable.sub hj.aestronglyMeasurable) hb
   have hk : Integrable (W K) (μ.prod μ) := by
     simpa only [Pi.add_def, sub_add_cancel] using hi.add hj
   have hle : (∫ z, W J z - D z ∂μ.prod μ) ≤ ∫ z, W K z ∂μ.prod μ := by
     apply integral_mono_ae (hj.sub hd) hk
     filter_upwards [hb] with z hz
     rw [Real.norm_eq_abs] at hz
+    change W J z - D z ≤ W K z
     linarith only [(abs_le.mp hz).1]
   have hmass : (∫ z, D z ∂μ.prod μ) = ε * width * mass f := by
     have hi' : Integrable (fun s => f s ^ 2) μ := (hf.pow 2).integrableOn_Icc

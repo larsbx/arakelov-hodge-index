@@ -280,3 +280,4 @@ import ArakelovHodge
 #print axioms WeilF1.LogarithmicMoments.kernel_lower
 #print axioms WeilF1.LogarithmicMoments.high_gap
 #print axioms WeilF1.Geometry.Plane.comparison_le_defect
+#print axioms WeilF1.Geometry.Plane.high_strip_sign

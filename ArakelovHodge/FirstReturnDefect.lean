@@ -1,5 +1,6 @@
 import ArakelovHodge.FirstReturnEdges
 import ArakelovHodge.FirstReturnGap
+import ArakelovHodge.FirstReturnCertificate
 
 /-!
 # Lower comparison for the actual first-return defect
@@ -188,7 +189,7 @@ private theorem diff_int (F : Band) (t : ℝ) :
   obtain ⟨L,_,hl,_,_,hL⟩ := row_bounds F
   have h := (smooth F).continuous
   apply Integrable.mono' (integrableOn_const (C := L/2) isCompact_Icc.measure_ne_top)
-    (by unfold diffRow; fun_prop)
+    (by apply Measurable.aestronglyMeasurable; unfold diffRow; fun_prop)
   exact Filter.Eventually.of_forall fun s => by
     rw [Real.norm_eq_abs, diffRow, abs_div, abs_sub_comm (row F t), ← abs_div]
     exact div_bound hl hL t s
@@ -224,7 +225,7 @@ private theorem pair_int (F : Band) :
   rw [Measure.prod_restrict]
   apply Integrable.mono' (integrableOn_const (C := M*(L/2))
     (isCompact_Icc.prod isCompact_Icc).measure_ne_top)
-    (by unfold Function.uncurry pairRow diffRow; fun_prop)
+    (by apply Measurable.aestronglyMeasurable; unfold Function.uncurry pairRow diffRow; fun_prop)
   apply Filter.Eventually.of_forall
   rintro ⟨t,s⟩
   change ‖row F t * ((row F t-row F s)/(2*|t-s|))‖ ≤ _
@@ -354,6 +355,29 @@ theorem comparison_le_defect {F : Band} (hf : F ∈ strip 0 width) :
     width*(1/1000000)*WeilF1.LogarithmicMoments.mass f ≤ _ at h
   change energy f + weighted f + kernelForm FirstReturnKernel.model f ≤ _
   linarith only [h,hprime,hk.2]
+
+/-- A sign on every translate and substrip for the codimension-33 kernel.
+The moments are measured about the left endpoint of the strip. -/
+theorem high_strip_sign {a b : ℝ} (hb : b ≤ width) {F : Band} (hf : F ∈ strip a b)
+    (hm : ∀ k < 33, (∫ t, row F t * (t-a)^k) = 0) :
+    0 ≤ defect F := by
+  let G := translateRow (-a) F
+  have hz := translateRow_mem (-a) hf
+  rw [add_neg_cancel] at hz
+  have hg : G ∈ strip 0 width := by
+    intro t ht
+    exact hz t fun h => ht ⟨h.1, by linarith [h.2]⟩
+  have hgm (k : ℕ) (hk : k < 33) : (∫ t in Icc 0 width, row G t * t ^ k) = 0 := by
+    have hv (t : ℝ) (ht : t ∉ Icc 0 width) : row G t * t ^ k = 0 := by
+      rw [hg t (by simpa using ht), zero_mul]
+    rw [setIntegral_eq_integral_of_forall_compl_eq_zero hv,
+      ← hm k hk, ← integral_sub_right_eq_self (fun t => row F t * (t-a)^k) (-a)]
+    simp only [G, row_translateRow, sub_neg_eq_add, add_sub_cancel_right]
+  obtain ⟨L,_,_,_,_,hL⟩ := row_bounds G
+  have hd := (high_gap (smooth G).continuous
+    (L := L) (fun t _ s _ => hL t s) hgm).trans (comparison_le_defect hg)
+  rw [← translateRow_defect (-a) F]
+  exact (mul_nonneg (by norm_num) (WeilF1.LogarithmicMoments.mass_nonneg (row G))).trans hd
 
 end
 end WeilF1.Geometry.Plane

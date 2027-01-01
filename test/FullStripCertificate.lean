@@ -1,3 +1,4 @@
+import ArakelovHodge.FirstReturnDefect
 import ArakelovHodge.FirstReturnCertificate
 
 open Real Matrix MeasureTheory Polynomial Set
@@ -45,3 +46,14 @@ example : (69/100 : ℝ) < log 2 ∧ (693/1000 : ℝ) < log 2 ∧
     log 2 < (694/1000 : ℝ) ∧ log 2 < (7/10 : ℝ) := by
   exact ⟨by linarith only [log_two_gt_d9], by linarith only [log_two_gt_d9],
     by linarith only [log_two_lt_d9], by linarith only [log_two_lt_d9]⟩
+
+-- No sign hypothesis is supplied here. These four checks require vanishing moments.
+example (a : ℝ) (F : Band) (hm : ∀ k < 33, (∫ t, row F t * (t-a)^k) = 0) :
+    (F ∈ strip a (69/100) → 0 ≤ defect F) ∧
+    (F ∈ strip a (693/1000) → 0 ≤ defect F) ∧
+    (F ∈ strip a (694/1000) → 0 ≤ defect F) ∧
+    (F ∈ strip a (7/10) → 0 ≤ defect F) :=
+  ⟨fun hf => high_strip_sign (by norm_num [WeilF1.LogarithmicMoments.width]) hf hm,
+   fun hf => high_strip_sign (by norm_num [WeilF1.LogarithmicMoments.width]) hf hm,
+   fun hf => high_strip_sign (by norm_num [WeilF1.LogarithmicMoments.width]) hf hm,
+   fun hf => high_strip_sign le_rfl hf hm⟩
