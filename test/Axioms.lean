@@ -227,3 +227,4 @@ import ArakelovHodge
 #print axioms WeilF1.Geometry.Plane.budget_cap
 #print axioms WeilF1.Geometry.Plane.steps_le
 #print axioms WeilF1.Geometry.Plane.integer_size
+#print axioms WeilF1.Geometry.Plane.Cut.certify_columns

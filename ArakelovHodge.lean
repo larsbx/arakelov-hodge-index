@@ -43,3 +43,4 @@ import ArakelovHodge.StripSign
 import ArakelovHodge.ResidualBounds
 import ArakelovHodge.StrictStrip
 import ArakelovHodge.IntegerCut
+import ArakelovHodge.ColumnCertificate
