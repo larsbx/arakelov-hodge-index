@@ -286,12 +286,14 @@ private theorem minor_anti : AntitoneOn inverseMinorant (Icc 0 1) := by
   intro x hx y hy h
   have hc : ∀ j : Fin binomialCoefficients.length, 0 ≤ binomialCoefficients[j.val]! := by
     decide +kernel
+  unfold inverseMinorant polyEval
   apply Finset.sum_le_sum
   intro j hj
   apply mul_le_mul_of_nonneg_left _ (by exact_mod_cast hc ⟨j, Finset.mem_range.mp hj⟩)
   exact pow_le_pow_left₀ (sub_nonneg.mpr (pow_le_one₀ hy.1 hy.2))
     (sub_le_sub_left (pow_le_pow_left₀ hx.1 h 2) _) _
 
+set_option maxHeartbeats 3000000 in
 private theorem halfRow_anti : AntitoneOn halfRow (Icc 0 1) := by
   let d := fun z : ℝ => (inverseMinorant ((1+z)/2) / 2 - inverseMinorant ((1-z)/2) / 2)/2
   have hd (z : ℝ) : HasDerivAt halfRow (d z) z := by
@@ -319,7 +321,10 @@ private theorem potential_cast (z : ℚ) : (potentialQ z : ℝ) = potential z :=
 
 private theorem edge_cast (z : ℚ) :
     (edgeCostQ z : ℝ) = edge z + 3/10*width := by
-  have h : (49/50 : ℚ) < z ↔ (49/50 : ℝ) < (z : ℝ) := by norm_cast
+  have h : (49/50 : ℚ) < z ↔ (49/50 : ℝ) < (z : ℝ) := by
+    have hh : ((49/50 : ℚ) : ℝ) < (z : ℝ) ↔ (49/50 : ℚ) < z := Rat.cast_lt
+    push_cast at hh
+    exact hh.symm
   by_cases ht : (49/50 : ℚ) < z
   · simp [edgeCostQ, edge, width, ht, h.mp ht]
   · simp [edgeCostQ, edge, width, ht, mt h.mpr ht]
@@ -349,23 +354,25 @@ private def minorPoly : ℝ[X] :=
 
 private theorem minor_eval (x : ℝ) :
     minorPoly.eval x = inverseMinorant (x/width) / width := by
-  simp [minorPoly, eval_finsetSum, inverseMinorant, polyEval, div_eq_mul_inv, mul_comm]
+  simp only [minorPoly, eval_mul, eval_C, eval_finsetSum, eval_pow, eval_sub,
+    eval_one, eval_X, inverseMinorant, polyEval, div_eq_mul_inv]
+  rw [mul_comm]
 
 private theorem minor_degree : minorPoly.natDegree < 33 := by
   have hb : (1 - (X * C width⁻¹)^2 : ℝ[X]).natDegree ≤ 2 := by
     refine (natDegree_sub_le _ _).trans (max_le (by simp) ?_)
     rw [natDegree_pow]
-    have h := natDegree_mul_le (X : ℝ[X]) (C width⁻¹)
+    have h : (X * C width⁻¹ : ℝ[X]).natDegree ≤ (X : ℝ[X]).natDegree + (C width⁻¹).natDegree := natDegree_mul_le
     simp at h
     omega
   apply Nat.lt_succ_of_le
   unfold minorPoly
-  apply (natDegree_mul_le ..).trans
+  apply natDegree_mul_le.trans
   rw [natDegree_C, zero_add]
   apply natDegree_sum_le_of_forall_le
   intro j hj
   have hj' : j < 17 := Finset.mem_range.mp hj
-  apply (natDegree_mul_le ..).trans
+  apply natDegree_mul_le.trans
   rw [natDegree_C, zero_add, natDegree_pow]
   exact Nat.mul_le_mul (show j ≤ 16 by omega) hb
 
@@ -403,13 +410,63 @@ private theorem minor_row (t : ℝ) :
   unfold halfRow
   rcases le_total 0 (coord t) with h | h
   · rw [abs_of_nonneg h]; ring
-  · rw [abs_of_nonpos h, add_neg_eq_sub, sub_neg_eq_add]; ring
+  · rw [abs_of_nonpos h, ← sub_eq_add_neg, sub_neg_eq_add]; ring
 
 private theorem row_floor {t : ℝ} (ht : t ∈ Icc 0 width) :
     (643/5000 : ℝ) + 3/10*width ≤
       (∫ s in Icc 0 width, minorPoly.eval (t-s))/2 + weight t := by
   rw [minor_row, weight]
   linarith only [real_mesh (coord_mem ht)]
+
+def mass (f : ℝ → ℝ) := ∫ t in Icc 0 width, f t ^ 2
+def energy (f : ℝ → ℝ) :=
+  (∫ t in Icc 0 width, ∫ s in Icc 0 width, (f t-f s)^2 / |t-s|)/4
+def weighted (f : ℝ → ℝ) := ∫ t in Icc 0 width, f t ^ 2 * weight t
+
+theorem weight_int : IntegrableOn weight (Icc 0 width) := by
+  have hp : Continuous (fun t => potential |coord t|) := by
+    unfold potential coord
+    exact continuous_const.add (continuous_finsetSum _ fun j _ => by fun_prop)
+  have he : IntegrableOn (fun t => edge |coord t|) (Icc 0 width) := by
+    have hm : MeasurableSet {t : ℝ | 49/50 < |coord t|} :=
+      measurableSet_lt measurable_const (by unfold coord; fun_prop)
+    exact (integrableOn_const (C := (491/1000 : ℝ)) isCompact_Icc.measure_ne_top).indicator hm
+  exact hp.integrableOn_Icc.sub he
+
+theorem weighted_int {f : ℝ → ℝ} (hf : Continuous f) :
+    IntegrableOn (fun t => f t^2 * weight t) (Icc 0 width) := by
+  obtain ⟨M,hM⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := width)).exists_bound_of_continuousOn (hf.pow 2).continuousOn
+  exact Integrable.bdd_mul weight_int (hf.pow 2).aestronglyMeasurable
+    (by filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with t ht
+        exact hM t ht : ∀ᵐ t ∂volume.restrict (Icc 0 width), ‖f t^2‖ ≤ M)
+
+theorem local_gap {f : ℝ → ℝ} {L : ℝ} (hf : Continuous f)
+    (hL : ∀ t ∈ Icc 0 width, ∀ s ∈ Icc 0 width, |f t-f s| ≤ L*|t-s|)
+    (hm : ∀ k < 33, (∫ t in Icc 0 width, f t * t ^ k) = 0) :
+    (643/5000 + 3/10*width) * mass f ≤ energy f + weighted f := by
+  let r := fun t => ∫ s in Icc 0 width, minorPoly.eval (t-s)
+  have hr : Continuous r := by
+    rw [show r = fun t => 2 * halfRow |coord t| from funext minor_row]
+    have hc : Continuous prim := continuous_iff_continuousAt.mpr fun x =>
+      (prim_deriv x).continuousAt
+    unfold halfRow coord
+    fun_prop
+  have h₁ : IntegrableOn (fun t => f t ^ 2 * r t) (Icc 0 width) :=
+    ((hf.pow 2).mul hr).integrableOn_Icc
+  have h₂ := weighted_int hf
+  have h : (∫ t in Icc 0 width, (643/5000 + 3/10*width) * f t^2) ≤
+      ∫ t in Icc 0 width, (f t^2 * r t) / 2 + f t^2 * weight t := by
+    apply setIntegral_mono_on ((hf.pow 2).integrableOn_Icc.const_mul _)
+      ((h₁.div_const _).add h₂) measurableSet_Icc
+    intro t ht
+    have hrow : 643/5000 + 3/10*width ≤ r t / 2 + weight t := row_floor ht
+    linarith only [mul_le_mul_of_nonneg_left hrow (sq_nonneg (f t))]
+  rw [integral_const_mul, integral_add (h₁.div_const _) h₂, integral_div] at h
+  have he := energy_ge_polynomial_row width_pos.le hf hL hm minorPoly
+    minor_degree minor_even minor_lower
+  unfold mass energy weighted
+  dsimp only [r] at h
+  linarith only [he,h]
 
 end
 

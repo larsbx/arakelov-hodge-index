@@ -55,3 +55,4 @@ import ArakelovHodge.FirstReturnSchur
 import ArakelovHodge.LogarithmicMinorant
 import ArakelovHodge.FirstReturnKernel
 import ArakelovHodge.FirstReturnEdges
+import ArakelovHodge.FirstReturnGap

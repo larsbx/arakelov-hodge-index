@@ -185,6 +185,23 @@ theorem model_error {x : ℝ} (hx : 0 < x) (hb : x ≤ 7/10) :
   change |u| ≤ _
   linarith only [hu, hu']
 
+theorem model_continuous : Continuous model := by
+  unfold model evaluate
+  exact continuous_finsetSum _ fun j _ => continuous_const.mul (continuous_id.pow j)
+
+/-- The constant part drops out against the zeroth moment. -/
+theorem model_variation {x : ℝ} (hx : 0 ≤ x) (hb : x ≤ 7/10) :
+    |model x - 7/4| ≤ 3/10 := by
+  let c : List ℚ := [1/48, 9/32, -7/11520, 1/512, 31/1935360, 23/61440, -127/309657600, -153/4587520, 73/7007109120, 16843/4954521600]
+  have he : model x - 7/4 = x * evaluate c x := by
+    norm_num [model, evaluate, c, Finset.sum_range_succ]
+    ring
+  have h : |evaluate c x| ≤ 2/5 :=
+    (abs_evaluate_le _ (by rw [abs_of_nonneg hx]; linarith)).trans
+      (by norm_num [c, Finset.sum_range_succ])
+  rw [he, abs_mul, abs_of_nonneg hx]
+  exact (mul_le_mul hb h (abs_nonneg _) (by norm_num)).trans (by norm_num)
+
 end
 
 end WeilF1.FirstReturnKernel
