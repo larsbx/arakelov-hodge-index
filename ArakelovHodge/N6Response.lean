@@ -121,7 +121,11 @@ theorem apply_col (i : Modes) (hc : Formula.check (deg i)) {t : ℝ} (ht : t ∈
     unfold p; rw [div_eq_mul_inv,mul_comm], T_const ht _ (smooth_rowP _), T_row _ ht, hq, q,
     piece, show rowP (sub (Q i) (B i)) t = rowP (Q i) t - rowP (B i) t from ev_sub _ _ _,
     hb,edge]
-  by_cases h : 49/50 < |coord t| <;> simp [hj,h,div_eq_mul_inv,mul_comm]
+  by_cases h : 49/50 < |coord t|
+  · rw [if_pos h,if_neg (show t ∉ J from fun h' => (hj.mp h') h)]
+    ring
+  · rw [if_neg h,if_pos (hj.mpr h)]
+    ring
 
 end
 end WeilF1.LogarithmicMoments.Table

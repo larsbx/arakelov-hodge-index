@@ -127,8 +127,8 @@ theorem cover (f : ℝ → ℝ) (hf : Continuous f) :
   change (∑ i, G ⟨k,hk⟩ i * y i) = _
   apply Finset.sum_congr rfl
   intro i _
-  simp only [G,momentGram,responseGram,Matrix.of_apply,zero_add,I,integral_const_mul,
-    mul_comm]
+  rw [integral_const_mul]
+  simp only [G,momentGram,responseGram,Matrix.of_apply,zero_add,I,mul_comm]
 
 end
 end WeilF1.LogarithmicMoments.Table
