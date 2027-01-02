@@ -311,3 +311,9 @@ import ArakelovHodge
 #print axioms WeilF1.LogarithmicMoments.Table.widest
 #print axioms WeilF1.LogarithmicMoments.Table.strip_sign
 #print axioms WeilF1.LogarithmicMoments.Table.four_signs
+-- WeilLocal: the support filtration of N6
+#print axioms WeilF1.realizationOn_iff
+#print axioms WeilF1.riemannHypothesis_iff_forall_supp
+#print axioms WeilF1.conv_vanish
+#print axioms WeilF1.K_eq_weilArchimedean
+#print axioms WeilF1.local_realization_iff
