@@ -152,7 +152,9 @@ noncomputable def exactBlock : Matrix (Fin 16) (Fin 16) ℝ :=
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 8192 in
 theorem exact_check : ∀ i j : Fin 16, |exactQ i j - center i j| ≤ radii i j := by
-  decide +kernel
+  have h : ∀ i : Fin 16, decide (∀ j : Fin 16, |exactQ i j - center i j| ≤ radii i j) = true := by
+    decide +kernel
+  exact fun i => of_decide_eq_true (h i)
 
 theorem exact_enclosed : GramBox.Encloses center radii exactBlock := by
   intro i j
