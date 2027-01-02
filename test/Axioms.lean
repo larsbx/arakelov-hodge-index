@@ -289,3 +289,5 @@ import ArakelovHodge
 #print axioms WeilF1.LogarithmicMoments.projected_defect
 #print axioms WeilF1.LogarithmicMoments.cell_integral
 #print axioms WeilF1.LogarithmicMoments.cells_integral
+#print axioms WeilF1.FirstReturnArithmetic.Even.exact_psd
+#print axioms WeilF1.FirstReturnArithmetic.Odd.exact_psd

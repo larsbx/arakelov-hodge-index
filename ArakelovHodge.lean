@@ -60,3 +60,5 @@ import ArakelovHodge.FirstReturnDefect
 import ArakelovHodge.FirstReturnProjection
 import ArakelovHodge.FirstReturnCells
 import ArakelovHodge.FirstReturnTransfer
+import ArakelovHodge.FirstReturnExactEven
+import ArakelovHodge.FirstReturnExactOdd

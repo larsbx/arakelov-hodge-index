@@ -112,6 +112,11 @@ def run():
         C, E = (box(name, key, len(idx)) for key in ("center", "radii"))
         require(C == list(map(list, zip(*C))) and E == list(map(list, zip(*E))),
                 "asymmetric enclosure")
+        source = (ROOT / f"FirstReturnExact{name}.lean").read_text()
+        triangular = source.split("List (List ℚ) :=", 1)[1].split("def exactQ", 1)[0]
+        values = [Q(v) for v in re.findall(r"-?\d+/\d+", triangular)]
+        require(len(values) == len(idx)*(len(idx)+1)//2, "triangle shape")
+        pos = 0
         for a, i in enumerate(idx):
             for b, j in enumerate(idx):
                 if j < i:
@@ -123,11 +128,14 @@ def run():
                 if i == j:
                     require(residual >= 0, "negative squared norm")
                 exact = A[i][j] - residual/ALPHA
+                require(values[pos] == exact, (name, i, j, "exact entry"))
+                pos += 1
                 require(0 <= E[a][b] <= Q(1, 2**42), "precision")
                 require(abs(exact-C[a][b]) <= E[a][b], (name, i, j, "enclosure"))
                 if a == b == 0:
                     require(abs(exact-C[a][b]-3*Q(1, 2**42)) > E[a][b], "mutation")
-        print(f"{name} {len(idx)}x{len(idx)} enclosed, shifted center rejected")
+        print(f"{name} {len(idx)}x{len(idx)} enclosed, shifted center rejected, "
+              f"{pos} exact entries, {len(source.encode())} exact source bytes")
     require(all(A[i][j] == 0 for i in range(0, N, 2) for j in range(1, N, 2)),
             "mixed parity")
     print(f"{N} columns, 545 same-parity entries by symmetry, 544 mixed zeros by parity")
