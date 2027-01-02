@@ -42,12 +42,13 @@ theorem exists_centred (p : ℚ[X]) :
   refine ⟨c, fun z => ?_⟩
   have hd : (p.map (algebraMap ℚ ℝ)).natDegree < n :=
     lt_of_le_of_lt natDegree_map_le (Nat.lt_succ_self _)
-  rw [eval_eq_sum_range' hd, centred, show c.length = n by simp [c]]
+  rw [eval_eq_sum_range' hd, centred, show c.length = n by simp only [c,List.length_ofFn]]
   apply Finset.sum_congr rfl
   intro i hi
-  have h : i < c.length := by simpa [c] using Finset.mem_range.mp hi
+  have h : i < c.length := by simpa only [c,List.length_ofFn] using Finset.mem_range.mp hi
   rw [getElem!_pos c i h, coeff_map]
-  simp [c]
+  simp only [c,List.getElem_ofFn]
+  <;> rfl
 
 def rowP (a : List ℤ) (t : ℝ) := ev a (coord t)
 
@@ -76,7 +77,7 @@ theorem dot_int {a b : ℝ} (w : ℕ → ℤ)
       simp only [rowP,ev,pow_succ]
       ring
     simp_rw [he]
-    rw [integral_add ((coord_cont.pow k).integrableOn_Icc.const_mul _)
+    erw [integral_add ((coord_cont.pow k).integrableOn_Icc.const_mul _)
       (((coord_cont.pow (k+1)).mul (row_cont cs)).integrableOn_Icc), integral_const_mul,
       hw k (by omega), ih _ (by omega), dot]
     rw [show (if c = 0 then 0 else c*w k) = c*w k by by_cases hc : c = 0 <;> simp [hc]]
@@ -96,7 +97,7 @@ theorem bil_int {a b : ℝ} (w : ℕ → ℤ)
       simp only [rowP,ev,pow_succ]
       ring
     simp_rw [he]
-    rw [integral_add (((coord_cont.pow k).mul (row_cont q)).integrableOn_Icc.const_mul _)
+    erw [integral_add (((coord_cont.pow k).mul (row_cont q)).integrableOn_Icc.const_mul _)
       ((((coord_cont.pow (k+1)).mul (row_cont cs)).mul (row_cont q)).integrableOn_Icc),
       integral_const_mul, dot_int w hw q k (by omega), ih _ (by omega), bil]
     rw [show (if c = 0 then 0 else c*dot w q k) = c*dot w q k by by_cases hc : c = 0 <;> simp [hc]]
@@ -132,7 +133,7 @@ theorem int_total (p q : List ℤ) (h : p.length + q.length ≤ 114) :
     rw [(moment_check ⟨k,hk⟩).1] at he
     push_cast at he
     exact he
-  simpa only [pow_zero,one_mul] using bil_int total hw p q 0 (by omega)
+  simpa only [I,pow_zero,one_mul] using bil_int total hw p q 0 (by omega)
 
 theorem int_mid (p q : List ℤ) (h : p.length + q.length ≤ 114) :
     (∫ t in J, rowP p t * rowP q t) = (bil mid q p 0 : ℝ)/wd := by
@@ -142,7 +143,7 @@ theorem int_mid (p q : List ℤ) (h : p.length + q.length ≤ 114) :
     rw [(moment_check ⟨k,hk⟩).2] at he
     push_cast at he
     exact he
-  simpa only [pow_zero,one_mul] using bil_int mid hw p q 0 (by omega)
+  simpa only [J,pow_zero,one_mul] using bil_int mid hw p q 0 (by omega)
 
 end
 end WeilF1.LogarithmicMoments.Table

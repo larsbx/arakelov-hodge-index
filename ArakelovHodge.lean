@@ -66,3 +66,4 @@ import ArakelovHodge.N6Table
 import ArakelovHodge.N6Integral
 import ArakelovHodge.N6Check
 import ArakelovHodge.N6Witness
+import ArakelovHodge.N6Span

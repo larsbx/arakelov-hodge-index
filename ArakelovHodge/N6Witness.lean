@@ -138,5 +138,46 @@ theorem residual_entry (i j : Modes) :
   push_cast
   ring
 
+def densPoly (a b c d : List ℤ) : ℚ[X] :=
+  (ip a * ip b - C 10 * (ip c * ip d)) * C (((den:ℚ)^2)⁻¹)
+
+theorem dens_eval (a b c d : List ℤ) (t : ℝ) :
+    ((densPoly a b c d).map (algebraMap ℚ ℝ)).eval (coord t) =
+      rowP a t / den * (rowP b t / den) -
+      10 * (rowP c t / den * (rowP d t / den)) := by
+  simp [densPoly, eval_ip, rowP, div_eq_mul_inv]
+  <;> ring
+
+theorem cell_witness (i j : Modes) :
+    CellWitness (density p q r i j) (value (deg i) (deg j)) := by
+  obtain ⟨a,ha⟩ := exists_centred (densPoly (P i) (sub (Q j) (B j))
+    (sub (R i) (B i)) (sub (R j) (B j)))
+  obtain ⟨b,hb⟩ := exists_centred (densPoly (P i) (Q j) (R i) (R j))
+  have h₀ (t : ℝ) (h : t ∉ J) : density p q r i j t = centred a (coord t) := by
+    rw [ha,dens_eval]
+    simp only [density,p,q,r,piece,if_neg h]
+  have hl (t : ℝ) (ht : t ∈ Ioo 0 (7/1000)) : density p q r i j t = centred a (coord t) :=
+    h₀ t fun h => ht.2.not_ge h.1
+  have hr (t : ℝ) (ht : t ∈ Ioo (693/1000) width) : density p q r i j t = centred a (coord t) :=
+    h₀ t fun h => ht.1.not_ge h.2
+  have hm (t : ℝ) (ht : t ∈ Ioo (7/1000) (693/1000)) : density p q r i j t = centred b (coord t) := by
+    rw [hb,dens_eval]
+    simp only [density,p,q,r,piece,if_pos (show t ∈ J from ⟨ht.1.le,ht.2.le⟩)]
+  refine ⟨a,b,a,hl,hm,hr,?_⟩
+  obtain ⟨hp,hp'⟩ := low_entry i j
+  obtain ⟨hs,hs'⟩ := residual_entry i j
+  have hi : IntegrableOn (density p q r i j) (Icc 0 width) := hp.sub (hs.const_mul _)
+  have h := cells_integral hi a b a hl hm hr
+  unfold density at h
+  rw [integral_sub hp (hs.const_mul 10), integral_const_mul] at h
+  apply (Rat.cast_injective (K := ℝ))
+  rw [← h]
+  change pairing (p i) (q j) - 10 * pairing (r i) (r j) = _
+  rw [hp',hs',value,entry]
+  simp only [P,Q,B,R,Rat.cast_div,Rat.cast_mul,Rat.cast_intCast,
+    Int.cast_sub, Int.cast_add, Int.cast_mul, Int.cast_ofNat]
+  simp only [div_eq_mul_inv,mul_inv_rev]
+  ring
+
 end
 end WeilF1.LogarithmicMoments.Table
