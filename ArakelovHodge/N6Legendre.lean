@@ -35,7 +35,7 @@ theorem legendre_eval (z : ℝ) (n : ℕ) (hn : n < 33) :
     | 1 => simp [recurrence.2.1,ev,legendre,mul_comm]
     | n+2 =>
       have h := congrArg (fun a => ev a z) (recurrence.2.2 ⟨n,by omega⟩)
-      simp only [Fin.val_mk,ev_times,ev_sub,ev,Int.cast_add,Int.cast_mul,Int.cast_natCast,
+      simp only [ev_times,ev_sub,ev,Int.cast_add,Int.cast_mul,Int.cast_natCast,
         Int.cast_zero, Int.cast_ofNat] at h
       rw [ih (n+1) (by omega) (by omega), ih n (by omega) (by omega)] at h
       rw [legendre,← mul_div_assoc,eq_div_iff (by positivity : (n:ℝ)+2 ≠ 0)]

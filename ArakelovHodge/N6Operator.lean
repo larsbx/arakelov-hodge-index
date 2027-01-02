@@ -1,5 +1,12 @@
 import ArakelovHodge.FirstReturnTransfer
 
+/-!
+# Real operator for the comparison
+
+The divided difference is bounded on the strip. Swapping integration variables
+identifies its quadratic form with the energy and proves symmetry.
+-/
+
 open MeasureTheory Set
 namespace WeilF1.LogarithmicMoments.Operator
 noncomputable section
@@ -146,7 +153,7 @@ theorem diag (hf : ContDiff ℝ 1 f) : comparison f = form f f := by
     ring
   have h₂ : kernelForm FirstReturnKernel.model f = ∫ z, K f f z ∂μ.prod μ := by
     rw [integral_prod _ (kInt hf hf)]
-    simp only [K,ker,μ,I,kernelForm,mul_assoc,mul_left_comm,mul_comm]
+    simp only [K,ker,μ,I,kernelForm,mul_assoc,mul_comm]
   rw [comparison,h₁,h₂,(form_eval hf hf).2]
   simp only [weighted,W,μ,I,pow_two,add_right_comm]
 

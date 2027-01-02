@@ -3,6 +3,13 @@ import ArakelovHodge.LogarithmicMinorant
 import ArakelovHodge.FirstReturnKernel
 import ArakelovHodge.LogarithmicMoments
 
+/-!
+# Exact monomial response
+
+Coefficients are in ascending powers of the centred coordinate. The edge
+indicator is applied separately after changing back to physical coordinates.
+-/
+
 open Finset
 namespace WeilF1.LogarithmicMoments.Table.Formula
 
@@ -87,7 +94,7 @@ theorem singular_eval (j : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (-1) 1) :
   push_cast
   rw [one_pow]
   field_simp
-  <;> ring
+  ring
 
 theorem pot_eval (j : ℕ) (z : ℝ) : atZ (pot j) z = z^j * potential |z| := by
   rw [pot,at_add,at_mon,at_sm,potential,mul_add,Finset.mul_sum]

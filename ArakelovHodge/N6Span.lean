@@ -1,6 +1,13 @@
 import ArakelovHodge.N6Witness
 import ArakelovHodge.InverseGram
 
+/-!
+# Coverage of the ordinary moments
+
+Triangular elimination spans the centred powers. The physical Gram system
+then matches the moments of an arbitrary continuous input.
+-/
+
 open MeasureTheory Set Matrix
 namespace WeilF1.LogarithmicMoments.Table
 noncomputable section

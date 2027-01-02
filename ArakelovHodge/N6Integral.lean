@@ -1,6 +1,13 @@
 import ArakelovHodge.N6Table
 import ArakelovHodge.FirstReturnTransfer
 
+/-!
+# Physical integration of the scaled tables
+
+Horner evaluation and a shift of the moment index implement multiplication
+by the coordinate without expanding the dense product.
+-/
+
 open MeasureTheory Set Polynomial
 namespace WeilF1.LogarithmicMoments.Table
 noncomputable section
@@ -48,7 +55,7 @@ theorem exists_centred (p : ℚ[X]) :
   have h : i < c.length := by simpa only [c,List.length_ofFn] using Finset.mem_range.mp hi
   rw [getElem!_pos c i h, coeff_map]
   simp only [c,List.getElem_ofFn]
-  <;> rfl
+  rfl
 
 def rowP (a : List ℤ) (t : ℝ) := ev a (coord t)
 
@@ -123,7 +130,7 @@ theorem mon_integral {a b : ℚ} (hab : a ≤ b) (k : ℕ) :
     show (20/7:ℝ)⁻¹ = 7/20 by norm_num]
   unfold monQ
   push_cast
-  <;> rfl
+  rfl
 
 theorem int_total (p q : List ℤ) (h : p.length + q.length ≤ 114) :
     (∫ t in I, rowP p t * rowP q t) = (bil total q p 0 : ℝ)/wd := by

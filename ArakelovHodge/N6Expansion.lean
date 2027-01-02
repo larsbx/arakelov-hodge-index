@@ -1,12 +1,20 @@
 import ArakelovHodge.N6Response
 
+/-!
+# Expansion after polynomial subtraction
+
+The mixed term depends only on the residual because the high row
+annihilates every polynomial of degree at most 32.
+-/
+
 open MeasureTheory Set Matrix
 namespace WeilF1.LogarithmicMoments.Table
 noncomputable section
 open Operator
 
 theorem smooth_p (i : Modes) : ContDiff ℝ 1 (p i) := by
-  simp only [p,div_eq_mul_inv]
+  change ContDiff ℝ 1 (fun t => rowP (P i) t / den)
+  simp only [div_eq_mul_inv]
   exact (smooth_rowP _).mul contDiff_const
 
 theorem smooth_mix (x : Modes → ℝ) : ContDiff ℝ 1 (mix x p) := by
@@ -136,12 +144,11 @@ theorem projected_expansion (h : ∀ i, Formula.check (deg i)) (x : Modes → �
   have hv := smooth_mix x
   have hu : ContDiff ℝ 1 (f - mix x p) := hf.sub hv
   have hs := expand hu hv
-  have he : form (mix x p) (mix x p) = pairing (mix x p) (mix x q) :=
-    by
-      change (∫ t in Table.I, mix x p t * Operator.T (mix x p) t) = ∫ t in Table.I, mix x p t * mix x q t
-      apply setIntegral_congr_fun measurableSet_Icc
-      intro t ht
-      rw [apply_mix h x ht]
+  have he : form (mix x p) (mix x p) = pairing (mix x p) (mix x q) := by
+    change (∫ t in Table.I, mix x p t * Operator.T (mix x p) t) = ∫ t in Table.I, mix x p t * mix x q t
+    apply setIntegral_congr_fun measurableSet_Icc
+    intro t ht
+    rw [apply_mix h x ht]
   rw [sub_add_cancel,he,mixed h x hu.continuous hm] at hs
   exact hs
 

@@ -1,5 +1,12 @@
 import ArakelovHodge.N6Integral
 
+/-!
+# Three-cell witnesses for the adjusted density
+
+The edge column B is subtracted on both outer cells. All four source
+tables share the denominator den.
+-/
+
 open MeasureTheory Set Polynomial
 namespace WeilF1.LogarithmicMoments.Table
 noncomputable section
@@ -32,7 +39,6 @@ theorem lengths (i : Modes) : (P i).length ≤ 33 ∧ (Q i).length ≤ 57 ∧
     (B i).length ≤ 33 ∧ (R i).length ≤ 57 ∧ (sub (R i) (B i)).length ≤ 57 := by
   have h := sizes ⟨deg i, deg_lt i⟩
   have hi := deg_lt i
-  simp only [Fin.val_mk] at h
   simp only [P,Q,R,B,sub_len]
   omega
 
@@ -148,7 +154,7 @@ theorem dens_eval (a b c d : List ℤ) (t : ℝ) :
       10 * (rowP c t / den * (rowP d t / den)) := by
   simp only [densPoly, Polynomial.map_mul, Polynomial.map_sub, map_C, eval_mul, eval_sub, eval_C, eval_ip, rowP]
   simp [div_eq_mul_inv]
-  <;> ring
+  ring
 
 theorem cell_witness (i j : Modes) :
     CellWitness (density p q r i j) (value (deg i) (deg j)) := by
@@ -157,14 +163,14 @@ theorem cell_witness (i j : Modes) :
   obtain ⟨b,hb⟩ := exists_centred (densPoly (P i) (Q j) (R i) (R j))
   have h₀ (t : ℝ) (h : t ∉ J) : density p q r i j t = centred a (coord t) := by
     rw [ha,dens_eval]
-    simp only [density,p,q,r,piece,if_neg h]
+    simp only [density,p,q,r,piece,ite_eq_right h]
   have hl (t : ℝ) (ht : t ∈ Ioo 0 (7/1000)) : density p q r i j t = centred a (coord t) :=
     h₀ t fun h => ht.2.not_ge h.1
   have hr (t : ℝ) (ht : t ∈ Ioo (693/1000) width) : density p q r i j t = centred a (coord t) :=
     h₀ t fun h => ht.1.not_ge h.2
   have hm (t : ℝ) (ht : t ∈ Ioo (7/1000) (693/1000)) : density p q r i j t = centred b (coord t) := by
     rw [hb,dens_eval]
-    simp only [density,p,q,r,piece,if_pos (show t ∈ J from ⟨ht.1.le,ht.2.le⟩)]
+    simp only [density,p,q,r,piece,ite_eq_left (show t ∈ J from ⟨ht.1.le,ht.2.le⟩)]
   refine ⟨a,b,a,hl,hm,hr,?_⟩
   obtain ⟨hp,hp'⟩ := low_entry i j
   obtain ⟨hs,hs'⟩ := residual_entry i j
