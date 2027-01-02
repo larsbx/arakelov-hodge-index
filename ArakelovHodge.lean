@@ -62,3 +62,4 @@ import ArakelovHodge.FirstReturnCells
 import ArakelovHodge.FirstReturnTransfer
 import ArakelovHodge.FirstReturnExactEven
 import ArakelovHodge.FirstReturnExactOdd
+import ArakelovHodge.N6Table
