@@ -70,5 +70,58 @@ theorem smooth_rowP (a : List ℤ) : ContDiff ℝ 1 (rowP a) := by
   rw [h]
   exact ContDiff.sum fun j _ => contDiff_const.mul (smooth_mon j)
 
+
+theorem at_cast (a : List ℤ) (z : ℝ) :
+    atZ (a.map (fun c => (c:ℚ))) z = ev a z := by
+  induction a with
+  | nil => rfl
+  | cons c cs ih =>
+    rw [List.map_cons,atZ,ev,ih]
+    push_cast
+    <;> rfl
+
+theorem T_row (a : List ℤ) {t : ℝ} (ht : t ∈ Table.I) :
+    T (rowP a) t = atZ (combine a) (coord t) - edge |coord t| * rowP a t := by
+  have h : rowP a = fun u => ∑ j ∈ range a.length, (a[j]! : ℝ)*monRow j u :=
+    funext fun u => ev_as_sum a (coord u)
+  rw [h,T_sum _ _ monRow smooth_mon ht,combine,at_sm,Finset.mul_sum,← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [T_mon j ht]
+  by_cases hj : a[j]! = 0
+  · simp [hj,atZ]
+  · rw [if_neg hj,at_scale]
+    push_cast
+    ring
+
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 8192 in
+theorem charge_eq : ∀ i : Fin 33, charge[i.val]!.map (fun c => (c:ℚ)) =
+    scale (491/1000) (basis[i.val]!.map (fun c => (c:ℚ))) := by decide +kernel
+
+theorem apply_col (i : Modes) (hc : Formula.check (deg i)) {t : ℝ} (ht : t ∈ Table.I) :
+    T (p i) t = q i t := by
+  have he (a : List ℤ) : rowP a t = atZ (a.map (fun c => (c:ℚ))) (coord t) :=
+    (at_cast a _).symm
+  have hb : rowP (B i) t = 491/1000 * rowP (P i) t := by
+    rw [he,he]
+    unfold B P
+    rw [charge_eq ⟨deg i,deg_lt i⟩, at_scale]
+    push_cast
+    <;> rfl
+  have hj : t ∈ J ↔ ¬49/50 < |coord t| := by
+    rw [not_lt,abs_le]
+    unfold J coord width
+    simp only [mem_Icc]
+    constructor <;> rintro ⟨h₁,h₂⟩ <;> constructor <;> linarith
+  have hq : atZ (combine (P i)) (coord t) = rowP (Q i) t := by
+    rw [he]
+    exact congrArg (fun v => atZ v (coord t)) hc
+  rw [show p i = fun s => (den:ℝ)⁻¹ * rowP (P i) s from funext fun s => by
+    unfold p; rw [div_eq_mul_inv,mul_comm], T_const ht _ (smooth_rowP _), T_row _ ht, hq, q,
+    piece, show rowP (sub (Q i) (B i)) t = rowP (Q i) t - rowP (B i) t from ev_sub _ _ _,
+    hb,edge]
+  by_cases h : 49/50 < |coord t| <;> simp [hj,h,div_eq_mul_inv,mul_comm]
+
 end
 end WeilF1.LogarithmicMoments.Table

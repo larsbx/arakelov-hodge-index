@@ -125,12 +125,14 @@ private theorem power_split (n j : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (-1) 1) :
     apply intervalIntegral.integral_congr
     intro s hs
     rw [Set.uIcc_of_le hz.1] at hs
+    dsimp only
     rw [abs_of_nonneg (sub_nonneg.mpr hs.2)]; rfl
   have h₂ : (∫ s in z..1, |z-s|^n*s^j) = (-1:ℝ)^n * ∫ s in z..1, g s := by
     rw [← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr
     intro s hs
     rw [Set.uIcc_of_le hz.2] at hs
+    dsimp only
     rw [abs_of_nonpos (sub_nonpos.mpr hs.1),show -(z-s) = -1*(z-s) by ring,mul_pow]
     unfold g
     ring
@@ -154,7 +156,7 @@ theorem conv_eval (j : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (-1) 1) :
     ring
   simp_rw [he]
   have hi (n : ℕ) : Continuous (fun s : ℝ => ((coeff[n]! : ℝ)*(7/20)^n) * (|z-s|^n*s^j)) := by
-    exact continuous_const.mul (by fun_prop)
+    fun_prop
   rw [intervalIntegral.integral_finsetSum (fun n _ => (hi n).intervalIntegrable _ _),
     Finset.mul_sum,conv,at_sm]
   apply sum_congr rfl

@@ -19,7 +19,7 @@ theorem lip {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) :
     (hg.continuous_deriv le_rfl).continuousOn
   refine ⟨L,(norm_nonneg _).trans (hL 0 ⟨le_rfl,width_pos.le⟩),fun t ht s hs => ?_⟩
   simpa only [Real.norm_eq_abs] using Convex.norm_image_sub_le_of_norm_deriv_le
-    (fun x _ => hg.differentiable le_rfl x) hL (convex_Icc _ _) hs ht
+    (fun x _ => hg.differentiable one_ne_zero x) hL (convex_Icc _ _) hs ht
 
 theorem dd_bound {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) :
     ∃ L, ∀ t ∈ I, ∀ s ∈ I, ‖dd g t s‖ ≤ L := by
@@ -98,6 +98,7 @@ theorem form_eval (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g) :
       (∫ s, D f g (t,s) ∂μ) + (∫ s, K f g (t,s) ∂μ) + W f g t := by
     filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with t ht
     unfold T flux D K W
+    dsimp only
     rw [integral_add (dd_int hg ht) (ker_cont hg.continuous t).integrableOn_Icc,
       integral_const_mul,integral_const_mul]
     ring
@@ -112,7 +113,7 @@ theorem symmetric (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g) : form f g = f
   have hd (u v : ℝ → ℝ) (hu : ContDiff ℝ 1 u) (hv : ContDiff ℝ 1 v) :
       2 * (∫ z, D u v z ∂μ.prod μ) =
       ∫ z, D u v z + D u v z.swap ∂μ.prod μ := by
-    rw [integral_add (dInt hu hv) (dInt hu hv).swap, integral_prod_swap, two_mul]
+    erw [integral_add (dInt hu hv) (dInt hu hv).swap, integral_prod_swap, two_mul]
   have he : (∫ z, D f g z ∂μ.prod μ) = ∫ z, D g f z ∂μ.prod μ := by
     apply mul_left_cancel₀ (two_ne_zero' ℝ)
     rw [hd f g hf hg, hd g f hg hf]
@@ -141,7 +142,7 @@ theorem diag (hf : ContDiff ℝ 1 f) : comparison f = form f f := by
     unfold energy
     simp_rw [he,integral_const_mul]
     change 2 * (∫ t, ∫ s, D f f (t,s) + D f f (t,s).swap ∂μ ∂μ) / 4 = _
-    rw [← integral_prod _ hs,integral_add hd hd.swap, integral_prod_swap]
+    erw [← integral_prod _ hs,integral_add hd hd.swap, integral_prod_swap]
     ring
   have h₂ : kernelForm FirstReturnKernel.model f = ∫ z, K f f z ∂μ.prod μ := by
     rw [integral_prod _ (kInt hf hf)]
@@ -156,8 +157,9 @@ theorem add_first {h : ℝ → ℝ} (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1
 
 theorem expand {u v : ℝ → ℝ} (hu : ContDiff ℝ 1 u) (hv : ContDiff ℝ 1 v) :
     comparison (u + v) = form v v + 2*form u v + comparison u := by
-  rw [diag (hu.add hv),add_first hu hv (hu.add hv),symmetric hu (hu.add hv),
-    symmetric hv (hu.add hv),add_first hu hv hu,add_first hu hv hv,symmetric hv hu,diag hu]
+  have huv : ContDiff ℝ 1 (u + v) := hu.add hv
+  rw [diag huv,add_first hu hv huv,symmetric hu huv,
+    symmetric hv huv,add_first hu hv hu,add_first hu hv hv,symmetric hv hu,diag hu]
   ring
 
 theorem T_sum {ι : Type} (s : Finset ι) (a : ι → ℝ) (v : ι → ℝ → ℝ)

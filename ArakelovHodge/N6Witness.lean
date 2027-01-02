@@ -177,7 +177,7 @@ theorem cell_witness (i j : Modes) :
   rw [← h]
   change pairing (p i) (q j) - 10 * pairing (r i) (r j) = _
   rw [hp',hs',value,entry]
-  simp only [P,Q,B,R,Rat.cast_div,Rat.cast_mul,Rat.cast_intCast,
+  simp only [P,Q,B,R,Rat.cast_div,Rat.cast_mul,Rat.cast_intCast,Rat.cast_add,Rat.cast_sub,Rat.cast_ofNat,
     Int.cast_sub, Int.cast_add, Int.cast_mul, Int.cast_ofNat]
   simp only [div_eq_mul_inv,mul_inv_rev]
   ring
