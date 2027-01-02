@@ -100,7 +100,11 @@ This repository carries the Mathlib obligations on the
   for every band supported on a translated strip of width at most $7/10$.
   [The four controls](ArakelovHodge/N6Signs.lean) impose no moment conditions.
   See the [AEC milestones](docs/n6.md#aec-research-roadmap). The general signs and
-  identification with arithmetic-site cycles are open. See the [N4 verification](docs/n4-acceptance.md).
+  identification with arithmetic-site cycles are open.
+  [The support filtration](ArakelovHodge/WeilLocal.lean) gives
+  `RiemannHypothesis ↔ ∀ a, RealizationOn (suppSpace a)`. For `2a < log 2` no prime
+  enters, and the realization on `suppSpace a` is equivalent to the archimedean
+  inequality `ArchPositivity a`, which is stated, not proved. See the [N4 verification](docs/n4-acceptance.md).
 
 ## Build / test
 
