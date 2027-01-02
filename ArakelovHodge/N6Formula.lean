@@ -99,10 +99,73 @@ theorem pot_eval (j : ℕ) (z : ℝ) : atZ (pot j) z = z^j * potential |z| := by
     push_cast
     ring
 
+private theorem power_split (n j : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (-1) 1) :
+    (∫ s in (-1:ℝ)..1, |z-s|^n * s^j) =
+      ∑ l ∈ range (n+1), (n.choose l : ℝ) * (-1)^l *
+        ((1-(-1)^n) * z^(n-l+(l+j+1)) +
+          ((-1)^n - (-1)^(l+j+1))*z^(n-l)) / ((l:ℝ)+j+1) := by
+  let g := fun s : ℝ => (z-s)^n * s^j
+  have he (a b : ℝ) : (∫ s in a..b, g s) =
+      ∑ l ∈ range (n+1), ((n.choose l : ℝ)*(-1)^l*z^(n-l)) *
+        ((b^(l+j+1)-a^(l+j+1))/((l:ℝ)+j+1)) := by
+    have hex (s : ℝ) : g s = ∑ l ∈ range (n+1),
+        ((n.choose l : ℝ)*(-1)^l*z^(n-l))*s^(l+j) := by
+      unfold g
+      rw [show z-s = -s+z by ring,add_pow,Finset.sum_mul]
+      apply sum_congr rfl
+      intro l _
+      rw [show -s = -1*s by ring, mul_pow, pow_add]
+      ring
+    simp_rw [hex]
+    rw [intervalIntegral.integral_finsetSum]
+    · simp only [intervalIntegral.integral_const_mul,integral_pow,Nat.cast_add]
+    · exact fun l _ => (continuous_const.mul (continuous_id.pow (l+j))).intervalIntegrable _ _
+  have hc : Continuous (fun s : ℝ => |z-s|^n*s^j) := by fun_prop
+  have h₁ : (∫ s in (-1:ℝ)..z, |z-s|^n*s^j) = ∫ s in (-1:ℝ)..z, g s := by
+    apply intervalIntegral.integral_congr
+    intro s hs
+    rw [Set.uIcc_of_le hz.1] at hs
+    rw [abs_of_nonneg (sub_nonneg.mpr hs.2)]; rfl
+  have h₂ : (∫ s in z..1, |z-s|^n*s^j) = (-1:ℝ)^n * ∫ s in z..1, g s := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro s hs
+    rw [Set.uIcc_of_le hz.2] at hs
+    rw [abs_of_nonpos (sub_nonpos.mpr hs.1),show -(z-s) = -1*(z-s) by ring,mul_pow]
+    unfold g
+    ring
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable (-1) z)
+    (hc.intervalIntegrable z 1),h₁,h₂,he,he,Finset.mul_sum,← sum_add_distrib]
+  apply sum_congr rfl
+  intro l _
+  rw [one_pow, pow_add z (n-l) (l+j+1)]
+  ring
+
+theorem conv_eval (j : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (-1) 1) :
+    atZ (conv j) z = 7/20 * ∫ s in (-1:ℝ)..1,
+      FirstReturnKernel.model (7/20 * |z-s|) * s^j := by
+  have he (s : ℝ) : FirstReturnKernel.model (7/20 * |z-s|) * s^j =
+      ∑ n ∈ range coeff.length, ((coeff[n]! : ℝ)*(7/20)^n) * (|z-s|^n*s^j) := by
+    change (∑ n ∈ range coeff.length, (coeff[n]! : ℝ)*(7/20*|z-s|)^n)*s^j = _
+    rw [Finset.sum_mul]
+    apply sum_congr rfl
+    intro n _
+    rw [mul_pow]
+    ring
+  simp_rw [he]
+  have hi (n : ℕ) : Continuous (fun s : ℝ => ((coeff[n]! : ℝ)*(7/20)^n) * (|z-s|^n*s^j)) := by
+    exact continuous_const.mul (by fun_prop)
+  rw [intervalIntegral.integral_finsetSum (fun n _ => (hi n).intervalIntegrable _ _),
+    Finset.mul_sum,conv,at_sm]
+  apply sum_congr rfl
+  intro n _
+  rw [intervalIntegral.integral_const_mul,power_split n j hz,Finset.mul_sum,Finset.mul_sum,at_sm]
+  apply sum_congr rfl
+  intro l _
+  simp only [term,at_add,at_mon]
+  push_cast
+  rw [pow_succ (7/20:ℝ) n]
+  ring
+
 end
 end WeilF1.LogarithmicMoments.Table.Formula
-
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 8192 in
-theorem WeilF1.LogarithmicMoments.Table.Formula.sample :
-    WeilF1.LogarithmicMoments.Table.Formula.check 32 := by decide +kernel

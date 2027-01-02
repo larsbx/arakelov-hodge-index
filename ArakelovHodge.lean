@@ -68,3 +68,4 @@ import ArakelovHodge.N6Witness
 import ArakelovHodge.N6Span
 import ArakelovHodge.N6Parity
 import ArakelovHodge.N6Formula
+import ArakelovHodge.N6Operator
