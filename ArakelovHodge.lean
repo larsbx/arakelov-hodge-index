@@ -64,6 +64,7 @@ import ArakelovHodge.FirstReturnExactEven
 import ArakelovHodge.FirstReturnExactOdd
 import ArakelovHodge.N6Table
 import ArakelovHodge.N6Integral
-import ArakelovHodge.N6Check
 import ArakelovHodge.N6Witness
 import ArakelovHodge.N6Span
+import ArakelovHodge.N6Parity
+import ArakelovHodge.N6Formula

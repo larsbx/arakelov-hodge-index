@@ -18,7 +18,7 @@ set_option maxHeartbeats 4000000 in
 theorem sizes : ∀ i : Fin 33,
     basis[i.val]!.length = i.val+1 ∧ charge[i.val]!.length = i.val+1 ∧
     project[i.val]!.length ≤ 33 ∧ response[i.val]!.length ≤ 57 ∧
-    basis[i.val]![i.val]! ≠ 0 := by decide +kernel
+    (basis[i.val]!)[i.val]! ≠ 0 := by decide +kernel
 
 theorem sub_len (a b : List ℤ) : (sub a b).length = max a.length b.length := by
   induction a generalizing b with
@@ -97,7 +97,8 @@ theorem low_entry (i j : Modes) :
       fun t => (if t ∈ J then f t else f t - g t) / (den:ℝ)^2 := by
     funext t
     unfold p q piece f g rowP
-    split <;> simp only [ev_sub] <;> ring
+    simp only [ev_sub]
+    split <;> ring
   unfold pairing
   rw [he]
   refine ⟨h.1.div_const _, ?_⟩
@@ -145,7 +146,8 @@ theorem dens_eval (a b c d : List ℤ) (t : ℝ) :
     ((densPoly a b c d).map (algebraMap ℚ ℝ)).eval (coord t) =
       rowP a t / den * (rowP b t / den) -
       10 * (rowP c t / den * (rowP d t / den)) := by
-  simp [densPoly, eval_ip, rowP, div_eq_mul_inv]
+  simp only [densPoly, Polynomial.map_mul, Polynomial.map_sub, map_C, eval_mul, eval_sub, eval_C, eval_ip, rowP]
+  simp [div_eq_mul_inv]
   <;> ring
 
 theorem cell_witness (i j : Modes) :
@@ -169,6 +171,7 @@ theorem cell_witness (i j : Modes) :
   have hi : IntegrableOn (density p q r i j) (Icc 0 width) := hp.sub (hs.const_mul _)
   have h := cells_integral hi a b a hl hm hr
   unfold density at h
+  unfold I at hp hs
   rw [integral_sub hp (hs.const_mul 10), integral_const_mul] at h
   apply (Rat.cast_injective (K := ℝ))
   rw [← h]
