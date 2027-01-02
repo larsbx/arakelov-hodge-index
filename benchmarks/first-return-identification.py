@@ -94,6 +94,41 @@ def response(p):
     return {i: v for i, v in enumerate(out) if v}
 
 
+def combine(p, scale, q):
+    """p + scale*q with sparse coefficients."""
+    out = dict(p)
+    for i, v in q.items():
+        out[i] = out.get(i, Q(0)) + scale*v
+    return {i: v for i, v in out.items() if v}
+
+
+def product(p, q):
+    out = {}
+    for i, a in p.items():
+        for j, b in q.items():
+            out[i+j] = out.get(i+j, Q(0)) + a*b
+    return out
+
+
+@cache
+def cell_power(a, b, j):
+    # Same physical endpoints and Jacobian as FirstReturnCells.cellQ.
+    return D * ((b/D-1)**(j+1) - (a/D-1)**(j+1)) / (j+1)
+
+
+def cell(a, b, coefficients):
+    return sum(c * cell_power(a, b, j) for j, c in coefficients.items())
+
+
+def cell_value(p, q, residual, i, j):
+    def density(k):
+        return combine(product(p[i], q[k][j]), -1/ALPHA,
+                       product(residual[k][i], residual[k][j]))
+    edge, middle = density(0), density(1)
+    a, b = Q(7, 1000), Q(693, 1000)
+    return cell(Q(0), a, edge) + cell(a, b, middle) + cell(b, 2*D, edge)
+
+
 def run():
     model = (ROOT / "FirstReturnKernel.lean").read_text()
     coeff = re.search(r"def model .*?evaluate \[(.*?)\] x", model).group(1)
@@ -107,6 +142,15 @@ def run():
         require(all(k % 2 == i % 2 for k in R[i]), "response parity")
     A = [[inner(p, r) - PRIME*inner(p, q, True) for q, r in zip(P, R)] for p in P]
     require(A == list(map(list, zip(*A))), "asymmetric lift form")
+    responses = [[combine(r, -PRIME, p) for r, p in zip(R, P)], R]
+    projected_columns = []
+    for j in range(N):
+        pj = {}
+        for i, p in enumerate(P):
+            pj = combine(pj, A[i][j]/M[i], p)
+        projected_columns.append(pj)
+    residuals = [[combine(q, -1, proj) for q, proj in zip(row, projected_columns)]
+                 for row in responses]
     for name, parity in (("Even", 0), ("Odd", 1)):
         idx = range(parity, N, 2)
         C, E = (box(name, key, len(idx)) for key in ("center", "radii"))
@@ -128,6 +172,8 @@ def run():
                 if i == j:
                     require(residual >= 0, "negative squared norm")
                 exact = A[i][j] - residual/ALPHA
+                require(cell_value(P, responses, residuals, i, j) == exact,
+                        (name, i, j, "physical cell witness"))
                 require(values[pos] == exact, (name, i, j, "exact entry"))
                 pos += 1
                 require(0 <= E[a][b] <= Q(1, 2**42), "precision")

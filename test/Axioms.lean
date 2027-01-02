@@ -291,3 +291,5 @@ import ArakelovHodge
 #print axioms WeilF1.LogarithmicMoments.cells_integral
 #print axioms WeilF1.FirstReturnArithmetic.Even.exact_psd
 #print axioms WeilF1.FirstReturnArithmetic.Odd.exact_psd
+#print axioms WeilF1.LogarithmicMoments.identify_block
+#print axioms WeilF1.LogarithmicMoments.exact_enclosures

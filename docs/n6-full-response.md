@@ -194,3 +194,27 @@ sign on the widest strip, hence on every translate of all four widths by
 restriction. The argument uses a separate arithmetic checker. The Lean
 theorem for unrestricted rows still needs the specialization of the
 polynomial response and the exact block enclosures inside Lean.
+
+## What the kernel checks
+
+| Result | Scope |
+| --- | --- |
+| [comparison_le_defect](../ArakelovHodge/FirstReturnDefect.lean) | Every smooth band row supported on the physical strip at the origin |
+| [high_gap](../ArakelovHodge/FirstReturnGap.lean) | Every continuous row Lipschitz on the strip and annihilating powers 0 through 32 |
+| [high_strip_sign](../ArakelovHodge/FirstReturnDefect.lean) | All translates and widths through 7/10 for those vanishing moments, including [the four controls](../test/FullStripCertificate.lean) |
+| [projected_form](../ArakelovHodge/FirstReturnProjection.lean) | The joint allowance and parity decomposition for integrable column products with the specified reflection and symmetry laws |
+| [Even.exact_psd](../ArakelovHodge/FirstReturnExactEven.lean) and [Odd.exact_psd](../ArakelovHodge/FirstReturnExactOdd.lean) | The exact rational entries cast to real matrices, checked against the original boxes |
+| [cells_integral](../ArakelovHodge/FirstReturnCells.lean) and [exact_enclosures](../ArakelovHodge/FirstReturnTransfer.lean) | Three open-cell polynomial identities per density plus a rational integral equality imply the two analytic enclosures |
+| [projected_defect](../ArakelovHodge/FirstReturnTransfer.lean) | The sign given the projected expansion and column evidence |
+
+The remaining specialization has two parts. First, construct the shifted
+Legendre family and its projected responses in Lean, prove coverage and
+the quadratic expansion for arbitrary rows, and check the column laws.
+Second, supply the polynomial identities and rational cell sums required
+by `CellWitness` for that family. The Python check performs both the
+projection subtraction and a second integration of the adjusted density
+on the three physical cells. It checks the resulting exact entries against
+both upper triangles in Lean. A successful replay does not construct a
+Lean term of type `CellWitness`. The four unrestricted signs therefore
+have a derivation with external exact arithmetic, while the kernel-only
+result for those widths is restricted to vanishing moments.

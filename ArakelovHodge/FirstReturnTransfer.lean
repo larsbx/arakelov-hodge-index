@@ -1,3 +1,6 @@
+import ArakelovHodge.FirstReturnExactEven
+import ArakelovHodge.FirstReturnExactOdd
+import ArakelovHodge.FirstReturnCells
 import ArakelovHodge.FirstReturnProjection
 import ArakelovHodge.FirstReturnDefect
 
@@ -5,6 +8,48 @@ open Set MeasureTheory Matrix
 namespace WeilF1.LogarithmicMoments
 noncomputable section
 open FirstReturnArithmetic
+
+/-- A single adjusted entry, before integration. -/
+def density (p q r : Modes → ℝ → ℝ) (i j : Modes) (t : ℝ) :=
+  p i t * q j t - 10 * (r i t * r j t)
+
+/-- Cell coefficients and an exact arithmetic equality, with no real
+matrix enclosure premise. The two jumps may have either endpoint value. -/
+def CellWitness (f : ℝ → ℝ) (v : ℚ) : Prop :=
+  ∃ l m r : List ℚ,
+    (∀ t ∈ Ioo 0 (7/1000), f t = centred l (coord t)) ∧
+    (∀ t ∈ Ioo (7/1000) (693/1000), f t = centred m (coord t)) ∧
+    (∀ t ∈ Ioo (693/1000) width, f t = centred r (coord t)) ∧
+    cellsQ l m r = v
+
+theorem identify_block {n : ℕ} {p q r : Modes → ℝ → ℝ}
+    (hpq : ∀ i j, IntegrableOn (fun t => p i t * q j t) (Icc 0 width))
+    (hrr : ∀ i j, IntegrableOn (fun t => r i t * r j t) (Icc 0 width))
+    (ι : Fin n → Modes) (B : GramBox.Mat n)
+    (hw : ∀ i j, CellWitness (density p q r (ι i) (ι j)) (B i j)) :
+    (adjusted p q r).submatrix ι ι = Matrix.of fun i j => (B i j : ℝ) := by
+  ext i j
+  obtain ⟨a,b,c,hl,hm,hr,hv⟩ := hw i j
+  have hi : IntegrableOn (density p q r (ι i) (ι j)) (Icc 0 width) :=
+    (hpq _ _).sub ((hrr _ _).const_mul 10)
+  have h := cells_integral hi a b c hl hm hr
+  unfold density at h
+  rw [integral_sub (hpq (ι i) (ι j)) ((hrr (ι i) (ι j)).const_mul 10),
+    integral_const_mul, hv] at h
+  exact h
+
+theorem exact_enclosures {p q r : Modes → ℝ → ℝ}
+    (hpq : ∀ i j, IntegrableOn (fun t => p i t * q j t) (Icc 0 width))
+    (hrr : ∀ i j, IntegrableOn (fun t => r i t * r j t) (Icc 0 width))
+    (he : ∀ i j, CellWitness (density p q r (.inl i) (.inl j)) (Even.exactQ i j))
+    (ho : ∀ i j, CellWitness (density p q r (.inr i) (.inr j)) (Odd.exactQ i j)) :
+    GramBox.Encloses Even.center Even.radii
+      ((adjusted p q r).submatrix (Sum.inl : Fin 17 → Modes) Sum.inl) ∧
+    GramBox.Encloses Odd.center Odd.radii
+      ((adjusted p q r).submatrix (Sum.inr : Fin 16 → Modes) Sum.inr) := by
+  rw [identify_block hpq hrr Sum.inl Even.exactQ he,
+    identify_block hpq hrr Sum.inr Odd.exactQ ho]
+  exact ⟨Even.exact_enclosed, Odd.exact_enclosed⟩
 
 /-- A sufficient test for the actual defect on a given strip row. -/
 theorem projected_defect {F : Geometry.Plane.Band} (hf : F ∈ Geometry.Plane.strip 0 width)

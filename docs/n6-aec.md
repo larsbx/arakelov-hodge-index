@@ -118,9 +118,11 @@ the Lean Gram-box decisions can be replayed independently.
 | High space | Mesh floor $643/5000$ after the regular charge, gap rounded down to $1/10$ |
 | Box arithmetic | 42 fractional bits for centres, factors and radii, 17 even and 16 odd coordinates |
 | Reserve | $1/100000$ in the Gram reconstruction. The error test spends this reserve, so it does not give that spectral margin. |
-| Size | 545 ordered entries each for centres, radii and factors. The independent replay reports the generated Lean file size in UTF-8 bytes. |
+| Size | 545 ordered entries each for centres, radii and factors. The Gram file uses 32,866 UTF-8 bytes. The additional exact triangles store 153 even and 136 odd entries. The replay reports both source sizes separately. |
 | Controls | Symmetry, normalization, parity, enclosure and one shifted diagonal centre in each block |
 | Scope | Three narrower widths by restriction and translation. No additional search attempts or independent certificates. |
+
+The submitted rational triangles are part of the witness cost. The checker recomputes every triangle entry by projection subtraction and three-cell integration before accepting the values. No arithmetic result from the Python process is imported as an axiom.
 
 The [analytic derivation](n6-full-response.md#identifying-the-blocks-by-exact-integration)
 and the independent rational replay use the full joint Gram. The earlier
