@@ -78,7 +78,7 @@ theorem at_cast (a : List ℤ) (z : ℝ) :
   | cons c cs ih =>
     rw [List.map_cons,atZ,ev,ih]
     push_cast
-    <;> rfl
+    rfl
 
 theorem T_row (a : List ℤ) {t : ℝ} (ht : t ∈ Table.I) :
     Operator.T (rowP a) t = atZ (combine a) (coord t) - edge |coord t| * rowP a t := by
@@ -90,7 +90,7 @@ theorem T_row (a : List ℤ) {t : ℝ} (ht : t ∈ Table.I) :
   rw [T_mon j ht]
   by_cases hj : a[j]! = 0
   · simp [hj,atZ]
-  · rw [if_neg hj,at_scale]
+  · rw [ite_eq_right hj,at_scale]
     push_cast
     ring
 
@@ -122,9 +122,9 @@ theorem apply_col (i : Modes) (hc : Formula.check (deg i)) {t : ℝ} (ht : t ∈
     piece, show rowP (sub (Q i) (B i)) t = rowP (Q i) t - rowP (B i) t from ev_sub _ _ _,
     hb,edge]
   by_cases h : 49/50 < |coord t|
-  · rw [if_pos h,if_neg (show t ∉ J from fun h' => (hj.mp h') h)]
+  · rw [ite_eq_left h,ite_eq_right (show t ∉ J from fun h' => (hj.mp h') h)]
     ring
-  · rw [if_neg h,if_pos (hj.mpr h)]
+  · rw [ite_eq_right h,ite_eq_left (hj.mpr h)]
     ring
 
 end

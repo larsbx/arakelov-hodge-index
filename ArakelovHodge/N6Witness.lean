@@ -39,6 +39,7 @@ theorem lengths (i : Modes) : (P i).length ≤ 33 ∧ (Q i).length ≤ 57 ∧
     (B i).length ≤ 33 ∧ (R i).length ≤ 57 ∧ (sub (R i) (B i)).length ≤ 57 := by
   have h := sizes ⟨deg i, deg_lt i⟩
   have hi := deg_lt i
+  dsimp only at h
   simp only [P,Q,R,B,sub_len]
   omega
 
