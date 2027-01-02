@@ -2,6 +2,8 @@ import ArakelovHodge.N6Blocks
 import ArakelovHodge.N6Expansion
 import ArakelovHodge.N6Images
 import ArakelovHodge.N6Legendre
+import ArakelovHodge.N6Span
+import ArakelovHodge.N6Parity
 
 namespace WeilF1.LogarithmicMoments.Table
 open Geometry.Plane

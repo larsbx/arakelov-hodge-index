@@ -70,3 +70,4 @@ import ArakelovHodge.N6Formula
 import ArakelovHodge.N6Operator
 import ArakelovHodge.N6Response
 import ArakelovHodge.N6Legendre
+import ArakelovHodge.N6Expansion

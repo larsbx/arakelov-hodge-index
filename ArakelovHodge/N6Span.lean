@@ -60,7 +60,7 @@ theorem coord_mem_span (n : ℕ) (hn : n < 33) : (fun t => coord t ^ n) ∈ span
     have hh := peel (P i) 0 (deg i) hs.1 (by intro j hj; apply ih j (by omega); omega)
     simp only [pow_zero,one_mul,zero_add] at hh
     let c := ((P i)[deg i]! : ℝ)
-    have hc : c ≠ 0 := by exact_mod_cast (show (P i)[deg i]! ≠ 0 from hs.2.2.2.2)
+    have hc : c ≠ 0 := by unfold c; exact_mod_cast (show (P i)[deg i]! ≠ 0 from hs.2.2.2.2)
     have hd := spanP.smul_mem c⁻¹ (spanP.sub_mem (col_mem i) hh)
     convert hd using 1
     ext t
@@ -109,9 +109,10 @@ theorem cover (f : ℝ → ℝ) (hf : Continuous f) :
     simp only [Pi.smul_apply,smul_eq_mul]
     ring
   have hi (i : Fin 33) : IntegrableOn (fun t : ℝ => y i * (t^k * t^i.val)) I :=
-    ((continuous_id.pow k).mul (continuous_id.pow i.val)).integrableOn_Icc.const_mul _
+    (show Continuous (fun t : ℝ => y i * (t^k * t^i.val)) by fun_prop).integrableOn_Icc
   simp_rw [h]
-  rw [integral_sub ((hf.mul (continuous_id.pow k)).integrableOn_Icc)
+  have hf' : IntegrableOn (fun t => f t * t^k) I := (hf.mul (continuous_id.pow k)).integrableOn_Icc
+  rw [integral_sub hf'
     (integrable_finsetSum _ fun i _ => hi i), integral_finsetSum _ (fun i _ => hi i),
     sub_eq_zero]
   change b ⟨k,hk⟩ = _

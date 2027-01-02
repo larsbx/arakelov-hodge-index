@@ -34,9 +34,9 @@ theorem change_coord (g : ℝ → ℝ) :
   norm_num [width]
 
 theorem T_mon (j : ℕ) {t : ℝ} (ht : t ∈ Table.I) :
-    T (monRow j) t = atZ (Formula.image j) (coord t) - edge |coord t| * monRow j t := by
+    Operator.T (monRow j) t = atZ (Formula.image j) (coord t) - edge |coord t| * monRow j t := by
   let z := coord t
-  have hz : z ∈ Icc (-1) 1 := abs_le.mp (coord_mem ht).2
+  have hz : z ∈ Set.Icc (-1) 1 := abs_le.mp (coord_mem ht).2
   have hd (s : ℝ) : |t-s| = 7/20 * |z-coord s| := by
     rw [show t-s = 7/20 * (z-coord s) by unfold z coord width; ring,abs_mul,
       abs_of_pos (by norm_num : (0:ℝ)<7/20)]
@@ -56,7 +56,7 @@ theorem T_mon (j : ℕ) {t : ℝ} (ht : t ∈ Table.I) :
     simp_rw [hd]
     exact (change_coord (fun y => FirstReturnKernel.model (7/20*|z-y|)*y^j)).trans
       (conv_eval j hz).symm
-  rw [T,show flux (monRow j) t = fun s => dd (monRow j) t s + ker (monRow j) t s from rfl,
+  rw [Operator.T,show flux (monRow j) t = fun s => dd (monRow j) t s + ker (monRow j) t s from rfl,
     integral_add (dd_int (smooth_mon j) ht) (ker_cont (smooth_mon j).continuous t).integrableOn_Icc,
     Formula.image,at_add,at_add,singular_eval j hz,pot_eval]
   change (∫ s in Table.I, dd (monRow j) t s) + (∫ s in Table.I, ker (monRow j) t s) + _ = _
@@ -72,7 +72,7 @@ theorem smooth_rowP (a : List ℤ) : ContDiff ℝ 1 (rowP a) := by
 
 
 theorem at_cast (a : List ℤ) (z : ℝ) :
-    atZ (a.map (fun c => (c:ℚ))) z = ev a z := by
+    atZ (a.map (fun c : ℤ => (c:ℚ))) z = ev a z := by
   induction a with
   | nil => rfl
   | cons c cs ih =>
@@ -81,7 +81,7 @@ theorem at_cast (a : List ℤ) (z : ℝ) :
     <;> rfl
 
 theorem T_row (a : List ℤ) {t : ℝ} (ht : t ∈ Table.I) :
-    T (rowP a) t = atZ (combine a) (coord t) - edge |coord t| * rowP a t := by
+    Operator.T (rowP a) t = atZ (combine a) (coord t) - edge |coord t| * rowP a t := by
   have h : rowP a = fun u => ∑ j ∈ range a.length, (a[j]! : ℝ)*monRow j u :=
     funext fun u => ev_as_sum a (coord u)
   rw [h,T_sum _ _ monRow smooth_mon ht,combine,at_sm,Finset.mul_sum,← Finset.sum_sub_distrib]
@@ -96,12 +96,12 @@ theorem T_row (a : List ℤ) {t : ℝ} (ht : t ∈ Table.I) :
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 8192 in
-theorem charge_eq : ∀ i : Fin 33, charge[i.val]!.map (fun c => (c:ℚ)) =
-    scale (491/1000) (basis[i.val]!.map (fun c => (c:ℚ))) := by decide +kernel
+theorem charge_eq : ∀ i : Fin 33, charge[i.val]!.map (fun c : ℤ => (c:ℚ)) =
+    scale (491/1000) (basis[i.val]!.map (fun c : ℤ => (c:ℚ))) := by decide +kernel
 
 theorem apply_col (i : Modes) (hc : Formula.check (deg i)) {t : ℝ} (ht : t ∈ Table.I) :
-    T (p i) t = q i t := by
-  have he (a : List ℤ) : rowP a t = atZ (a.map (fun c => (c:ℚ))) (coord t) :=
+    Operator.T (p i) t = q i t := by
+  have he (a : List ℤ) : rowP a t = atZ (a.map (fun c : ℤ => (c:ℚ))) (coord t) :=
     (at_cast a _).symm
   have hb : rowP (B i) t = 491/1000 * rowP (P i) t := by
     rw [he,he]
@@ -112,7 +112,7 @@ theorem apply_col (i : Modes) (hc : Formula.check (deg i)) {t : ℝ} (ht : t ∈
   have hj : t ∈ J ↔ ¬49/50 < |coord t| := by
     rw [not_lt,abs_le]
     unfold J coord width
-    simp only [mem_Icc]
+    simp only [Set.mem_Icc]
     constructor <;> rintro ⟨h₁,h₂⟩ <;> constructor <;> linarith
   have hq : atZ (combine (P i)) (coord t) = rowP (Q i) t := by
     rw [he]

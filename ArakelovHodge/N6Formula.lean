@@ -42,7 +42,7 @@ def conv (j : ℕ) := sm (fun n => sm (term j n) (n+1)) coeff.length
 def image (j : ℕ) := add (add (singular j) (pot j)) (conv j)
 def combine (a : List ℤ) := sm (fun j => if a[j]! = 0 then [] else
     scale (a[j]! : ℚ) (image j)) a.length
-abbrev check (n : ℕ) := combine basis[n]! = response[n]!.map (fun c => (c:ℚ))
+abbrev check (n : ℕ) := combine basis[n]! = response[n]!.map (fun c : ℤ => (c:ℚ))
 
 noncomputable section
 def atZ : L → ℝ → ℝ
