@@ -18,7 +18,7 @@ theorem widest (F : Band) (hf : F ∈ strip 0 width) : 0 ≤ defect F := by
   have hu : ContDiff ℝ 1 (row F - mix x p) := hc.sub (smooth_mix x)
   obtain ⟨L,_,hL⟩ := Operator.lip hu
   obtain ⟨hp,hq,hr⟩ := all_parity
-  exact projected_defect hf hp hq hr (low_symm column_checks)
+  exact projected_defect (u := row F - mix x p) (L := L) hf hp hq hr (low_symm column_checks)
     (fun i j => (low_entry i j).1) (fun i j => (residual_entry i j).1)
     blocks.1 blocks.2 x hu.continuous hL hm (mix_sq x) (mix_int hu.continuous x)
     (projected_expansion column_checks x hc hm)
@@ -32,7 +32,9 @@ theorem four_signs (a : ℝ) :
     (∀ F ∈ strip a (693/1000), 0 ≤ defect F) ∧
     (∀ F ∈ strip a (694/1000), 0 ≤ defect F) ∧
     (∀ F ∈ strip a (7/10), 0 ≤ defect F) :=
-  ⟨fun _ => strip_sign (by norm_num), fun _ => strip_sign (by norm_num),
-    fun _ => strip_sign (by norm_num), fun _ => strip_sign (by norm_num)⟩
+  ⟨fun _ hf => strip_sign (b := 69/100) (by norm_num) hf,
+    fun _ hf => strip_sign (b := 693/1000) (by norm_num) hf,
+    fun _ hf => strip_sign (b := 694/1000) (by norm_num) hf,
+    fun _ hf => strip_sign (b := 7/10) le_rfl hf⟩
 
 end WeilF1.LogarithmicMoments.Table

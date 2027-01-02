@@ -26,6 +26,7 @@ theorem form_col (h : ∀ i, Formula.check (deg i)) (i j : Modes) :
   change (∫ t in Table.I, p i t * q j t) = ∫ t in Table.I, p i t * Operator.T (p j) t
   apply setIntegral_congr_fun measurableSet_Icc
   intro t ht
+  dsimp only
   rw [apply_col j (h j) ht]
 
 theorem low_symm (h : ∀ i, Formula.check (deg i)) : (entries p q).IsSymm := by
@@ -133,6 +134,7 @@ theorem mixed (h : ∀ i, Formula.check (deg i)) (x : Modes → ℝ)
     _ = ∫ t in Table.I, u t * mix x r t + u t * lowPart x t := by
       apply setIntegral_congr_fun measurableSet_Icc
       intro t ht
+      dsimp only
       rw [he ht,mul_add]
     _ = _ := by rw [integral_add (mix_int hu x) hi', hz,add_zero]
 
@@ -148,6 +150,7 @@ theorem projected_expansion (h : ∀ i, Formula.check (deg i)) (x : Modes → �
     change (∫ t in Table.I, mix x p t * Operator.T (mix x p) t) = ∫ t in Table.I, mix x p t * mix x q t
     apply setIntegral_congr_fun measurableSet_Icc
     intro t ht
+    dsimp only
     rw [apply_mix h x ht]
   rw [sub_add_cancel,he,mixed h x hu.continuous hm] at hs
   exact hs
