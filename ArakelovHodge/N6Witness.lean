@@ -173,7 +173,7 @@ theorem cell_witness (i j : Modes) :
   unfold density at h
   unfold I at hp hs
   rw [integral_sub hp (hs.const_mul 10), integral_const_mul] at h
-  apply (Rat.cast_injective (K := ℝ))
+  apply (Rat.cast_injective (α := ℝ))
   rw [← h]
   change pairing (p i) (q j) - 10 * pairing (r i) (r j) = _
   rw [hp',hs',value,entry]
