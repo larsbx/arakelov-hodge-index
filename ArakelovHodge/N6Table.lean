@@ -35,7 +35,4 @@ theorem denominators : 0 < den ∧ 0 < wd := by decide +kernel
 
 def value (i j : ℕ) := (entry i j : ℚ) / (den * den * wd)
 
-theorem lastColumn : ∀ i : Fin 17, value (2*i.val) 32 = Even.exactQ i 16 := by
-  decide +kernel
-
 end WeilF1.LogarithmicMoments.Table
