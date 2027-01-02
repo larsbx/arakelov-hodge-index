@@ -13,7 +13,7 @@ def spanP : Submodule ℝ (ℝ → ℝ) where
     exact ⟨x+y, by ext t; simp [mix,add_mul,Finset.sum_add_distrib]⟩
   smul_mem' := by
     rintro a _ ⟨x,rfl⟩
-    exact ⟨a • x, by ext t; simp [mix,Finset.mul_sum,mul_assoc]⟩
+    exact ⟨a • x, by ext t; simp only [mix,Pi.smul_apply,smul_eq_mul,Finset.mul_sum,mul_assoc]⟩
 
 theorem col_mem (i : Modes) : rowP (P i) ∈ spanP := by
   have h : p i ∈ spanP := by
@@ -41,19 +41,20 @@ private theorem peel (a : List ℤ) (k n : ℕ) (hl : a.length = n+1)
     | zero =>
       have : cs = [] := List.length_eq_zero_iff.mp (by simpa using hl)
       subst cs
-      simpa [rowP,ev,mul_comm] using spanP.zero_mem
+      simp [rowP,ev,mul_comm]
+      exact spanP.zero_mem
     | succ n =>
       have hh := ih (k+1) n (by simpa using hl) (by intro j hj; apply h; omega)
       have hc := spanP.smul_mem (c:ℝ) (h k (by omega))
       convert spanP.add_mem hc hh using 1
       ext t
       simp only [Pi.add_apply, Pi.smul_apply,smul_eq_mul,rowP,ev,
-        show k+1+n = k+n.succ by omega, List.getElem!_cons_succ, pow_succ]
+        show k+1+n = k+(n+1) by omega, List.getElem!_cons_succ, pow_succ]
       ring
 
 theorem coord_mem_span (n : ℕ) (hn : n < 33) : (fun t => coord t ^ n) ∈ spanP := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     obtain ⟨i,rfl⟩ := deg_onto hn
     have hs := sizes ⟨deg i,deg_lt i⟩
     have hh := peel (P i) 0 (deg i) hs.1 (by intro j hj; apply ih j (by omega); omega)
@@ -82,6 +83,8 @@ theorem physical_mem (n : ℕ) (hn : n < 33) : (fun t : ℝ => t ^ n) ∈ spanP 
   exact spanP.sum_mem fun i hi => spanP.smul_mem _ (coord_mem_span i
     (by have := Finset.mem_range.mp hi; omega))
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1200000 in
 open Geometry.Plane in
 theorem cover (f : ℝ → ℝ) (hf : Continuous f) :
     ∃ x : Modes → ℝ, ∀ k < 33, (∫ t in I, (f t - mix x p t) * t^k) = 0 := by
@@ -100,7 +103,7 @@ theorem cover (f : ℝ → ℝ) (hf : Continuous f) :
   have h (t : ℝ) : (f t - mix x p t)*t^k =
       f t*t^k - ∑ i : Fin 33, y i * (t^k * t^i.val) := by
     rw [hx,Finset.sum_apply,sub_mul,Finset.sum_mul]
-    congr 1
+    apply congrArg (fun r : ℝ => f t*t^k - r)
     apply Finset.sum_congr rfl
     intro i _
     simp only [Pi.smul_apply,smul_eq_mul]

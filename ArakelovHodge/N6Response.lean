@@ -34,7 +34,7 @@ theorem change_coord (g : ℝ → ℝ) :
   norm_num [width]
 
 theorem T_mon (j : ℕ) {t : ℝ} (ht : t ∈ Table.I) :
-    T (monRow j) t = atZ (image j) (coord t) - edge |coord t| * monRow j t := by
+    T (monRow j) t = atZ (Formula.image j) (coord t) - edge |coord t| * monRow j t := by
   let z := coord t
   have hz : z ∈ Icc (-1) 1 := abs_le.mp (coord_mem ht).2
   have hd (s : ℝ) : |t-s| = 7/20 * |z-coord s| := by
@@ -58,7 +58,7 @@ theorem T_mon (j : ℕ) {t : ℝ} (ht : t ∈ Table.I) :
       (conv_eval j hz).symm
   rw [T,show flux (monRow j) t = fun s => dd (monRow j) t s + ker (monRow j) t s from rfl,
     integral_add (dd_int (smooth_mon j) ht) (ker_cont (smooth_mon j).continuous t).integrableOn_Icc,
-    image,at_add,at_add,singular_eval j hz,pot_eval]
+    Formula.image,at_add,at_add,singular_eval j hz,pot_eval]
   change (∫ s in Table.I, dd (monRow j) t s) + (∫ s in Table.I, ker (monRow j) t s) + _ = _
   rw [hs,hk,weight]
   unfold monRow z

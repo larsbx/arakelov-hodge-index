@@ -48,15 +48,11 @@ The Gram of the model retains correlations. The second term accounts for
 the pointwise approximation errors.
 
 The sign follows if a rational box certifies that the lift matrix with
-the joint allowance subtracted is positive semidefinite. At the benchmark
-widths, numerical results on two columns are available. Certified
-enclosures over the spanning lift family, and accepted full matrix
-certificates on both sides of $\log 2$, are still required.
-
-A single certified matrix at the origin for the widest proposed strip
-would suffice. Translation leaves the defect unchanged, and restriction
-to a narrower strip preserves nonnegativity. In particular, the width
-$7/10$ would cover the three narrower benchmark widths and every translate.
+the joint allowance subtracted is positive semidefinite. The two-column benchmark illustrates this
+criterion. For the proof below we use a lower comparison on a full
+33-dimensional polynomial space. Translation leaves the defect unchanged
+and restriction preserves nonnegativity, so one certificate at the origin
+for width $7/10$ covers all four controls.
 
 ## A rational comparison at width 7/10
 
@@ -93,8 +89,7 @@ rational edges.
 The two parity blocks have sizes 17 and 16. The replay constructs Gram
 boxes with a diagonal reserve of $1/100000$.
 [FirstReturnArithmetic.lean](../ArakelovHodge/FirstReturnArithmetic.lean)
-checks both boxes via the Lean kernel. The following calculations explain how to use the boxes and distinguish
-the exact arithmetic replay from the remaining Lean obligations.
+checks both boxes via the Lean kernel. The calculations below explain how the analytic forms enter the boxes.
 
 ## From the actual defect to the comparison
 
@@ -189,11 +184,9 @@ centres and radii. Symmetry reduces the 545 same-parity entries to
 mixed-parity entries. The two diagonal mutations move a centre by three
 units of the last dyadic place and must fail.
 
-Together these calculations give a computer-assisted argument for the
-sign on the widest strip, hence on every translate of all four widths by
-restriction. The argument uses a separate arithmetic checker. The Lean
-theorem for unrestricted rows still needs the specialization of the
-polynomial response and the exact block enclosures inside Lean.
+The independent computation checks the submitted arithmetic and the
+negative controls. The following proof also derives the entries from real
+integrals inside Lean.
 
 ## What the kernel checks
 
@@ -207,14 +200,46 @@ polynomial response and the exact block enclosures inside Lean.
 | [cells_integral](../ArakelovHodge/FirstReturnCells.lean) and [exact_enclosures](../ArakelovHodge/FirstReturnTransfer.lean) | Three open-cell polynomial identities per density plus a rational integral equality imply the two analytic enclosures |
 | [projected_defect](../ArakelovHodge/FirstReturnTransfer.lean) | The sign given the projected expansion and column evidence |
 
-The remaining specialization has two parts. First, construct the shifted
-Legendre family and its projected responses in Lean, prove coverage and
-the quadratic expansion for arbitrary rows, and check the column laws.
-Second, supply the polynomial identities and rational cell sums required
-by `CellWitness` for that family. The Python check performs both the
-projection subtraction and a second integration of the adjusted density
-on the three physical cells. It checks the resulting exact entries against
-both upper triangles in Lean. A successful replay does not construct a
-Lean term of type `CellWitness`. The four unrestricted signs therefore
-have a derivation with external exact arithmetic, while the kernel-only
-result for those widths is restricted to vanishing moments.
+## Specializing the proof to arbitrary rows
+
+[The recurrence](../ArakelovHodge/N6Legendre.lean) identifies the integer
+rows divided by their common denominator with $P_n(2t/b-1)$ for
+$0\le n\le32$. [Coverage](../ArakelovHodge/N6Span.lean) uses the nonzero
+leading coefficients and solves the ordinary moment Gram system.
+For every smooth row $f$ this produces a lift $v=\sum_i x_i p_i$ for which
+$u=f-v$ annihilates powers 0 through 32. Only $u$ enters the high-space
+estimate.
+
+[The operator](../ArakelovHodge/N6Operator.lean) integrates the divided
+difference and the regular kernel, then adds the potential. A Lipschitz
+bound controls the diagonal singularity. Swapping the two integration
+variables proves symmetry and identifies the diagonal with the comparison.
+[Monomial integration](../ArakelovHodge/N6Formula.lean) splits each absolute
+power at the evaluation point. [The response](../ArakelovHodge/N6Response.lean)
+applies that formula in the physical coordinate and subtracts the edge
+charge. [All 33 image identities](../ArakelovHodge/N6Images.lean) are
+checked by kernel reduction.
+
+Write $q_i=T p_i$ and $r_i=q_i-d_i$ for the submitted polynomial $d_i$.
+[The expansion](../ArakelovHodge/N6Expansion.lean) is
+\[
+ C(f)=\langle v,\sum_i x_i q_i\rangle+
+ 2\langle u,\sum_i x_i r_i\rangle+C(u).
+\]
+Only the degree bound on $d_i$ is needed to drop its pairing with $u$.
+The proof avoids any assumption that the submitted projection is optimal.
+
+[Cell witnesses](../ArakelovHodge/N6Witness.lean) supply the edge, middle
+and edge polynomial identities for $p_i q_j-10r_i r_j$. The integral
+equality follows by evaluating physical monomial moments with a common
+integer denominator. [The checks](../ArakelovHodge/N6Check.lean) cover
+every ordered same-parity entry, including both orientations.
+[The two enclosures](../ArakelovHodge/N6Blocks.lean) and reflection give
+the joint bound for arbitrary coefficients.
+
+[Table.strip_sign and Table.four_signs](../ArakelovHodge/N6Signs.lean)
+combine the bound with the high-space gap and the true defect comparison.
+For each translate the four widths are $69/100$, $693/1000$, $694/1000$
+and $7/10$. The conclusion is nonnegativity for all supported band rows.
+Larger widths and the global weak Hodge inequality remain open here.
+Neither RH nor Weil positivity enters the argument.

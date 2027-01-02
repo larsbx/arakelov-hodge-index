@@ -126,7 +126,7 @@ private theorem power_split (n j : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (-1) 1) :
     intro s hs
     rw [Set.uIcc_of_le hz.1] at hs
     dsimp only
-    rw [abs_of_nonneg (sub_nonneg.mpr hs.2)]; rfl
+    rw [abs_of_nonneg (sub_nonneg.mpr hs.2)]
   have h₂ : (∫ s in z..1, |z-s|^n*s^j) = (-1:ℝ)^n * ∫ s in z..1, g s := by
     rw [← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr

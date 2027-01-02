@@ -29,7 +29,7 @@ private theorem recurrence : basis[0]! = [den] ∧ basis[1]! = [0,den] ∧
 theorem legendre_eval (z : ℝ) (n : ℕ) (hn : n < 33) :
     ev basis[n]! z = (den:ℝ) * legendre z n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     match n with
     | 0 => simp [recurrence.1,ev,legendre]
     | 1 => simp [recurrence.2.1,ev,legendre,mul_comm]

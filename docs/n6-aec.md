@@ -39,7 +39,7 @@ J\bigl(K,\textstyle\sum_i x_i L_i\bigr)^2
 The checked lower bound on the selected fibre is
 $Q(\sum_i x_i L_i)-x^{\mathsf T}Rx$, using
 [the exact residual test](n6-moments.md#how-to-check-a-proposed-lower-bound).
-A strip-wide certificate still needs lifts spanning the full moment space
+A strip-wide certificate needs lifts spanning the full moment space
 and rigorous entry enclosures. The off-diagonal terms preserve cancellation
 between the responses. Taking an orthogonal projection onto the allowed
 polynomials minimizes their squared remainder in the positive $L^2$ metric.
@@ -119,6 +119,7 @@ the Lean Gram-box decisions can be replayed independently.
 | Box arithmetic | 42 fractional bits for centres, factors and radii, 17 even and 16 odd coordinates |
 | Reserve | $1/100000$ in the Gram reconstruction. The error test spends this reserve, so it does not give that spectral margin. |
 | Size | 545 ordered entries each for centres, radii and factors. The Gram file uses 32,866 UTF-8 bytes. The additional exact triangles store 153 even and 136 odd entries. The replay reports both source sizes separately. |
+| Column evidence | [N6Data.lean](../ArakelovHodge/N6Data.lean) adds 343,485 UTF-8 bytes, including both common denominators and 33 rows each for basis, edge charge, interior response and polynomial subtraction. The independent replay regenerates all four tables byte for byte. |
 | Controls | Symmetry, normalization, parity, enclosure and one shifted diagonal centre in each block |
 | Scope | Three narrower widths by restriction and translation. No additional search attempts or independent certificates. |
 
@@ -127,6 +128,8 @@ The submitted rational triangles are part of the witness cost. The checker recom
 The [analytic derivation](n6-full-response.md#identifying-the-blocks-by-exact-integration)
 and the independent rational replay use the full joint Gram. The earlier
 two-column AEC menu, its attempt counts, and its budget refusals are
-unchanged. A failed enclosure or a missing analytic bridge yields no
-Lean certificate for an unrestricted strip. Neither outcome supplies a
-negative test function.
+unchanged. [The Lean specialization](../ArakelovHodge/N6Signs.lean) uses
+one certificate to prove nonnegativity at every translate through width
+$7/10$. The kernel checks all 545 ordered entries. Python checks 289 by
+symmetry and runs the altered-centre controls. The zero mixed entries
+follow from reflection. No strict margin or global positivity follows.

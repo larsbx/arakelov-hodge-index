@@ -96,8 +96,9 @@ This repository carries the Mathlib obligations on the
   give an explicit cutoff for every width and prove strict positivity of
   every reduced matrix for widths through $1/64$. The [inverse-Gram bound and first-return benchmark](docs/n6-aec.md)
   give quantitative lower bounds and compare residual witnesses across $\log 2$.
-  The [first-return comparison](docs/n6-full-response.md) separates the real
-  high-moment estimate, the true defect bound and the exact block calculation.
+  The [first-return comparison](docs/n6-full-response.md) proves nonnegativity
+  for every band supported on a translated strip of width at most $7/10$.
+  [The four controls](ArakelovHodge/N6Signs.lean) impose no moment conditions.
   See the [AEC milestones](docs/n6.md#aec-research-roadmap). The general signs and
   identification with arithmetic-site cycles are open. See the [N4 verification](docs/n4-acceptance.md).
 

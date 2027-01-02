@@ -66,9 +66,7 @@ import ArakelovHodge.N6Table
 import ArakelovHodge.N6Integral
 import ArakelovHodge.N6Witness
 import ArakelovHodge.N6Span
-import ArakelovHodge.N6Parity
 import ArakelovHodge.N6Formula
 import ArakelovHodge.N6Operator
 import ArakelovHodge.N6Response
-import ArakelovHodge.N6Expansion
 import ArakelovHodge.N6Legendre

@@ -11,7 +11,7 @@ theorem column_checks (i : Modes) : Formula.check (deg i) :=
 
 /-- No moment conditions are imposed on the input row. -/
 theorem widest (F : Band) (hf : F ∈ strip 0 width) : 0 ≤ defect F := by
-  have hc : ContDiff ℝ 1 (row F) := (smooth F).of_le (by norm_num)
+  have hc : ContDiff ℝ 1 (row F) := smooth F
   obtain ⟨x,hm⟩ := cover (row F) hc.continuous
   have hu : ContDiff ℝ 1 (row F - mix x p) := hc.sub (smooth_mix x)
   obtain ⟨L,_,hL⟩ := Operator.lip hu

@@ -7,7 +7,7 @@ Run from the repository root. This is an external arithmetic replay.
 """
 from fractions import Fraction as Q
 from functools import cache
-from math import comb, factorial
+from math import comb, factorial, lcm
 from pathlib import Path
 import re
 
@@ -129,6 +129,28 @@ def cell_value(p, q, residual, i, j):
     return cell(Q(0), a, edge) + cell(a, b, middle) + cell(b, 2*D, edge)
 
 
+def column_source(basis_rows, response_rows, projections):
+    """Reproduce all four integer tables in N6Data from the exact witness."""
+    scale = lcm(1000 * 2**32, *(c.denominator
+        for table in (basis_rows, response_rows, projections)
+        for row in table for c in row.values()))
+    weights = 20 * 50**113 * lcm(*range(1, 114))
+    charges = [{i: PRIME*c for i, c in p.items()} for p in basis_rows]
+
+    def encode(row):
+        values = [row.get(i, 0)*scale for i in range(max(row)+1)]
+        require(all(v.denominator == 1 for v in values), "nonintegral coefficient")
+        return "[" + ", ".join(map(str, values)) + "]"
+
+    source = ("import Mathlib.Data.Int.Basic\nset_option maxHeartbeats 2000000\n"
+              "set_option maxRecDepth 8192\nnamespace WeilF1.LogarithmicMoments.Table\n"
+              f"def den : ℤ := {scale}\ndef wd : ℤ := {weights}\n")
+    for name, rows in (("basis", basis_rows), ("charge", charges),
+                       ("response", response_rows), ("project", projections)):
+        source += f"def {name} : List (List ℤ) := [\n  " + ",\n  ".join(map(encode, rows)) + "]\n"
+    return source + "end WeilF1.LogarithmicMoments.Table\n"
+
+
 def run():
     model = (ROOT / "FirstReturnKernel.lean").read_text()
     coeff = re.search(r"def model .*?evaluate \[(.*?)\] x", model).group(1)
@@ -149,6 +171,9 @@ def run():
         for i, p in enumerate(P):
             pj = combine(pj, A[i][j]/M[i], p)
         projected_columns.append(pj)
+    columns = column_source(P, R, projected_columns).encode()
+    require(columns == (ROOT / "N6Data.lean").read_bytes(), "column witness drift")
+    print(f"{len(columns)} column source bytes, four integer tables reproduced")
     residuals = [[combine(q, -1, proj) for q, proj in zip(row, projected_columns)]
                  for row in responses]
     for name, parity in (("Even", 0), ("Odd", 1)):
