@@ -71,4 +71,4 @@ import ArakelovHodge.N6Formula
 import ArakelovHodge.N6Operator
 import ArakelovHodge.N6Response
 import ArakelovHodge.N6Expansion
-import ArakelovHodge.N6Blocks
+import ArakelovHodge.N6Legendre

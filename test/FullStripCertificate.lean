@@ -1,3 +1,4 @@
+import ArakelovHodge.N6Signs
 import ArakelovHodge.FirstReturnDefect
 import ArakelovHodge.FirstReturnCertificate
 
@@ -57,3 +58,12 @@ example (a : ℝ) (F : Band) (hm : ∀ k < 33, (∫ t, row F t * (t-a)^k) = 0) :
    fun hf => high_strip_sign (by norm_num [WeilF1.LogarithmicMoments.width]) hf hm,
    fun hf => high_strip_sign (by norm_num [WeilF1.LogarithmicMoments.width]) hf hm,
    fun hf => high_strip_sign le_rfl hf hm⟩
+
+-- Arbitrary rows on translated strips, with no supplied sign or moment data.
+example (a : ℝ) (F : Band) :
+    (F ∈ strip a (69/100) → 0 ≤ defect F) ∧
+    (F ∈ strip a (693/1000) → 0 ≤ defect F) ∧
+    (F ∈ strip a (694/1000) → 0 ≤ defect F) ∧
+    (F ∈ strip a (7/10) → 0 ≤ defect F) := by
+  obtain ⟨h₁,h₂,h₃,h₄⟩ := WeilF1.LogarithmicMoments.Table.four_signs a
+  exact ⟨h₁ F,h₂ F,h₃ F,h₄ F⟩
